@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": "witchery:witchwood"
+  },
+  "result": {
+    "id": "witchery:witchwoodslab",
+    "count": 6
+  }
+}

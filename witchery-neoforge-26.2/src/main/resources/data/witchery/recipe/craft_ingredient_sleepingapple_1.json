@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [" g ", "mam", "gsg"],
+  "key": {
+    "a": "witchery:ingredient_applewormy",
+    "g": "witchery:ingredient_mutandis",
+    "m": "witchery:ingredient_reekofmisfortune",
+    "s": "witchery:ingredient_brewsleep"
+  },
+  "result": { "id": "witchery:ingredient_sleepingapple", "count": 1 }
+}

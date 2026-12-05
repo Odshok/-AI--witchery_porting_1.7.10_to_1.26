@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["bxb", "xax", " y "],
+  "key": {
+    "a": "witchery:ingredient_attunedstone",
+    "b": "minecraft:stick",
+    "x": "minecraft:string",
+    "y": "minecraft:cauldron"
+  },
+  "result": { "id": "witchery:kettle", "count": 1 }
+}

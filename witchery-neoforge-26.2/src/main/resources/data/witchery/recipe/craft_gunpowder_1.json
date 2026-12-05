@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["#"],
+  "key": {
+    "#": "witchery:ingredient_creeperheart"
+  },
+  "result": { "id": "minecraft:gunpowder", "count": 5 }
+}

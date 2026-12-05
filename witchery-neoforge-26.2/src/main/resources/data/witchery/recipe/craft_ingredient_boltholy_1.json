@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["aba", "ata", "aba"],
+  "key": {
+    "a": "witchery:ingredient_boltstake",
+    "b": "minecraft:bone",
+    "t": "minecraft:ghast_tear"
+  },
+  "result": { "id": "witchery:ingredient_boltholy", "count": 12 }
+}

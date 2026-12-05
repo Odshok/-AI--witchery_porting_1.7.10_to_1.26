@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_dye",
+  "group": "dyed_armor",
+  "target": "witchery:hunterlegs",
+  "dye": "#minecraft:dyes",
+  "result": {
+    "id": "witchery:hunterlegs"
+  }
+}

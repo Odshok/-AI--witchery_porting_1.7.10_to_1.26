@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "conditions": [{ "condition": "minecraft:survives_explosion" }],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "witchery:mirror",
+          "conditions": [{ "condition": "minecraft:block_state_property", "block": "witchery:mirrorblock", "properties": { "part": "lower" } }]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "witchery:mirrorblock",
+          "conditions": [{ "condition": "minecraft:block_state_property", "block": "witchery:mirrorblock", "properties": { "part": "single" } }]
+        }
+      ]
+    }
+  ],
+  "random_sequence": "witchery:blocks/mirrorblock"
+}

@@ -1,0 +1,9 @@
+{
+  "multipart": [
+    { "apply": { "model": "witchery:block/bloodcrucible" } },
+    { "when": { "fill": "1" }, "apply": { "model": "witchery:block/bloodcrucible_fill_1" } },
+    { "when": { "fill": "2" }, "apply": { "model": "witchery:block/bloodcrucible_fill_2" } },
+    { "when": { "fill": "3" }, "apply": { "model": "witchery:block/bloodcrucible_fill_3" } },
+    { "when": { "fill": "4" }, "apply": { "model": "witchery:block/bloodcrucible_fill_4" } }
+  ]
+}

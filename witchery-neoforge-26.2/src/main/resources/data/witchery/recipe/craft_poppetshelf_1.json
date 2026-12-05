@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["yzy", "zxz", "yzy"],
+  "key": {
+    "x": "minecraft:green_wool",
+    "y": "witchery:ingredient_attunedstone",
+    "z": "minecraft:nether_bricks"
+  },
+  "result": { "id": "witchery:poppetshelf", "count": 1 }
+}

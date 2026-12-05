@@ -1,0 +1,10 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "witchery:item/ingredient_broomenchanted",
+    "tints": [
+      { "type": "minecraft:constant", "value": -1 },
+      { "type": "minecraft:dye", "default": 6704435 }
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "values": [
+    "witchery:altar",
+    "witchery:kettle",
+    "witchery:brazier",
+    "witchery:distilleryidle",
+    "witchery:witchesovenidle",
+    "witchery:fumefunnel",
+    "witchery:filteredfumefunnel",
+    "witchery:wolfaltar",
+    "witchery:statuegoddess",
+    "witchery:statueofworship",
+    "witchery:cstonepressureplate",
+    "witchery:cbuttonstone",
+    "witchery:tormentstone",
+    "witchery:perpetualice",
+    "witchery:icestairs",
+    "witchery:iceslab",
+    "witchery:icedoubleslab",
+    "witchery:icedoor",
+    "witchery:icefence",
+    "witchery:icefencegate",
+    "witchery:icepressureplate",
+    "witchery:icestockade",
+    "witchery:wallgen",
+    "witchery:pitdirt"
+  ]
+}

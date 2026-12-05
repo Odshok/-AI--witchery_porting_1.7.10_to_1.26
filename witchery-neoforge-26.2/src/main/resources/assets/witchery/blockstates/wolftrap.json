@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "facing=north,sprung=true": {"model": "witchery:block/trap_closed"},
+    "facing=north,sprung=false": {"model": "witchery:block/wolftrap"},
+    "facing=east,sprung=true": {"model": "witchery:block/trap_closed", "y": 90},
+    "facing=east,sprung=false": {"model": "witchery:block/wolftrap", "y": 90},
+    "facing=south,sprung=true": {"model": "witchery:block/trap_closed", "y": 180},
+    "facing=south,sprung=false": {"model": "witchery:block/wolftrap", "y": 180},
+    "facing=west,sprung=true": {"model": "witchery:block/trap_closed", "y": 270},
+    "facing=west,sprung=false": {"model": "witchery:block/wolftrap", "y": 270}
+  }
+}

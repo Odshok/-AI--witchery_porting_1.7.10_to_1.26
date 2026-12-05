@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["o#o", "srs", "o o"],
+  "key": {
+    "#": "minecraft:jack_o_lantern",
+    "o": "minecraft:oak_log",
+    "r": "witchery:witchlog",
+    "s": "witchery:ingredient_tormentedtwine"
+  },
+  "result": { "id": "witchery:trent", "count": 1 }
+}

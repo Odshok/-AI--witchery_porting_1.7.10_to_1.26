@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["xyx", "ayb", "x x"],
+  "key": {
+    "a": "witchery:ingredient_boneneedle",
+    "b": "minecraft:string",
+    "x": "minecraft:white_wool",
+    "y": "witchery:spanishmoss"
+  },
+  "result": { "id": "witchery:poppet", "count": 1 }
+}

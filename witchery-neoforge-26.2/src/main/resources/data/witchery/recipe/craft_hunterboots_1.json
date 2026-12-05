@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["l l", "l l"],
+  "key": {
+    "l": "witchery:ingredient_nullifiedleather"
+  },
+  "result": { "id": "witchery:hunterboots", "count": 1 }
+}

@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "variant=0": { "model": "witchery:block/circleglyph3_0" },
+    "variant=1": { "model": "witchery:block/circleglyph3_1" },
+    "variant=2": { "model": "witchery:block/circleglyph3_2" },
+    "variant=3": { "model": "witchery:block/circleglyph3_3" },
+    "variant=4": { "model": "witchery:block/circleglyph3_4" },
+    "variant=5": { "model": "witchery:block/circleglyph3_5" },
+    "variant=6": { "model": "witchery:block/circleglyph3_6" },
+    "variant=7": { "model": "witchery:block/circleglyph3_7" },
+    "variant=8": { "model": "witchery:block/circleglyph3_8" },
+    "variant=9": { "model": "witchery:block/circleglyph3_9" },
+    "variant=10": { "model": "witchery:block/circleglyph3_10" },
+    "variant=11": { "model": "witchery:block/circleglyph3_11" }
+  }
+}

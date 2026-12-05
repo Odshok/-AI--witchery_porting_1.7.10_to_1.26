@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "witchery:block/leechchest" },
+    "facing=east": { "model": "witchery:block/leechchest", "y": 90 },
+    "facing=south": { "model": "witchery:block/leechchest", "y": 180 },
+    "facing=west": { "model": "witchery:block/leechchest", "y": 270 }
+  }
+}

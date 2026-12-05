@@ -1,0 +1,18 @@
+{
+  "multipart": [
+    { "apply": { "model": "witchery:block/silvervat" } },
+    { "apply": { "model": "witchery:block/silvervat_liquid" } },
+    { "when": { "north": "true" }, "apply": { "model": "witchery:block/silvervat_spout" } },
+    { "when": { "east": "true" }, "apply": { "model": "witchery:block/silvervat_spout", "y": 90 } },
+    { "when": { "south": "true" }, "apply": { "model": "witchery:block/silvervat_spout", "y": 180 } },
+    { "when": { "west": "true" }, "apply": { "model": "witchery:block/silvervat_spout", "y": 270 } },
+    { "when": { "dust_piles": "1|2|3|4|5|6|7|8" }, "apply": { "model": "witchery:block/silvervat_dust_1" } },
+    { "when": { "dust_piles": "2|3|4|5|6|7|8" }, "apply": { "model": "witchery:block/silvervat_dust_2" } },
+    { "when": { "dust_piles": "3|4|5|6|7|8" }, "apply": { "model": "witchery:block/silvervat_dust_3" } },
+    { "when": { "dust_piles": "4|5|6|7|8" }, "apply": { "model": "witchery:block/silvervat_dust_4" } },
+    { "when": { "dust_piles": "5|6|7|8" }, "apply": { "model": "witchery:block/silvervat_dust_5" } },
+    { "when": { "dust_piles": "6|7|8" }, "apply": { "model": "witchery:block/silvervat_dust_6" } },
+    { "when": { "dust_piles": "7|8" }, "apply": { "model": "witchery:block/silvervat_dust_7" } },
+    { "when": { "dust_piles": "8" }, "apply": { "model": "witchery:block/silvervat_dust_8" } }
+  ]
+}

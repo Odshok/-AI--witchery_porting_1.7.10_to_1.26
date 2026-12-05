@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["abc", "xyx", "xyx"],
+  "key": {
+    "a": "witchery:ingredient_breathofthegoddess",
+    "b": { "neoforge:ingredient_type": "neoforge:components", "items": "minecraft:potion", "components": { "minecraft:potion_contents": { "potion": "minecraft:water" } } },
+    "c": "witchery:ingredient_exhaleofthehornedone",
+    "x": "minecraft:stone_bricks",
+    "y": "witchery:witchlog"
+  },
+  "result": { "id": "witchery:altar", "count": 3 }
+}

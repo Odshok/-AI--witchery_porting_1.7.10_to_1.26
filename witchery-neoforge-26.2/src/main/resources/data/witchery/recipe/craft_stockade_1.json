@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [" w ", "wfw", "www"],
+  "key": {
+    "w": "#minecraft:logs",
+    "f": "witchery:ingredient_exhaleofthehornedone"
+  },
+  "result": { "id": "witchery:stockade", "count": 9 }
+}

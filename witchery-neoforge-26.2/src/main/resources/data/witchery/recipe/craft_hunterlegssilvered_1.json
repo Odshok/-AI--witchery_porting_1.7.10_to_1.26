@@ -1,0 +1,18 @@
+{
+  "type": "witchery:hunter_clothes_upgrade",
+  "category": "equipment",
+  "pattern": [
+    "dwd",
+    "w#w",
+    "dsd"
+  ],
+  "key": {
+    "#": "witchery:hunterlegs",
+    "d": "witchery:ingredient_silverdust",
+    "w": "witchery:ingredient_wolfsbane",
+    "s": "minecraft:string"
+  },
+  "result": {
+    "id": "witchery:hunterlegssilvered"
+  }
+}

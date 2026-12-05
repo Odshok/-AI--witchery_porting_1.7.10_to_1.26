@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:smelting",
+  "category": "food",
+  "ingredient": "witchery:ingredient_oddporkchopraw",
+  "result": { "id": "witchery:ingredient_oddporkchopcooked" },
+  "experience": 0.0,
+  "cookingtime": 200
+}

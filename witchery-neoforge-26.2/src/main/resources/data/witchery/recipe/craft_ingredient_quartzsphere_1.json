@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["qbq", "bgb", "qbq"],
+  "key": {
+    "q": "minecraft:quartz",
+    "b": "minecraft:quartz_block",
+    "g": "minecraft:glass"
+  },
+  "result": { "id": "witchery:ingredient_quartzsphere", "count": 1 }
+}

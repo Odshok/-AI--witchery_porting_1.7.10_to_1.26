@@ -1,0 +1,24 @@
+{
+  "multipart": [
+    { "when": { "facing": "north", "on_oven": "false" }, "apply": { "model": "witchery:block/fumefunnel_body" } },
+    { "when": { "facing": "north", "on_oven": "true" }, "apply": { "model": "witchery:block/fumefunnel_chimney" } },
+    { "when": { "facing": "north", "left": "true" }, "apply": { "model": "witchery:block/fumefunnel_left" } },
+    { "when": { "facing": "north", "right": "true" }, "apply": { "model": "witchery:block/fumefunnel_right" } },
+    { "when": { "facing": "north", "on_oven": "false" }, "apply": { "model": "witchery:block/fumefunnel_filter" } },
+    { "when": { "facing": "east", "on_oven": "false" }, "apply": { "model": "witchery:block/fumefunnel_body", "y": 90 } },
+    { "when": { "facing": "east", "on_oven": "true" }, "apply": { "model": "witchery:block/fumefunnel_chimney", "y": 90 } },
+    { "when": { "facing": "east", "left": "true" }, "apply": { "model": "witchery:block/fumefunnel_left", "y": 90 } },
+    { "when": { "facing": "east", "right": "true" }, "apply": { "model": "witchery:block/fumefunnel_right", "y": 90 } },
+    { "when": { "facing": "east", "on_oven": "false" }, "apply": { "model": "witchery:block/fumefunnel_filter", "y": 90 } },
+    { "when": { "facing": "south", "on_oven": "false" }, "apply": { "model": "witchery:block/fumefunnel_body", "y": 180 } },
+    { "when": { "facing": "south", "on_oven": "true" }, "apply": { "model": "witchery:block/fumefunnel_chimney", "y": 180 } },
+    { "when": { "facing": "south", "left": "true" }, "apply": { "model": "witchery:block/fumefunnel_left", "y": 180 } },
+    { "when": { "facing": "south", "right": "true" }, "apply": { "model": "witchery:block/fumefunnel_right", "y": 180 } },
+    { "when": { "facing": "south", "on_oven": "false" }, "apply": { "model": "witchery:block/fumefunnel_filter", "y": 180 } },
+    { "when": { "facing": "west", "on_oven": "false" }, "apply": { "model": "witchery:block/fumefunnel_body", "y": 270 } },
+    { "when": { "facing": "west", "on_oven": "true" }, "apply": { "model": "witchery:block/fumefunnel_chimney", "y": 270 } },
+    { "when": { "facing": "west", "left": "true" }, "apply": { "model": "witchery:block/fumefunnel_left", "y": 270 } },
+    { "when": { "facing": "west", "right": "true" }, "apply": { "model": "witchery:block/fumefunnel_right", "y": 270 } },
+    { "when": { "facing": "west", "on_oven": "false" }, "apply": { "model": "witchery:block/fumefunnel_filter", "y": 270 } }
+  ]
+}

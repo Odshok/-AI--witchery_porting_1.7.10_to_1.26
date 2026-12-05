@@ -1,0 +1,45 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "witchery:block/kettle",
+    "all": "witchery:block/kettle"
+  },
+  "elements": [
+    {
+      "from": [-3, 14.5, 8],
+      "to": [8, 15.5, 8],
+      "rotation": {"origin": [8, 15, 8], "x": 0, "y": 157.5634, "z": -63.0254},
+      "faces": {
+        "north": {"uv": [0, 3.75, 2.75, 4], "texture": "#all"},
+        "south": {"uv": [2.75, 3.75, 5.5, 4], "texture": "#all"}
+      }
+    },
+    {
+      "from": [-3, 14.5, 8],
+      "to": [8, 15.5, 8],
+      "rotation": {"origin": [8, 15, 8], "x": 0, "y": -22.9183, "z": 63.0254},
+      "faces": {
+        "north": {"uv": [0, 3.75, 2.75, 4], "texture": "#all"},
+        "south": {"uv": [2.75, 3.75, 5.5, 4], "texture": "#all"}
+      }
+    },
+    {
+      "from": [-3, 14.5, 8],
+      "to": [8, 15.5, 8],
+      "rotation": {"origin": [8, 15, 8], "x": 0, "y": -22.9183, "z": 117.4563},
+      "faces": {
+        "north": {"uv": [0, 3.75, 2.75, 4], "texture": "#all"},
+        "south": {"uv": [2.75, 3.75, 5.5, 4], "texture": "#all"}
+      }
+    },
+    {
+      "from": [-3, 14.5, 8],
+      "to": [8, 15.5, 8],
+      "rotation": {"origin": [8, 15, 8], "x": 0, "y": 22.9183, "z": 63.0254},
+      "faces": {
+        "north": {"uv": [0, 3.75, 2.75, 4], "texture": "#all"},
+        "south": {"uv": [2.75, 3.75, 5.5, 4], "texture": "#all"}
+      }
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "witchery:item/hunterhat",
+    "tints": [
+      {
+        "type": "minecraft:dye",
+        "default": -12637666
+      }
+    ]
+  }
+}

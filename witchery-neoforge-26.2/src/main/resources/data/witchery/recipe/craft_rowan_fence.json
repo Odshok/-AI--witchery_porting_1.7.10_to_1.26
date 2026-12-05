@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "#S#",
+    "#S#"
+  ],
+  "key": {
+    "#": "witchery:witchwood",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "witchery:rowan_fence",
+    "count": 3
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:block",
+  "pools": [{
+    "rolls": 1,
+    "conditions": [{ "condition": "minecraft:survives_explosion" }],
+    "entries": [{
+      "type": "minecraft:item",
+      "name": "witchery:trent",
+      "functions": [{
+        "function": "minecraft:copy_components",
+        "source": "block_entity",
+        "include": ["witchery:spirit_effect", "witchery:fetish_alarm", "minecraft:dyed_color"]
+      }]
+    }]
+  }],
+  "random_sequence": "witchery:blocks/trent"
+}

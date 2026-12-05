@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [" w ", "w#w", "#d#"],
+  "key": {
+    "#": "minecraft:stone",
+    "d": "witchery:ingredient_wolfsbane",
+    "w": "witchery:wolfhead"
+  },
+  "result": { "id": "witchery:wolfaltar", "count": 1 }
+}

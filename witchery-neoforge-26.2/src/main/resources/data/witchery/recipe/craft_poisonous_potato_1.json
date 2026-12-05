@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": ["minecraft:poisonous_potato", "minecraft:potato", "minecraft:spider_eye"],
+  "result": { "id": "minecraft:poisonous_potato", "count": 2 }
+}

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["n", "h", "t"],
+  "key": {
+    "h": "witchery:ingredient_creeperheart",
+    "n": "witchery:ingredient_icyneedle",
+    "t": "minecraft:ghast_tear"
+  },
+  "result": { "id": "witchery:ingredient_frozenheart", "count": 1 }
+}

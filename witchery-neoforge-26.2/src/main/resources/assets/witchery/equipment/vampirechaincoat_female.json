@@ -1,0 +1,18 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "witchery:vampirearmor_over_first",
+        "dyeable": {
+          "color_when_undyed": 13369344
+        }
+      },
+      {
+        "texture": "witchery:vampirearmor_over"
+      },
+      {
+        "texture": "witchery:vampirearmor_chain"
+      }
+    ]
+  }
+}

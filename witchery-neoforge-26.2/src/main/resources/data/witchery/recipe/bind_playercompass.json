@@ -1,0 +1,5 @@
+{
+  "type": "witchery:attach_taglock",
+  "base": "witchery:playercompass",
+  "taglocks": 1
+}

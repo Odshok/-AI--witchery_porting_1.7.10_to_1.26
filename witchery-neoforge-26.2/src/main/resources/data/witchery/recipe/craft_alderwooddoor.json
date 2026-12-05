@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": ["##", "##", "##"],
+  "key": { "#": "witchery:witchwood_alder" },
+  "result": { "id": "witchery:alderwooddoor", "count": 1 }
+}

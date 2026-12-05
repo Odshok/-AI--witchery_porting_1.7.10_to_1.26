@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north,wall=false,active=false": {"model": "witchery:block/alluringskull"},
+    "facing=east,wall=false,active=false": {"model": "witchery:block/alluringskull", "y": 90},
+    "facing=south,wall=false,active=false": {"model": "witchery:block/alluringskull", "y": 180},
+    "facing=west,wall=false,active=false": {"model": "witchery:block/alluringskull", "y": 270},
+    "facing=north,wall=true,active=false": {"model": "witchery:block/alluringskull_wall"},
+    "facing=east,wall=true,active=false": {"model": "witchery:block/alluringskull_wall", "y": 90},
+    "facing=south,wall=true,active=false": {"model": "witchery:block/alluringskull_wall", "y": 180},
+    "facing=west,wall=true,active=false": {"model": "witchery:block/alluringskull_wall", "y": 270},
+    "facing=north,wall=false,active=true": {"model": "witchery:block/alluringskull2"},
+    "facing=east,wall=false,active=true": {"model": "witchery:block/alluringskull2", "y": 90},
+    "facing=south,wall=false,active=true": {"model": "witchery:block/alluringskull2", "y": 180},
+    "facing=west,wall=false,active=true": {"model": "witchery:block/alluringskull2", "y": 270},
+    "facing=north,wall=true,active=true": {"model": "witchery:block/alluringskull2_wall"},
+    "facing=east,wall=true,active=true": {"model": "witchery:block/alluringskull2_wall", "y": 90},
+    "facing=south,wall=true,active=true": {"model": "witchery:block/alluringskull2_wall", "y": 180},
+    "facing=west,wall=true,active=true": {"model": "witchery:block/alluringskull2_wall", "y": 270}
+  }
+}

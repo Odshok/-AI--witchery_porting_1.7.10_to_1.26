@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["xax", "xyx", "xyx"],
+  "key": {
+    "a": "witchery:ingredient_tearofthegoddess",
+    "x": "witchery:ingredient_ashwood",
+    "y": "witchery:ingredient_gypsum"
+  },
+  "result": { "id": "witchery:chalkritual", "count": 2 }
+}

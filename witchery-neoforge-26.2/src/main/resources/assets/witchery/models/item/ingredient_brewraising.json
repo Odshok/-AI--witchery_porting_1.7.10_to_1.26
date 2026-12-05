@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "witchery:item/ingredient.brewraising",
+    "layer1": "witchery:item/brew_splash"
+  }
+}

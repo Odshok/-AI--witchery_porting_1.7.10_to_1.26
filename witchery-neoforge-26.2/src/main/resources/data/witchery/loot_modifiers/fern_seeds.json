@@ -1,0 +1,11 @@
+{
+  "type": "neoforge:add_table",
+  "conditions": [
+    { "condition": "neoforge:loot_table_id", "loot_table_id": "minecraft:blocks/fern" },
+    {
+      "condition": "minecraft:inverted",
+      "term": { "condition": "minecraft:match_tool", "predicate": { "items": "minecraft:shears" } }
+    }
+  ],
+  "table": "witchery:gameplay/grass_seeds"
+}

@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "facing=north,wall=false": {"model": "witchery:block/wolfhead"},
+    "facing=east,wall=false": {"model": "witchery:block/wolfhead", "y": 90},
+    "facing=south,wall=false": {"model": "witchery:block/wolfhead", "y": 180},
+    "facing=west,wall=false": {"model": "witchery:block/wolfhead", "y": 270},
+    "facing=north,wall=true": {"model": "witchery:block/wolfhead_wall"},
+    "facing=east,wall=true": {"model": "witchery:block/wolfhead_wall", "y": 90},
+    "facing=south,wall=true": {"model": "witchery:block/wolfhead_wall", "y": 180},
+    "facing=west,wall=true": {"model": "witchery:block/wolfhead_wall", "y": 270}
+  }
+}

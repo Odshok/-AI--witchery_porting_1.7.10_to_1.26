@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["#"],
+  "key": {
+    "#": "witchery:ingredient_ashwood"
+  },
+  "result": { "id": "witchery:ingredient_quicklime", "count": 1 }
+}

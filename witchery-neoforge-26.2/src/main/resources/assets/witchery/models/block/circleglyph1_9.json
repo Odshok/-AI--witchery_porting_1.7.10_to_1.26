@@ -1,0 +1,7 @@
+{
+  "parent": "witchery:block/circleglyphritual",
+  "textures": {
+    "particle": "witchery:block/circleglyph1.10",
+    "all": "witchery:block/circleglyph1.10"
+  }
+}

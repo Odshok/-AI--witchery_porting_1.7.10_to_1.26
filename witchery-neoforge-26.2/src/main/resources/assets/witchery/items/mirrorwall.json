@@ -1,0 +1,7 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "witchery:item/mirrorwall",
+    "tints": [{ "type": "minecraft:constant", "value": 13426175 }]
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": ["witchery:ingredient_contract", "minecraft:magma_cream", "minecraft:blaze_rod"],
+  "result": { "id": "witchery:ingredient_contractevaporate", "count": 1 }
+}

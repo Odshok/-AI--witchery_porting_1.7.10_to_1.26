@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "facing=north,part=single": {"model": "witchery:block/mirrorblock"},
+    "facing=north,part=lower": {"model": "witchery:block/mirror_lower"},
+    "facing=north,part=upper": {"model": "witchery:block/mirror_upper"},
+    "facing=east,part=single": {"model": "witchery:block/mirrorblock", "y": 90},
+    "facing=east,part=lower": {"model": "witchery:block/mirror_lower", "y": 90},
+    "facing=east,part=upper": {"model": "witchery:block/mirror_upper", "y": 90},
+    "facing=south,part=single": {"model": "witchery:block/mirrorblock", "y": 180},
+    "facing=south,part=lower": {"model": "witchery:block/mirror_lower", "y": 180},
+    "facing=south,part=upper": {"model": "witchery:block/mirror_upper", "y": 180},
+    "facing=west,part=single": {"model": "witchery:block/mirrorblock", "y": 270},
+    "facing=west,part=lower": {"model": "witchery:block/mirror_lower", "y": 270},
+    "facing=west,part=upper": {"model": "witchery:block/mirror_upper", "y": 270}
+  }
+}

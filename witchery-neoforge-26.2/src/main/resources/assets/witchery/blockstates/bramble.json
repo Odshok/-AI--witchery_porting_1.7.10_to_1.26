@@ -1,0 +1,10 @@
+{
+   "variants" : {
+      "wild=true" : {
+         "model" : "witchery:block/bramble"
+      },
+      "wild=false" : {
+         "model" : "witchery:block/bramble_ender"
+      }
+   }
+}

@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_dye",
+  "group": "dyed_armor",
+  "target": "witchery:hunterhat",
+  "dye": "#minecraft:dyes",
+  "result": {
+    "id": "witchery:hunterhat"
+  }
+}

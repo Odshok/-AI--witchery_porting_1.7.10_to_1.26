@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["mlm", "ldl", "mlm"],
+  "key": {
+    "d": "witchery:ingredient_diamondvapour",
+    "l": "minecraft:leather",
+    "m": "witchery:ingredient_whiffofmagic"
+  },
+  "result": { "id": "witchery:ingredient_impregnatedleather", "count": 4 }
+}

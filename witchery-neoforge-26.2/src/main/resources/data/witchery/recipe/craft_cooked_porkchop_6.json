@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": ["witchery:ingredient_mutandisextremis", "minecraft:cooked_chicken"],
+  "result": { "id": "minecraft:cooked_porkchop", "count": 1 }
+}

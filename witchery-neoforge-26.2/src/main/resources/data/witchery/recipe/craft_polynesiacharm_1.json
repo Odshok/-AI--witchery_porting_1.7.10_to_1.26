@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["nin", "p#p", "nwn"],
+  "key": {
+    "#": "minecraft:cod",
+    "i": "minecraft:iron_ingot",
+    "n": "minecraft:nether_wart",
+    "p": "witchery:ingredient_odourofpurity",
+    "w": "witchery:ingredient_whiffofmagic"
+  },
+  "result": { "id": "witchery:polynesiacharm", "count": 1 }
+}

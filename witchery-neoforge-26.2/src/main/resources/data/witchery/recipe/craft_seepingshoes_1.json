@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["lsl", "hrh", "mmm"],
+  "key": {
+    "l": "witchery:ingredient_impregnatedleather",
+    "s": "witchery:ingredient_goldenthread",
+    "h": "witchery:witchhand",
+    "r": "witchery:ingredient_redstonesoup",
+    "m": "minecraft:milk_bucket"
+  },
+  "result": { "id": "witchery:seepingshoes", "count": 1 }
+}

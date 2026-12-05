@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "witchery:urn_capacity",
+    "entries": [
+      {"threshold": 2, "model": {"type": "minecraft:model", "model": "witchery:item/leonardsurn_1"}},
+      {"threshold": 3, "model": {"type": "minecraft:model", "model": "witchery:item/leonardsurn_2"}},
+      {"threshold": 4, "model": {"type": "minecraft:model", "model": "witchery:item/leonardsurn_3"}}
+    ],
+    "fallback": {"type": "minecraft:model", "model": "witchery:item/leonardsurn"}
+  }
+}

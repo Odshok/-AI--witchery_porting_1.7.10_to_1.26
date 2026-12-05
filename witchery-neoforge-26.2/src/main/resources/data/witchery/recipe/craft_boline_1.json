@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["y", "a", "b"],
+  "key": {
+    "a": "minecraft:bone",
+    "b": "minecraft:emerald",
+    "y": "minecraft:iron_ingot"
+  },
+  "result": { "id": "witchery:boline", "count": 1 }
+}

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["b#b", "dse", "btb"],
+  "key": {
+    "#": "witchery:polynesiacharm",
+    "b": "minecraft:blaze_powder",
+    "d": "witchery:ingredient_demonheart",
+    "e": "witchery:ingredient_refinedevil",
+    "s": "minecraft:skeleton_skull",
+    "t": "witchery:ingredient_dogtongue"
+  },
+  "result": { "id": "witchery:devilstonguecharm", "count": 1 }
+}

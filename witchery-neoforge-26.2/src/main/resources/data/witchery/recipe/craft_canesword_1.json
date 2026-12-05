@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [" #g", "#d#", "## "],
+  "key": {
+    "#": "witchery:ingredient_darkcloth",
+    "d": "minecraft:diamond_sword",
+    "g": "minecraft:gold_ingot"
+  },
+  "result": { "id": "witchery:canesword", "count": 1 }
+}

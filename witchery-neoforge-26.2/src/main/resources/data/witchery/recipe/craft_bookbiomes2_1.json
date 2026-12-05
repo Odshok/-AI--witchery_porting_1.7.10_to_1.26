@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [" d ", "d#d", " d "],
+  "key": {
+    "#": "witchery:ingredient_bookbiomes",
+    "d": "minecraft:stone"
+  },
+  "result": { "id": "witchery:bookbiomes2", "count": 1 }
+}

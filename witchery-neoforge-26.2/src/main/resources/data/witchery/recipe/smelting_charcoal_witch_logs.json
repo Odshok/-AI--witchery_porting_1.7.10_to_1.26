@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": ["witchery:witchlog", "witchery:witchlog_alder", "witchery:witchlog_hawthorn"],
+  "result": { "id": "minecraft:charcoal" },
+  "experience": 0.0,
+  "cookingtime": 200
+}

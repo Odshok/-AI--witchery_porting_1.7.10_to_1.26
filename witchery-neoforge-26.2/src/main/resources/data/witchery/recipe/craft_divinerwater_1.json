@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["yay", "yay", "axa"],
+  "key": {
+    "a": "minecraft:stick",
+    "y": { "neoforge:ingredient_type": "neoforge:components", "items": "minecraft:potion", "components": { "minecraft:potion_contents": { "potion": "minecraft:water" } } },
+    "x": "witchery:ingredient_tearofthegoddess"
+  },
+  "result": { "id": "witchery:divinerwater", "count": 1 }
+}

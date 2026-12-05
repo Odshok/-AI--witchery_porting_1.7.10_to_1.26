@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "#side",
+    "side": "minecraft:block/oak_log",
+    "tip": "minecraft:block/oak_log_top"
+  },
+  "elements": [
+    {"from": [4.8, 0, 4.8], "to": [11.2, 8, 11.2], "faces": {"north": {"texture": "#side"}, "east": {"texture": "#side"}, "south": {"texture": "#side"}, "west": {"texture": "#side"}, "up": {"texture": "#tip"}, "down": {"texture": "#tip"}}},
+    {"from": [5.44, 8, 5.44], "to": [10.56, 9.344, 10.56], "faces": {"north": {"texture": "#tip"}, "east": {"texture": "#tip"}, "south": {"texture": "#tip"}, "west": {"texture": "#tip"}, "up": {"texture": "#tip"}, "down": {"texture": "#tip"}}},
+    {"from": [6.08, 9.344, 6.08], "to": [9.92, 10.688, 9.92], "faces": {"north": {"texture": "#tip"}, "east": {"texture": "#tip"}, "south": {"texture": "#tip"}, "west": {"texture": "#tip"}, "up": {"texture": "#tip"}, "down": {"texture": "#tip"}}},
+    {"from": [6.72, 10.688, 6.72], "to": [9.28, 12.032, 9.28], "faces": {"north": {"texture": "#tip"}, "east": {"texture": "#tip"}, "south": {"texture": "#tip"}, "west": {"texture": "#tip"}, "up": {"texture": "#tip"}, "down": {"texture": "#tip"}}},
+    {"from": [7.36, 12.032, 7.36], "to": [8.64, 13.376, 8.64], "faces": {"north": {"texture": "#tip"}, "east": {"texture": "#tip"}, "south": {"texture": "#tip"}, "west": {"texture": "#tip"}, "up": {"texture": "#tip"}, "down": {"texture": "#tip"}}}
+  ]
+}

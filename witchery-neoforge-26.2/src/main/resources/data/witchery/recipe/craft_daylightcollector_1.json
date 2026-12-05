@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["g g", " r ", "ici"],
+  "key": {
+    "c": "minecraft:daylight_detector",
+    "g": "minecraft:gold_ingot",
+    "i": "minecraft:iron_ingot",
+    "r": "minecraft:repeater"
+  },
+  "result": { "id": "witchery:daylightcollector", "count": 1 }
+}

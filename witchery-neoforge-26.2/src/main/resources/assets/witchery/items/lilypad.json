@@ -1,0 +1,7 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "witchery:item/lilypad",
+    "tints": [{"type": "minecraft:constant", "value": -9321636}]
+  }
+}

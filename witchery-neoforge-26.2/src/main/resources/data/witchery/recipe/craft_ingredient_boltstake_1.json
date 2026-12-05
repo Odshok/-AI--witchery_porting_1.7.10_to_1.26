@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [" s ", "www", "fff"],
+  "key": {
+    "s": "minecraft:string",
+    "w": "#c:rods/wooden",
+    "f": "minecraft:feather"
+  },
+  "result": {"id": "witchery:ingredient_boltstake", "count": 9}
+}

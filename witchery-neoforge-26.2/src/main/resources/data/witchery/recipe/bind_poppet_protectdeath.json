@@ -1,0 +1,5 @@
+{
+  "type": "witchery:attach_taglock",
+  "base": "witchery:poppet_protectdeath",
+  "taglocks": 1
+}

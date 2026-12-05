@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["ele", "ege", "bib"],
+  "key": {
+    "e": "minecraft:bucket",
+    "l": "minecraft:lava_bucket",
+    "b": "minecraft:iron_block",
+    "g": "minecraft:glowstone",
+    "i": "minecraft:iron_bars"
+  },
+  "result": { "id": "witchery:fumefunnel", "count": 1 }
+}

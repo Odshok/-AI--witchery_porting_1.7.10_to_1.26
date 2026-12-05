@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:smelting",
+  "category": "food",
+  "ingredient": "witchery:ingredient_muttonraw",
+  "result": { "id": "witchery:ingredient_muttoncooked" },
+  "experience": 0.0,
+  "cookingtime": 200
+}

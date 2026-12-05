@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["#"],
+  "key": {
+    "#": "witchery:witchlog_alder"
+  },
+  "result": { "id": "witchery:witchwood_alder", "count": 4 }
+}

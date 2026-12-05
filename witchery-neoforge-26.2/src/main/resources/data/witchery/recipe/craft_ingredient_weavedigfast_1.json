@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["dxe", "bab", "cfc"],
+  "key": {
+    "a": "minecraft:item_frame",
+    "b": "witchery:ingredient_fancifulthread",
+    "c": "minecraft:feather",
+    "f": "witchery:ingredient_tormentedtwine",
+    "d": { "neoforge:ingredient_type": "neoforge:components", "items": "minecraft:splash_potion", "components": { "minecraft:potion_contents": { "potion": "minecraft:long_strength" } } },
+    "e": { "neoforge:ingredient_type": "neoforge:components", "items": "minecraft:splash_potion", "components": { "minecraft:potion_contents": { "potion": "minecraft:long_weakness" } } },
+    "x": "witchery:ingredient_diamondvapour"
+  },
+  "result": { "id": "witchery:ingredient_weavedigfast", "count": 1 }
+}

@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": ["witchery:witchsapling", "witchery:witchsapling_alder", "witchery:witchsapling_hawthorn"],
+  "result": { "id": "witchery:ingredient_ashwood" },
+  "experience": 0.0,
+  "cookingtime": 200
+}

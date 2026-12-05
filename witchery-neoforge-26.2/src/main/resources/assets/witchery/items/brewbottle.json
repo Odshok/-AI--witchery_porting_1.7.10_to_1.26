@@ -1,0 +1,17 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "on_true": {
+      "type": "minecraft:model",
+      "model": "witchery:item/brewbottle_splash",
+      "tints": [ { "type": "minecraft:custom_model_data", "index": 0, "default": 4210752 } ]
+    },
+    "on_false": {
+      "type": "minecraft:model",
+      "model": "witchery:item/brewbottle",
+      "tints": [ { "type": "minecraft:custom_model_data", "index": 0, "default": 4210752 } ]
+    }
+  }
+}

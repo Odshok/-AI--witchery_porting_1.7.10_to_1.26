@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [" a ", "b#b", " a "],
+  "key": {
+    "#": "witchery:poppet",
+    "a": "witchery:embermoss",
+    "b": "witchery:ingredient_batwool"
+  },
+  "result": { "id": "witchery:poppet_protectfire", "count": 1 }
+}

@@ -1,0 +1,7 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "witchery:item/witchhat",
+    "tints": [{ "type": "minecraft:dye", "default": -14149101 }]
+  }
+}

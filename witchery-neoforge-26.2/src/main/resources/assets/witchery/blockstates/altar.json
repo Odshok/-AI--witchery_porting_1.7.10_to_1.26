@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "facing=north,joined=false": { "model": "witchery:block/altar", "y": 180, "uvlock": true },
+    "facing=east,joined=false": { "model": "witchery:block/altar", "y": 270, "uvlock": true },
+    "facing=south,joined=false": { "model": "witchery:block/altar", "y": 0, "uvlock": true },
+    "facing=west,joined=false": { "model": "witchery:block/altar", "y": 90, "uvlock": true },
+    "facing=north,joined=true": { "model": "witchery:block/altar_joined", "y": 180, "uvlock": true },
+    "facing=east,joined=true": { "model": "witchery:block/altar_joined", "y": 270, "uvlock": true },
+    "facing=south,joined=true": { "model": "witchery:block/altar_joined", "y": 0, "uvlock": true },
+    "facing=west,joined=true": { "model": "witchery:block/altar_joined", "y": 90, "uvlock": true }
+  }
+}

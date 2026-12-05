@@ -1,0 +1,59 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "witchery:block/fumefunnel",
+    "all": "witchery:block/fumefunnel"
+  },
+  "elements": [
+    {
+      "from": [2, 0, 2],
+      "to": [14, 1, 14],
+      "faces": {
+        "north": {"uv": [3, 15.75, 6, 16], "texture": "#all"},
+        "east": {"uv": [0, 15.75, 3, 16], "texture": "#all"},
+        "south": {"uv": [9, 15.75, 12, 16], "texture": "#all"},
+        "west": {"uv": [6, 15.75, 9, 16], "texture": "#all"},
+        "up": {"uv": [3, 12.75, 6, 15.75], "texture": "#all"},
+        "down": {"uv": [6, 15.75, 9, 12.75], "texture": "#all"}
+      }
+    },
+    {
+      "from": [3, 1, 3],
+      "to": [13, 12, 13],
+      "faces": {
+        "north": {"uv": [3.5, 9.25, 6, 12], "texture": "#all"},
+        "east": {"uv": [1, 9.25, 3.5, 12], "texture": "#all"},
+        "south": {"uv": [8.5, 9.25, 11, 12], "texture": "#all"},
+        "west": {"uv": [6, 9.25, 8.5, 12], "texture": "#all"},
+        "up": {"uv": [3.5, 6.75, 6, 9.25], "texture": "#all"},
+        "down": {"uv": [6, 9.25, 8.5, 6.75], "texture": "#all"}
+      }
+    },
+    {
+      "from": [2, 12, 2],
+      "to": [14, 13, 14],
+      "faces": {
+        "north": {"uv": [3, 15.75, 6, 16], "texture": "#all"},
+        "east": {"uv": [0, 15.75, 3, 16], "texture": "#all"},
+        "south": {"uv": [9, 15.75, 12, 16], "texture": "#all"},
+        "west": {"uv": [6, 15.75, 9, 16], "texture": "#all"},
+        "up": {"uv": [3, 12.75, 6, 15.75], "texture": "#all"},
+        "down": {"uv": [6, 15.75, 9, 12.75], "texture": "#all"}
+      }
+    },
+    {
+      "from": [5, 13, 5],
+      "to": [11, 14, 11],
+      "faces": {
+        "north": {"uv": [10.75, 15.25, 12.25, 15.5], "texture": "#all"},
+        "east": {"uv": [9.25, 15.25, 10.75, 15.5], "texture": "#all"},
+        "south": {"uv": [13.75, 15.25, 15.25, 15.5], "texture": "#all"},
+        "west": {"uv": [12.25, 15.25, 13.75, 15.5], "texture": "#all"},
+        "up": {"uv": [10.75, 13.75, 12.25, 15.25], "texture": "#all"},
+        "down": {"uv": [12.25, 15.25, 13.75, 13.75], "texture": "#all"}
+      }
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "witchery:item/template_spawn_egg",
+    "tints": [
+      { "type": "minecraft:constant", "value": -16766464 },
+      { "type": "minecraft:constant", "value": -16761600 }
+    ]
+  }
+}

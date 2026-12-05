@@ -1,0 +1,5 @@
+{
+  "type": "minecraft:block",
+  "pools": [ { "rolls": 1, "bonus_rolls": 0, "conditions": [ { "condition": "minecraft:survives_explosion" } ], "entries": [ { "type": "minecraft:alternatives", "children": [ { "type": "minecraft:item", "name": "witchery:witchsapling", "conditions": [ { "condition": "minecraft:block_state_property", "block": "witchery:witchsapling", "properties": { "wood_type": "rowan" } } ] }, { "type": "minecraft:item", "name": "witchery:witchsapling_alder", "conditions": [ { "condition": "minecraft:block_state_property", "block": "witchery:witchsapling", "properties": { "wood_type": "alder" } } ] }, { "type": "minecraft:item", "name": "witchery:witchsapling_hawthorn", "conditions": [ { "condition": "minecraft:block_state_property", "block": "witchery:witchsapling", "properties": { "wood_type": "hawthorn" } } ] } ] } ] } ],
+  "random_sequence": "witchery:blocks/witchsapling"
+}

@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "witchery:item/bucketbrew",
+    "tints": [
+      { "type": "minecraft:constant", "value": 32768 }
+    ]
+  }
+}

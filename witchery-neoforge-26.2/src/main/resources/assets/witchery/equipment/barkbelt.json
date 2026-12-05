@@ -1,0 +1,12 @@
+{
+  "layers": {
+    "humanoid_leggings": [
+      {
+        "texture": "witchery:witchclothes2_legs",
+        "dyeable": {
+          "color_when_undyed": 6968628
+        }
+      }
+    ]
+  }
+}

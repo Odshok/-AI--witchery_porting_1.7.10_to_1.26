@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["axb", "x#x", " x "],
+  "key": {
+    "#": "witchery:poppet",
+    "a": "witchery:ingredient_dropofluck",
+    "b": "witchery:ingredient_diamondvapour",
+    "x": "minecraft:gold_nugget"
+  },
+  "result": { "id": "witchery:poppet_protectdeath", "count": 1 }
+}

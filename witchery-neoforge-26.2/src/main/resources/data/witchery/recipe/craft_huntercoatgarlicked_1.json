@@ -1,0 +1,17 @@
+{
+  "type": "witchery:hunter_clothes_upgrade",
+  "category": "equipment",
+  "pattern": [
+    " g ",
+    "g#g",
+    " s "
+  ],
+  "key": {
+    "#": "witchery:huntercoatsilvered",
+    "g": "witchery:garlic",
+    "s": "minecraft:string"
+  },
+  "result": {
+    "id": "witchery:huntercoatgarlicked"
+  }
+}

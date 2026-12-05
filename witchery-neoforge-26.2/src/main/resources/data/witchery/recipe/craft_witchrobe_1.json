@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["lsl", "l#l", "lll"],
+  "key": {
+    "l": "witchery:ingredient_impregnatedleather",
+    "s": "witchery:ingredient_goldenthread",
+    "#": "witchery:ingredient_creeperheart"
+  },
+  "result": { "id": "witchery:witchrobe", "count": 1 }
+}

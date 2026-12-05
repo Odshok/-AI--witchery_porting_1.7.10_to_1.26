@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["sns", "w#w", "sns"],
+  "key": {
+    "#": "witchery:beartrap",
+    "n": "witchery:ingredient_nullcatalyst",
+    "s": "witchery:ingredient_silverdust",
+    "w": "witchery:ingredient_wolfsbane"
+  },
+  "result": { "id": "witchery:wolftrap", "count": 1 }
+}

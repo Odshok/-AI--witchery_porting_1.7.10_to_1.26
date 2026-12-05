@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [" a ", "bcb", " d "],
+  "key": {
+    "a": "witchery:ingredient_necrostone",
+    "b": "minecraft:glowstone_dust",
+    "c": "minecraft:skeleton_skull",
+    "d": "witchery:poppet_voodoo"
+  },
+  "result": { "id": "witchery:alluringskull", "count": 1 }
+}

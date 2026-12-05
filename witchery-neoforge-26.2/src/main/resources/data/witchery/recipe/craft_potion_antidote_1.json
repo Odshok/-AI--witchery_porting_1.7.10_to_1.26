@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": ["witchery:ingredient_nullcatalyst", { "neoforge:ingredient_type": "neoforge:components", "items": "minecraft:potion", "components": { "minecraft:potion_contents": { "potion": "minecraft:poison" } } }, { "neoforge:ingredient_type": "neoforge:components", "items": "minecraft:potion", "components": { "minecraft:potion_contents": { "potion": "minecraft:poison" } } }],
+  "result": { "id": "witchery:potion_antidote", "count": 2 }
+}

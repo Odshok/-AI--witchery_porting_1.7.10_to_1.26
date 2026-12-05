@@ -1,0 +1,7 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "witchery:item/potion",
+    "tints": [{ "type": "minecraft:constant", "value": 65280 }]
+  }
+}

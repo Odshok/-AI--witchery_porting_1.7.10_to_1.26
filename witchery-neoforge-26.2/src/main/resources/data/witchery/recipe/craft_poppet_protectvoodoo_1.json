@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["ced", "a#b", "dfc"],
+  "key": {
+    "#": "witchery:poppet",
+    "a": "witchery:ingredient_belladonna",
+    "b": "witchery:ingredient_mandrakeroot",
+    "c": "minecraft:dandelion",
+    "d": "minecraft:poppy",
+    "e": "minecraft:red_mushroom",
+    "f": "minecraft:brown_mushroom"
+  },
+  "result": { "id": "witchery:poppet_protectvoodoo", "count": 1 }
+}

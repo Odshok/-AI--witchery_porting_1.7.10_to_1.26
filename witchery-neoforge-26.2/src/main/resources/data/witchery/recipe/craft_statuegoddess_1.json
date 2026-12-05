@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["s#s", "shs", "###"],
+  "key": {
+    "#": "minecraft:stone",
+    "h": "witchery:ingredient_demonheart",
+    "s": "minecraft:nether_star"
+  },
+  "result": { "id": "witchery:statuegoddess", "count": 1 }
+}

@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["#  ", "## ", "###"],
+  "key": {
+    "#": "witchery:witchwood_alder"
+  },
+  "result": { "id": "witchery:stairswoodalder", "count": 4 }
+}

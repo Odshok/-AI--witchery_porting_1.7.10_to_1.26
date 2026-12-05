@@ -1,0 +1,24 @@
+{
+  "multipart": [
+    { "when": { "facing": "north" }, "apply": { "model": "witchery:block/kettle", "y": 180, "uvlock": true } },
+    { "when": { "facing": "east" }, "apply": { "model": "witchery:block/kettle", "y": 270, "uvlock": true } },
+    { "when": { "facing": "south" }, "apply": { "model": "witchery:block/kettle", "y": 0, "uvlock": true } },
+    { "when": { "facing": "west" }, "apply": { "model": "witchery:block/kettle", "y": 90, "uvlock": true } },
+    { "when": { "facing": "north" }, "apply": { "model": "witchery:block/kettle_chains", "y": 180 } },
+    { "when": { "facing": "east" }, "apply": { "model": "witchery:block/kettle_chains", "y": 270 } },
+    { "when": { "facing": "south" }, "apply": { "model": "witchery:block/kettle_chains", "y": 0 } },
+    { "when": { "facing": "west" }, "apply": { "model": "witchery:block/kettle_chains", "y": 90 } },
+    { "when": { "facing": "north", "crossbar": "true" }, "apply": { "model": "witchery:block/kettle_crossbar", "y": 180 } },
+    { "when": { "facing": "east", "crossbar": "true" }, "apply": { "model": "witchery:block/kettle_crossbar", "y": 270 } },
+    { "when": { "facing": "south", "crossbar": "true" }, "apply": { "model": "witchery:block/kettle_crossbar", "y": 0 } },
+    { "when": { "facing": "west", "crossbar": "true" }, "apply": { "model": "witchery:block/kettle_crossbar", "y": 90 } },
+    { "when": { "facing": "north", "bottles": "1|2" }, "apply": { "model": "witchery:block/kettle_bottle1", "y": 180 } },
+    { "when": { "facing": "east", "bottles": "1|2" }, "apply": { "model": "witchery:block/kettle_bottle1", "y": 270 } },
+    { "when": { "facing": "south", "bottles": "1|2" }, "apply": { "model": "witchery:block/kettle_bottle1", "y": 0 } },
+    { "when": { "facing": "west", "bottles": "1|2" }, "apply": { "model": "witchery:block/kettle_bottle1", "y": 90 } },
+    { "when": { "facing": "north", "bottles": "2" }, "apply": { "model": "witchery:block/kettle_bottle2", "y": 180 } },
+    { "when": { "facing": "east", "bottles": "2" }, "apply": { "model": "witchery:block/kettle_bottle2", "y": 270 } },
+    { "when": { "facing": "south", "bottles": "2" }, "apply": { "model": "witchery:block/kettle_bottle2", "y": 0 } },
+    { "when": { "facing": "west", "bottles": "2" }, "apply": { "model": "witchery:block/kettle_bottle2", "y": 90 } }
+  ]
+}

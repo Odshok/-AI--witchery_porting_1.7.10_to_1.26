@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": {"model": "witchery:block/demonheart"},
+    "facing=east": {"model": "witchery:block/demonheart", "y": 90},
+    "facing=south": {"model": "witchery:block/demonheart", "y": 180},
+    "facing=west": {"model": "witchery:block/demonheart", "y": 270}
+  }
+}

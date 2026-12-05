@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [" s ", "bbb", " f "],
+  "key": {
+    "b": "witchery:ingredient_boltstake",
+    "f": "minecraft:feather",
+    "s": "minecraft:string"
+  },
+  "result": { "id": "witchery:ingredient_boltsplitting", "count": 1 }
+}

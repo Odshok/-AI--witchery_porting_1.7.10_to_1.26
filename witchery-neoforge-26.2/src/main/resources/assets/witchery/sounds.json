@@ -1,0 +1,284 @@
+{
+	"mob.baba.baba_death": {
+		"category": "neutral",
+		"sounds": ["witchery:mob/baba/baba_death"]
+	},
+	"mob.baba.baba_living": {
+		"category": "neutral",
+		"sounds": ["witchery:mob/baba/baba_living1"]
+	},
+	"mob.banshee.banshee_scream": {
+		"category": "hostile",
+		"sounds": ["witchery:mob/banshee/banshee_scream"]
+	},
+	"mob.nightmare.nightmare_dead": {
+		"category": "hostile",
+		"sounds": ["witchery:mob/nightmare/nightmare_dead"]
+	},
+	"mob.nightmare.nightmare_hit": {
+		"category": "hostile",
+		"sounds": ["witchery:mob/nightmare/nightmare_hit"]
+	},
+	"mob.nightmare.nightmare_live": {
+		"category": "hostile",
+		"sounds": ["witchery:mob/nightmare/nightmare_live"]
+	},
+	"mob.owl.owl_hoot": {
+		"category": "neutral",
+		"sounds": ["witchery:mob/owl/owl_hoot1",
+		"witchery:mob/owl/owl_hoot2"]
+	},
+	"mob.owl.owl_hurt": {
+		"category": "neutral",
+		"sounds": ["witchery:mob/owl/owl_hurt1"]
+	},
+	"mob.monkey.say": {
+		"category": "neutral",
+		"sounds": ["witchery:mob/monkey/say1",
+		"witchery:mob/monkey/say2",
+		"witchery:mob/monkey/say3"]
+	},
+	"mob.monkey.hit": {
+		"category": "neutral",
+		"sounds": ["witchery:mob/monkey/hit"]
+	},
+	"mob.monkey.death": {
+		"category": "neutral",
+		"sounds": ["witchery:mob/monkey/death"]
+	},
+	"mob.spectre.spectre_die": {
+		"category": "hostile",
+		"sounds": ["witchery:mob/spectre/spectre_die"]
+	},
+	"mob.spectre.spectre_hit": {
+		"category": "hostile",
+		"sounds": ["witchery:mob/spectre/spectre_hit"]
+	},
+	"mob.spectre.spectre_say": {
+		"category": "hostile",
+		"sounds": ["witchery:mob/spectre/spectre_say"]
+	},
+	"mob.wolfman.death": {
+		"category": "hostile",
+		"sounds": ["witchery:mob/wolfman/death"]
+	},
+	"mob.wolfman.hit": {
+		"category": "hostile",
+		"sounds": ["witchery:mob/wolfman/hit"]
+	},
+	"mob.wolfman.say": {
+		"category": "hostile",
+		"sounds": ["witchery:mob/wolfman/say1",
+		"witchery:mob/wolfman/say2"]
+	},
+	"mob.wolfman.howl": {
+		"category": "hostile",
+		"sounds": ["witchery:mob/wolfman/howl"]
+	},
+	"mob.wolfman.eat": {
+		"category": "hostile",
+		"sounds": ["witchery:mob/wolfman/eat"]
+	},
+	"mob.wolfman.lord": {
+		"category": "hostile",
+		"sounds": ["witchery:mob/wolfman/lord"]
+	},
+	"mob.toad.toad_croak": {
+		"category": "neutral",
+		"sounds": ["witchery:mob/toad/toad_croak1",
+		"witchery:mob/toad/toad_croak2"]
+	},
+	"mob.toad.toad_hurt": {
+		"category": "neutral",
+		"sounds": ["witchery:mob/toad/toad_hurt1"]
+	},
+	"mob.treefyd.treefyd_say": {
+		"category": "neutral",
+		"sounds": ["witchery:mob/treefyd/treefyd_say"]
+	},
+	"mob.imp.laugh": {
+		"category": "neutral",
+		"sounds": ["witchery:mob/imp/laugh"]
+	},
+	"mob.imp.hit": {
+		"category": "neutral",
+		"sounds": ["witchery:mob/imp/hit"]
+	},
+	"mob.imp.death": {
+		"category": "neutral",
+		"sounds": ["witchery:mob/imp/death"]
+	},
+	"mob.torment.laugh": {
+		"category": "hostile",
+		"sounds": ["witchery:mob/torment/laugh"]
+	},
+	"mob.torment.hit": {
+		"category": "hostile",
+		"sounds": ["witchery:mob/torment/hit"]
+	},
+	"mob.torment.death": {
+		"category": "hostile",
+		"sounds": ["witchery:mob/torment/death"]
+	},
+	"random.drink": {
+		"category": "player",
+		"sounds": ["witchery:random/drink"]
+	},
+	"random.hypnosis": {
+		"category": "player",
+		"sounds": ["witchery:random/hypnosis"]
+	},
+	"random.sworddraw": {
+		"category": "player",
+		"sounds": ["witchery:random/sworddraw"]
+	},
+	"random.swordsheathe": {
+		"category": "player",
+		"sounds": ["witchery:random/swordsheathe"]
+	},
+	"random.click": {
+		"category": "player",
+		"sounds": ["witchery:random/click"]
+	},
+	"random.mantrap": {
+		"category": "block",
+		"sounds": ["witchery:random/mantrap"]
+	},
+	"random.heartbeat": {
+		"category": "block",
+		"sounds": ["witchery:random/heartbeat1"]
+	},
+	"random.chalk": {
+		"category": "block",
+		"sounds": ["witchery:random/chalk"]
+	},
+	"random.blop": {
+		"category": "block",
+		"sounds": ["witchery:random/blop"]
+	},
+	"random.loved": {
+		"category": "neutral",
+		"sounds": ["witchery:random/loved"]
+	},
+	"random.theycome": {
+		"category": "player",
+		"sounds": ["witchery:random/theycome"]
+	},
+	"random.wind_up": {
+		"category": "player",
+		"sounds": ["witchery:random/wind_up"]
+	},
+	"random.splash": {
+		"category": "neutral",
+		"sounds": ["witchery:random/splash"]
+	},
+	"random.poof": {
+		"category": "neutral",
+		"sounds": ["witchery:random/poof"]
+	},
+	"random.horn": {
+		"category": "neutral",
+		"sounds": ["witchery:random/horn"]
+	},
+	"mob.darkmark.idle": {
+		"category": "neutral",
+		"sounds": ["witchery:mob/darkmark/idle"]
+	},
+	"mob.goblin.idle": {
+		"category": "neutral",
+		"sounds": ["witchery:mob/goblin/idle1",
+		"witchery:mob/goblin/idle2",
+		"witchery:mob/goblin/idle3"]
+	},
+	"mob.goblin.haggle": {
+		"category": "neutral",
+		"sounds": ["witchery:mob/goblin/haggle1",
+		"witchery:mob/goblin/haggle2",
+		"witchery:mob/goblin/haggle3"]
+	},
+	"mob.goblin.hit": {
+		"category": "neutral",
+		"sounds": ["witchery:mob/goblin/hit1",
+		"witchery:mob/goblin/hit2",
+		"witchery:mob/goblin/hit3",
+		"witchery:mob/goblin/hit4"]
+	},
+	"mob.goblin.yes": {
+		"category": "neutral",
+		"sounds": ["witchery:mob/goblin/yes1",
+		"witchery:mob/goblin/yes2",
+		"witchery:mob/goblin/yes3"]
+	},
+	"mob.goblin.no": {
+		"category": "neutral",
+		"sounds": ["witchery:mob/goblin/no1",
+		"witchery:mob/goblin/no2",
+		"witchery:mob/goblin/no3"]
+	},
+	"mob.goblin.death": {
+		"category": "neutral",
+		"sounds": ["witchery:mob/goblin/death"]
+	},
+	"mob.goblin.gulg_idle": {
+		"category": "hostile",
+		"sounds": ["witchery:mob/goblin/gulg_idle"]
+	},
+	"mob.goblin.mog_idle": {
+		"category": "hostile",
+		"sounds": ["witchery:mob/goblin/mog_idle"]
+	},
+	"mob.leonard.death": {
+		"category": "hostile",
+		"sounds": ["witchery:mob/leonard/death"]
+	},
+	"mob.leonard.say": {
+		"category": "hostile",
+		"sounds": ["witchery:mob/leonard/say1",
+		"witchery:mob/leonard/say2",
+		"witchery:mob/leonard/say3",
+		"witchery:mob/leonard/say4",
+		"witchery:mob/leonard/say5"]
+	},
+	"mob.leonard.hit": {
+		"category": "hostile",
+		"sounds": ["witchery:mob/leonard/hit"]
+	},
+	"mob.lilith.death": {
+		"category": "hostile",
+		"sounds": ["witchery:mob/lilith/death"]
+	},
+	"mob.lilith.say": {
+		"category": "hostile",
+		"sounds": ["witchery:mob/lilith/say1",
+		"witchery:mob/lilith/say2",
+		"witchery:mob/lilith/say3",
+		"witchery:mob/lilith/say4",
+		"witchery:mob/lilith/say5"]
+	},
+	"mob.lilith.hit": {
+		"category": "hostile",
+		"sounds": ["witchery:mob/lilith/hit"]
+	},
+	"mob.reflection.death": {
+		"category": "hostile",
+		"sounds": ["witchery:mob/reflection/death"]
+	},
+	"mob.reflection.say": {
+		"category": "hostile",
+		"sounds": ["witchery:mob/reflection/say1"]
+	},
+	"mob.reflection.hit": {
+		"category": "hostile",
+		"sounds": ["witchery:mob/reflection/hit"]
+	},
+	"mob.reflection.speech": {
+		"category": "neutral",
+		"sounds": ["witchery:mob/reflection/speech"]
+	},
+	"random.wood_creak": {
+		"category": "player",
+		"sounds": ["witchery:random/wood_creak1",
+		"witchery:random/wood_creak2",
+		"witchery:random/wood_creak3"]
+	}
+}

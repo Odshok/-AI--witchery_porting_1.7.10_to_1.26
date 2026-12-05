@@ -1,0 +1,12 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "witchery:witchclothes",
+        "dyeable": {
+          "color_when_undyed": 2254387
+        }
+      }
+    ]
+  }
+}

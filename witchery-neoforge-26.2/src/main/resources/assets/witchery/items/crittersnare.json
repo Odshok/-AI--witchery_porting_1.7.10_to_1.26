@@ -1,0 +1,15 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:block_state",
+    "block_state_property": "critter",
+    "cases": [
+      {"when": "bat", "model": {"type": "minecraft:model", "model": "witchery:item/crittersnare_bat"}},
+      {"when": "bat_empty_stock", "model": {"type": "minecraft:model", "model": "witchery:item/crittersnare_bat"}},
+      {"when": "silverfish", "model": {"type": "minecraft:model", "model": "witchery:item/crittersnare_silverfish"}},
+      {"when": "slime", "model": {"type": "minecraft:model", "model": "witchery:item/crittersnare_slime"}},
+      {"when": "magmacube", "model": {"type": "minecraft:model", "model": "witchery:item/crittersnare_magmacube"}}
+    ],
+    "fallback": {"type": "minecraft:model", "model": "witchery:item/crittersnare_empty"}
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [" a ", "b#b", " d "],
+  "key": {
+    "#": "witchery:poppet",
+    "a": "witchery:ingredient_reekofmisfortune",
+    "b": "witchery:ingredient_dropofluck",
+    "d": "witchery:ingredient_diamondvapour"
+  },
+  "result": { "id": "witchery:poppet_protectarmor", "count": 1 }
+}

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["xxx", "yay", " y "],
+  "key": {
+    "a": "witchery:ingredient_attunedstone",
+    "x": "minecraft:torch",
+    "y": "minecraft:iron_ingot"
+  },
+  "result": { "id": "witchery:ingredient_candelabra", "count": 1 }
+}

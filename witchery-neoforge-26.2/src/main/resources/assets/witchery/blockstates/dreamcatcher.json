@@ -1,0 +1,28 @@
+{
+  "multipart": [
+    {"when": {"facing": "north"}, "apply": {"model": "witchery:block/dreamcatcher", "y": 0}},
+    {"when": {"facing": "north", "weave": "move_fast"}, "apply": {"model": "witchery:block/dreamcatcher_net_move_fast", "y": 0}},
+    {"when": {"facing": "north", "weave": "dig_fast"}, "apply": {"model": "witchery:block/dreamcatcher_net_dig_fast", "y": 0}},
+    {"when": {"facing": "north", "weave": "saturation"}, "apply": {"model": "witchery:block/dreamcatcher_net_saturation", "y": 0}},
+    {"when": {"facing": "north", "weave": "nightmares"}, "apply": {"model": "witchery:block/dreamcatcher_net_nightmares", "y": 0}},
+    {"when": {"facing": "north", "weave": "intensity"}, "apply": {"model": "witchery:block/dreamcatcher_net_intensity", "y": 0}},
+    {"when": {"facing": "east"}, "apply": {"model": "witchery:block/dreamcatcher", "y": 90}},
+    {"when": {"facing": "east", "weave": "move_fast"}, "apply": {"model": "witchery:block/dreamcatcher_net_move_fast", "y": 90}},
+    {"when": {"facing": "east", "weave": "dig_fast"}, "apply": {"model": "witchery:block/dreamcatcher_net_dig_fast", "y": 90}},
+    {"when": {"facing": "east", "weave": "saturation"}, "apply": {"model": "witchery:block/dreamcatcher_net_saturation", "y": 90}},
+    {"when": {"facing": "east", "weave": "nightmares"}, "apply": {"model": "witchery:block/dreamcatcher_net_nightmares", "y": 90}},
+    {"when": {"facing": "east", "weave": "intensity"}, "apply": {"model": "witchery:block/dreamcatcher_net_intensity", "y": 90}},
+    {"when": {"facing": "south"}, "apply": {"model": "witchery:block/dreamcatcher", "y": 180}},
+    {"when": {"facing": "south", "weave": "move_fast"}, "apply": {"model": "witchery:block/dreamcatcher_net_move_fast", "y": 180}},
+    {"when": {"facing": "south", "weave": "dig_fast"}, "apply": {"model": "witchery:block/dreamcatcher_net_dig_fast", "y": 180}},
+    {"when": {"facing": "south", "weave": "saturation"}, "apply": {"model": "witchery:block/dreamcatcher_net_saturation", "y": 180}},
+    {"when": {"facing": "south", "weave": "nightmares"}, "apply": {"model": "witchery:block/dreamcatcher_net_nightmares", "y": 180}},
+    {"when": {"facing": "south", "weave": "intensity"}, "apply": {"model": "witchery:block/dreamcatcher_net_intensity", "y": 180}},
+    {"when": {"facing": "west"}, "apply": {"model": "witchery:block/dreamcatcher", "y": 270}},
+    {"when": {"facing": "west", "weave": "move_fast"}, "apply": {"model": "witchery:block/dreamcatcher_net_move_fast", "y": 270}},
+    {"when": {"facing": "west", "weave": "dig_fast"}, "apply": {"model": "witchery:block/dreamcatcher_net_dig_fast", "y": 270}},
+    {"when": {"facing": "west", "weave": "saturation"}, "apply": {"model": "witchery:block/dreamcatcher_net_saturation", "y": 270}},
+    {"when": {"facing": "west", "weave": "nightmares"}, "apply": {"model": "witchery:block/dreamcatcher_net_nightmares", "y": 270}},
+    {"when": {"facing": "west", "weave": "intensity"}, "apply": {"model": "witchery:block/dreamcatcher_net_intensity", "y": 270}}
+  ]
+}

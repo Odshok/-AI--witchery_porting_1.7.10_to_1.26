@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "witchery:item/huntercoat",
+    "tints": [
+      {
+        "type": "minecraft:dye",
+        "default": -12637666
+      }
+    ]
+  }
+}

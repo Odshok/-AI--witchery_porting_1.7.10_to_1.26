@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["lml", "r#r", "lml"],
+  "key": {
+    "#": "witchery:bramble",
+    "l": "witchery:ingredient_dropofluck",
+    "m": "witchery:ingredient_mutandisextremis",
+    "r": "minecraft:nether_star"
+  },
+  "result": { "id": "witchery:voidbramble", "count": 4 }
+}

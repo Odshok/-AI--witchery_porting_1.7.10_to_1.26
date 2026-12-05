@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "triggered=false": { "model": "witchery:block/circle" },
+    "triggered=true": { "model": "witchery:block/circle" }
+  }
+}

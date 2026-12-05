@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [" y ", "xbx", " a "],
+  "key": {
+    "a": "minecraft:stick",
+    "b": "minecraft:emerald",
+    "x": "minecraft:gold_nugget",
+    "y": "minecraft:gold_ingot"
+  },
+  "result": { "id": "witchery:arthana", "count": 1 }
+}

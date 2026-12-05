@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["dxe", "bab", "cbc"],
+  "key": {
+    "a": "minecraft:item_frame",
+    "b": "witchery:ingredient_tormentedtwine",
+    "c": "minecraft:feather",
+
+    "d": { "neoforge:ingredient_type": "neoforge:components", "items": "minecraft:splash_potion", "components": { "minecraft:potion_contents": { "potion": "minecraft:long_poison" } } },
+    "e": { "neoforge:ingredient_type": "neoforge:components", "items": "minecraft:splash_potion", "components": { "minecraft:potion_contents": { "potion": "minecraft:long_night_vision" } } },
+    "x": "witchery:ingredient_diamondvapour"
+  },
+  "result": { "id": "witchery:ingredient_weavenightmares", "count": 1 }
+}

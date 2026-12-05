@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "facing=north,lit=false": { "model": "witchery:block/witchesovenidle" },
+    "facing=east,lit=false": { "model": "witchery:block/witchesovenidle", "y": 90 },
+    "facing=south,lit=false": { "model": "witchery:block/witchesovenidle", "y": 180 },
+    "facing=west,lit=false": { "model": "witchery:block/witchesovenidle", "y": 270 },
+    "facing=north,lit=true": { "model": "witchery:block/witchesovenburning" },
+    "facing=east,lit=true": { "model": "witchery:block/witchesovenburning", "y": 90 },
+    "facing=south,lit=true": { "model": "witchery:block/witchesovenburning", "y": 180 },
+    "facing=west,lit=true": { "model": "witchery:block/witchesovenburning", "y": 270 }
+  }
+}

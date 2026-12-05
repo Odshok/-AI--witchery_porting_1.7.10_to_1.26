@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "witchery:block/witchwoodslab_hawthorn"
+    },
+    "type=top": {
+      "model": "witchery:block/witchwoodslab_hawthorn_top"
+    },
+    "type=double": {
+      "model": "witchery:block/witchwood_hawthorn"
+    }
+  }
+}

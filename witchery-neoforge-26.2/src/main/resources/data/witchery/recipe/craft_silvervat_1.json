@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["ibi", "ifi"],
+  "key": {
+    "b": "minecraft:water_bucket",
+    "f": "minecraft:furnace",
+    "i": "minecraft:iron_ingot"
+  },
+  "result": { "id": "witchery:silvervat", "count": 1 }
+}

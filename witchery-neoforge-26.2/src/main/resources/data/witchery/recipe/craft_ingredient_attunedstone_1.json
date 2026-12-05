@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["a", "b", "c"],
+  "key": {
+    "a": "witchery:ingredient_whiffofmagic",
+    "b": "minecraft:diamond",
+    "c": "minecraft:lava_bucket"
+  },
+  "result": { "id": "witchery:ingredient_attunedstone", "count": 1 }
+}

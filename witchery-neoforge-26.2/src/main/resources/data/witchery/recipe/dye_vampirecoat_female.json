@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_dye",
+  "group": "dyed_armor",
+  "target": "witchery:vampirecoat_female",
+  "dye": "#minecraft:dyes",
+  "result": {
+    "id": "witchery:vampirecoat_female"
+  }
+}

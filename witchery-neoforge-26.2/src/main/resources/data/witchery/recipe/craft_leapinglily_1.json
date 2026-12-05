@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["#p#", "c#c", "#b#"],
+  "key": {
+    "#": "minecraft:lily_pad",
+    "p": { "neoforge:ingredient_type": "neoforge:components", "items": "minecraft:potion", "components": { "minecraft:potion_contents": { "potion": "minecraft:swiftness" } } },
+    "b": "witchery:ingredient_breathofthegoddess",
+    "c": "minecraft:glowstone_dust"
+  },
+  "result": { "id": "witchery:leapinglily", "count": 5 }
+}

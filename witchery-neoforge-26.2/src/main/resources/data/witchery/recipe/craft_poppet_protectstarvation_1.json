@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [" a ", "b#b", " a "],
+  "key": {
+    "#": "witchery:poppet",
+    "a": "minecraft:rotten_flesh",
+    "b": "minecraft:glistering_melon_slice"
+  },
+  "result": { "id": "witchery:poppet_protectstarvation", "count": 1 }
+}

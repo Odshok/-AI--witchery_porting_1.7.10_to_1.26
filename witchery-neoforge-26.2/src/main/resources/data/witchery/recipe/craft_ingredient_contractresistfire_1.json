@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": ["witchery:ingredient_contract", "minecraft:blaze_powder"],
+  "result": { "id": "witchery:ingredient_contractresistfire", "count": 1 }
+}

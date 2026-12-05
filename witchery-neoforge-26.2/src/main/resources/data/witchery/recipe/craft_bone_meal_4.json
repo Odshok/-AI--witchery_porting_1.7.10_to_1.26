@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": ["minecraft:bone", "witchery:ingredient_ashwood", "witchery:ingredient_ashwood", "witchery:ingredient_ashwood", "witchery:ingredient_ashwood", "witchery:ingredient_ashwood", "witchery:ingredient_ashwood", "witchery:ingredient_ashwood", "witchery:ingredient_ashwood"],
+  "result": { "id": "minecraft:bone_meal", "count": 7 }
+}

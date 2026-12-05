@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["bxb", "xxx", "yay"],
+  "key": {
+    "a": "witchery:ingredient_attunedstone",
+    "b": "witchery:ingredient_clayjar",
+    "x": "minecraft:iron_ingot",
+    "y": "minecraft:gold_ingot"
+  },
+  "result": { "id": "witchery:distilleryidle", "count": 1 }
+}

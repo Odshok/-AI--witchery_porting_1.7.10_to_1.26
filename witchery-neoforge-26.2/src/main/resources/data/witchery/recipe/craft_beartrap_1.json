@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["iii", "bpb", "iii"],
+  "key": {
+    "b": "minecraft:shears",
+    "i": "minecraft:iron_ingot",
+    "p": "minecraft:heavy_weighted_pressure_plate"
+  },
+  "result": { "id": "witchery:beartrap", "count": 1 }
+}

@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=south,part=head,open=false": {"model": "witchery:block/coffinblock"},
+    "facing=south,part=head,open=true": {"model": "witchery:block/coffinblock_open"},
+    "facing=south,part=foot,open=false": {"model": "witchery:block/coffin_foot"},
+    "facing=south,part=foot,open=true": {"model": "witchery:block/coffin_foot_open"},
+    "facing=west,part=head,open=false": {"model": "witchery:block/coffinblock", "y": 90},
+    "facing=west,part=head,open=true": {"model": "witchery:block/coffinblock_open", "y": 90},
+    "facing=west,part=foot,open=false": {"model": "witchery:block/coffin_foot", "y": 90},
+    "facing=west,part=foot,open=true": {"model": "witchery:block/coffin_foot_open", "y": 90},
+    "facing=north,part=head,open=false": {"model": "witchery:block/coffinblock", "y": 180},
+    "facing=north,part=head,open=true": {"model": "witchery:block/coffinblock_open", "y": 180},
+    "facing=north,part=foot,open=false": {"model": "witchery:block/coffin_foot", "y": 180},
+    "facing=north,part=foot,open=true": {"model": "witchery:block/coffin_foot_open", "y": 180},
+    "facing=east,part=head,open=false": {"model": "witchery:block/coffinblock", "y": 270},
+    "facing=east,part=head,open=true": {"model": "witchery:block/coffinblock_open", "y": 270},
+    "facing=east,part=foot,open=false": {"model": "witchery:block/coffin_foot", "y": 270},
+    "facing=east,part=foot,open=true": {"model": "witchery:block/coffin_foot_open", "y": 270}
+  }
+}

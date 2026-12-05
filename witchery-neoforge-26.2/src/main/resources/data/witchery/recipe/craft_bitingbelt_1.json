@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["#lh", "lsl", "l l"],
+  "key": {
+    "l": "witchery:ingredient_impregnatedleather",
+    "s": "witchery:ingredient_goldenthread",
+    "h": "witchery:ingredient_mellifluoushunger",
+    "#": "witchery:louse"
+  },
+  "result": { "id": "witchery:bitingbelt", "count": 1 }
+}

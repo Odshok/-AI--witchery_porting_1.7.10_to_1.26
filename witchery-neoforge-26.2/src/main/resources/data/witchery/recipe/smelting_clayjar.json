@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": "witchery:ingredient_clayjarsoft",
+  "result": { "id": "witchery:ingredient_clayjar" },
+  "experience": 0.0,
+  "cookingtime": 200
+}

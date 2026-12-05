@@ -1,0 +1,8 @@
+{
+  "parent": "witchery:block/stockade_lr",
+  "textures": {
+    "particle": "minecraft:block/ice",
+    "side": "minecraft:block/ice",
+    "tip": "minecraft:block/ice"
+  }
+}

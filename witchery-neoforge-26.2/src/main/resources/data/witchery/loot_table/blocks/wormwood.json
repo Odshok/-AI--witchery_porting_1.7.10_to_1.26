@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:block",
+  "pools": [ { "rolls": 3, "bonus_rolls": 0, "conditions": [ { "condition": "minecraft:survives_explosion" }, { "condition": "minecraft:block_state_property", "block": "witchery:wormwood", "properties": { "age": { "min": "4", "max": "7" } } } ], "entries": [ { "type": "minecraft:item", "name": "witchery:seedswormwood", "conditions": [ { "condition": "minecraft:random_chance", "chance": 0.5333333 } ] } ] },
+    { "rolls": 1, "bonus_rolls": 0, "conditions": [ { "condition": "minecraft:survives_explosion" }, { "condition": "minecraft:block_state_property", "block": "witchery:wormwood", "properties": { "age": { "min": "4", "max": "7" } } } ], "entries": [ { "type": "minecraft:item", "name": "witchery:ingredient_wormwood" } ] },
+    { "rolls": 1, "bonus_rolls": 0, "conditions": [ { "condition": "minecraft:survives_explosion" }, { "condition": "minecraft:inverted", "term": { "condition": "minecraft:block_state_property", "block": "witchery:wormwood", "properties": { "age": { "min": "4", "max": "7" } } } } ], "entries": [ { "type": "minecraft:item", "name": "witchery:seedswormwood" } ] } ],
+  "random_sequence": "witchery:blocks/wormwood"
+}

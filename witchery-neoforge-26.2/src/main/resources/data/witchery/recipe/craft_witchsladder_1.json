@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["fsf", "ftf", "fsf"],
+  "key": {
+    "f": "minecraft:feather",
+    "s": "minecraft:string",
+    "t": "witchery:ingredient_fancifulthread"
+  },
+  "result": { "id": "witchery:witchsladder", "count": 1 }
+}

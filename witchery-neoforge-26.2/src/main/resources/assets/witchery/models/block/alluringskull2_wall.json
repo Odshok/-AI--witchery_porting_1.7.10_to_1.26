@@ -1,0 +1,21 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "witchery:block/alluringskull2",
+    "all": "witchery:block/alluringskull2"
+  },
+  "elements": [
+    {
+      "from": [4, 4, 7.84],
+      "to": [12, 12, 15.84],
+      "faces": {
+        "north": {"uv": [2, 4, 4, 8], "texture": "#all"},
+        "east": {"uv": [0, 4, 2, 8], "texture": "#all"},
+        "south": {"uv": [6, 4, 8, 8], "texture": "#all"},
+        "west": {"uv": [4, 4, 6, 8], "texture": "#all"},
+        "up": {"uv": [2, 0, 4, 4], "texture": "#all"},
+        "down": {"uv": [4, 4, 6, 0], "texture": "#all"}
+      }
+    }
+  ]
+}

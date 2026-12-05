@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["dxe", "bab", "cfc"],
+  "key": {
+    "a": "minecraft:item_frame",
+    "b": "witchery:ingredient_fancifulthread",
+    "c": "minecraft:feather",
+    "f": "witchery:ingredient_tormentedtwine",
+    "d": "witchery:ingredient_brewflowingspirit",
+    "e": "witchery:ingredient_brewsleep",
+    "x": "witchery:ingredient_diamondvapour"
+  },
+  "result": { "id": "witchery:ingredient_weaveintensity", "count": 1 }
+}

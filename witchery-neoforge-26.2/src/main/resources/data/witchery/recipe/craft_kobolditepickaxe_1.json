@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["bab", "iii", " s "],
+  "key": {
+    "a": "witchery:ingredient_attunedstonecharged",
+    "b": "minecraft:lava_bucket",
+    "i": "witchery:ingredient_kobolditeingot",
+    "s": "minecraft:stick"
+  },
+  "result": { "id": "witchery:kobolditepickaxe", "count": 1 }
+}

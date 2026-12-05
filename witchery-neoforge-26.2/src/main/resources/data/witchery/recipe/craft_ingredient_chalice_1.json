@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["yay", "yxy", " x "],
+  "key": {
+    "a": "witchery:ingredient_attunedstone",
+    "x": "minecraft:gold_ingot",
+    "y": "minecraft:gold_nugget"
+  },
+  "result": { "id": "witchery:ingredient_chalice", "count": 1 }
+}

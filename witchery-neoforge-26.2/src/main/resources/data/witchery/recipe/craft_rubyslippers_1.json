@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["aba", "tst", "aba"],
+  "key": {
+    "a": "witchery:ingredient_attunedstone",
+    "b": "witchery:ingredient_infernalblood",
+    "s": "witchery:seepingshoes",
+    "t": "witchery:ingredient_goldenthread"
+  },
+  "result": { "id": "witchery:rubyslippers", "count": 1 }
+}

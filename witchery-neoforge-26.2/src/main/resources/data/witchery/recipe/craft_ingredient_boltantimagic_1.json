@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": ["witchery:ingredient_nullcatalyst", "witchery:ingredient_belladonna", "witchery:ingredient_belladonna", "witchery:ingredient_boltholy", "witchery:ingredient_boltholy", "witchery:ingredient_boltholy"],
+  "result": { "id": "witchery:ingredient_boltantimagic", "count": 3 }
+}

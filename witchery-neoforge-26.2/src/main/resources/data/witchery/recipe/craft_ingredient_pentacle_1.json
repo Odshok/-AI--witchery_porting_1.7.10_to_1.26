@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["sks", "kdk", "sks"],
+  "key": {
+    "d": "minecraft:diamond",
+    "k": "witchery:ingredient_kobolditeingot",
+    "s": "witchery:ingredient_kobolditenugget"
+  },
+  "result": { "id": "witchery:ingredient_pentacle", "count": 1 }
+}

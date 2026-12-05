@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_dye",
+  "group": "dyed_armor",
+  "target": "witchery:vampirelegs_kilt",
+  "dye": "#minecraft:dyes",
+  "result": {
+    "id": "witchery:vampirelegs_kilt"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "witchery:item/hunterlegs",
+    "tints": [
+      {
+        "type": "minecraft:dye",
+        "default": -11978965
+      }
+    ]
+  }
+}

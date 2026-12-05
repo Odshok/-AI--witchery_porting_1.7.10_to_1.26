@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "flower=rose": {"model": "minecraft:block/poppy"},
+    "flower=dandelion": {"model": "minecraft:block/dandelion"},
+    "flower=shrub": {"model": "minecraft:block/dead_bush"}
+  }
+}

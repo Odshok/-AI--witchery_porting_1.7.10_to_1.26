@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_dye",
+  "group": "dyed_armor",
+  "target": "witchery:vampireboots",
+  "dye": "#minecraft:dyes",
+  "result": {
+    "id": "witchery:vampireboots"
+  }
+}

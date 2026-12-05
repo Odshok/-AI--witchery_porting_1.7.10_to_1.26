@@ -1,0 +1,11 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:block_state",
+    "block_state_property": "wild",
+    "cases": [
+      {"when": "false", "model": {"type": "minecraft:model", "model": "witchery:item/bramble_ender"}}
+    ],
+    "fallback": {"type": "minecraft:model", "model": "witchery:item/bramble"}
+  }
+}

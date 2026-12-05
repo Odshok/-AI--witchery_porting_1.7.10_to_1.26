@@ -1,0 +1,41 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "witchery:locator_angle",
+    "entries": [
+      {"threshold": 1, "model": {"type": "minecraft:model", "model": "witchery:item/playercompass_1"}},
+      {"threshold": 2, "model": {"type": "minecraft:model", "model": "witchery:item/playercompass_2"}},
+      {"threshold": 3, "model": {"type": "minecraft:model", "model": "witchery:item/playercompass_3"}},
+      {"threshold": 4, "model": {"type": "minecraft:model", "model": "witchery:item/playercompass_4"}},
+      {"threshold": 5, "model": {"type": "minecraft:model", "model": "witchery:item/playercompass_5"}},
+      {"threshold": 6, "model": {"type": "minecraft:model", "model": "witchery:item/playercompass_6"}},
+      {"threshold": 7, "model": {"type": "minecraft:model", "model": "witchery:item/playercompass_7"}},
+      {"threshold": 8, "model": {"type": "minecraft:model", "model": "witchery:item/playercompass_8"}},
+      {"threshold": 9, "model": {"type": "minecraft:model", "model": "witchery:item/playercompass_9"}},
+      {"threshold": 10, "model": {"type": "minecraft:model", "model": "witchery:item/playercompass_10"}},
+      {"threshold": 11, "model": {"type": "minecraft:model", "model": "witchery:item/playercompass_11"}},
+      {"threshold": 12, "model": {"type": "minecraft:model", "model": "witchery:item/playercompass_12"}},
+      {"threshold": 13, "model": {"type": "minecraft:model", "model": "witchery:item/playercompass_13"}},
+      {"threshold": 14, "model": {"type": "minecraft:model", "model": "witchery:item/playercompass_14"}},
+      {"threshold": 15, "model": {"type": "minecraft:model", "model": "witchery:item/playercompass_15"}},
+      {"threshold": 16, "model": {"type": "minecraft:model", "model": "witchery:item/playercompass_16"}},
+      {"threshold": 17, "model": {"type": "minecraft:model", "model": "witchery:item/playercompass_17"}},
+      {"threshold": 18, "model": {"type": "minecraft:model", "model": "witchery:item/playercompass_18"}},
+      {"threshold": 19, "model": {"type": "minecraft:model", "model": "witchery:item/playercompass_19"}},
+      {"threshold": 20, "model": {"type": "minecraft:model", "model": "witchery:item/playercompass_20"}},
+      {"threshold": 21, "model": {"type": "minecraft:model", "model": "witchery:item/playercompass_21"}},
+      {"threshold": 22, "model": {"type": "minecraft:model", "model": "witchery:item/playercompass_22"}},
+      {"threshold": 23, "model": {"type": "minecraft:model", "model": "witchery:item/playercompass_23"}},
+      {"threshold": 24, "model": {"type": "minecraft:model", "model": "witchery:item/playercompass_24"}},
+      {"threshold": 25, "model": {"type": "minecraft:model", "model": "witchery:item/playercompass_25"}},
+      {"threshold": 26, "model": {"type": "minecraft:model", "model": "witchery:item/playercompass_26"}},
+      {"threshold": 27, "model": {"type": "minecraft:model", "model": "witchery:item/playercompass_27"}},
+      {"threshold": 28, "model": {"type": "minecraft:model", "model": "witchery:item/playercompass_28"}},
+      {"threshold": 29, "model": {"type": "minecraft:model", "model": "witchery:item/playercompass_29"}},
+      {"threshold": 30, "model": {"type": "minecraft:model", "model": "witchery:item/playercompass_30"}},
+      {"threshold": 31, "model": {"type": "minecraft:model", "model": "witchery:item/playercompass_31"}},
+      {"threshold": 32, "model": {"type": "minecraft:model", "model": "witchery:item/playercompass_32"}}
+    ],
+    "fallback": {"type": "minecraft:model", "model": "witchery:item/playercompass_0"}
+  }
+}

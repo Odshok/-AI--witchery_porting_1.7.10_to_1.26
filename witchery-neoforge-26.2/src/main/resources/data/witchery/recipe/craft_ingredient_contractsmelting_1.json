@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": ["witchery:ingredient_contract", "minecraft:lava_bucket"],
+  "result": { "id": "witchery:ingredient_contractsmelting", "count": 1 }
+}

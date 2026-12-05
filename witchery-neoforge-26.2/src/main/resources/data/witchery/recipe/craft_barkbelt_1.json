@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["ses", "gbg", "shs"],
+  "key": {
+    "b": "witchery:bitingbelt",
+    "e": "minecraft:emerald",
+    "g": "witchery:ingredient_entbranch",
+    "h": "witchery:ingredient_creeperheart",
+    "s": "witchery:ingredient_brewflowingspirit"
+  },
+  "result": { "id": "witchery:barkbelt", "count": 1 }
+}

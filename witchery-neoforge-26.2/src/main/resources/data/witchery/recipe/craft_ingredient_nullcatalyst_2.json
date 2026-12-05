@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": ["witchery:ingredient_nullcatalyst", "minecraft:magma_cream", "minecraft:blaze_powder"],
+  "result": { "id": "witchery:ingredient_nullcatalyst", "count": 2 }
+}

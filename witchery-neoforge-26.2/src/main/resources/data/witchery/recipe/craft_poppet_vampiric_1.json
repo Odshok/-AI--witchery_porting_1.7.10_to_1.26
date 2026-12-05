@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [" b ", "c#c", " a "],
+  "key": {
+    "#": "witchery:poppet",
+    "a": "witchery:ingredient_exhaleofthehornedone",
+    "b": "witchery:ingredient_diamondvapour",
+    "c": "witchery:ingredient_batwool"
+  },
+  "result": { "id": "witchery:poppet_vampiric", "count": 1 }
+}

@@ -1,0 +1,44 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "texture_size": [32, 32],
+  "textures": {
+    "particle": "witchery:block/crystalball",
+    "all": "witchery:block/crystalball"
+  },
+  "elements": [
+    {
+      "from": [5, 0, 5], "to": [11, 1, 11],
+      "faces": {
+        "north": {"uv": [3, 15.5, 6, 16], "texture": "#all"},
+        "south": {"uv": [9, 15.5, 12, 16], "texture": "#all"},
+        "west": {"uv": [0, 15.5, 3, 16], "texture": "#all"},
+        "east": {"uv": [6, 15.5, 9, 16], "texture": "#all"},
+        "up": {"uv": [3, 12.5, 6, 15.5], "texture": "#all"},
+        "down": {"uv": [6, 12.5, 9, 15.5], "texture": "#all", "cullface": "down"}
+      }
+    },
+    {
+      "from": [6, 1, 6], "to": [10, 2, 10],
+      "faces": {
+        "north": {"uv": [2, 12, 4, 12.5], "texture": "#all"},
+        "south": {"uv": [6, 12, 8, 12.5], "texture": "#all"},
+        "west": {"uv": [0, 12, 2, 12.5], "texture": "#all"},
+        "east": {"uv": [4, 12, 6, 12.5], "texture": "#all"},
+        "up": {"uv": [2, 10, 4, 12], "texture": "#all"},
+        "down": {"uv": [4, 10, 6, 12], "texture": "#all"}
+      }
+    },
+    {
+      "from": [7, 2, 7], "to": [9, 3, 9],
+      "faces": {
+        "north": {"uv": [1, 9.5, 2, 10], "texture": "#all"},
+        "south": {"uv": [3, 9.5, 4, 10], "texture": "#all"},
+        "west": {"uv": [0, 9.5, 1, 10], "texture": "#all"},
+        "east": {"uv": [2, 9.5, 3, 10], "texture": "#all"},
+        "up": {"uv": [1, 8.5, 2, 9.5], "texture": "#all"},
+        "down": {"uv": [2, 8.5, 3, 9.5], "texture": "#all"}
+      }
+    }
+  ]
+}

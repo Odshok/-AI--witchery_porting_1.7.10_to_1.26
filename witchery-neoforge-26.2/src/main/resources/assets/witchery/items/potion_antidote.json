@@ -1,0 +1,7 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "witchery:item/potion_antidote",
+    "tints": [{ "type": "minecraft:constant", "value": 65280 }]
+  }
+}

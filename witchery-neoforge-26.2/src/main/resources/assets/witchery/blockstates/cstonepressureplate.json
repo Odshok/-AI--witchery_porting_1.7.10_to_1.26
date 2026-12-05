@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "powered=false": { "model": "witchery:block/cstonepressureplate" },
+    "powered=true": { "model": "witchery:block/cstonepressureplate_down" }
+  }
+}

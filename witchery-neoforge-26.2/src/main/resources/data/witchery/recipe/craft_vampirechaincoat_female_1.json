@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [" i ", "i#i", " i "],
+  "key": {
+    "#": "witchery:vampirecoat_female",
+    "i": "minecraft:iron_ingot"
+  },
+  "result": { "id": "witchery:vampirechaincoat_female", "count": 1 }
+}

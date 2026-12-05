@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["gdg", "d#d", "gcg"],
+  "key": {
+    "#": "minecraft:clock",
+    "c": "witchery:ingredient_nullcatalyst",
+    "d": "minecraft:diamond",
+    "g": "minecraft:gold_ingot"
+  },
+  "result": { "id": "witchery:shelfcompass", "count": 1 }
+}

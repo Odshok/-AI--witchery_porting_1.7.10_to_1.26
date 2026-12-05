@@ -1,0 +1,12 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "witchery:hunterclothes",
+        "dyeable": {
+          "color_when_undyed": 1642763
+        }
+      }
+    ]
+  }
+}

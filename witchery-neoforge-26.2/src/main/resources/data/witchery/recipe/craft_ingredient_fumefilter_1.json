@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["ggg", "sas", "ggg"],
+  "key": {
+    "a": "witchery:ingredient_attunedstonecharged",
+    "g": "minecraft:glass",
+    "s": "minecraft:iron_ingot"
+  },
+  "result": { "id": "witchery:ingredient_fumefilter", "count": 1 }
+}

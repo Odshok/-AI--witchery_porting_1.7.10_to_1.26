@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/dragon_egg",
+  "textures": {
+    "particle": "witchery:block/infinityegg",
+    "all": "witchery:block/infinityegg"
+  }
+}

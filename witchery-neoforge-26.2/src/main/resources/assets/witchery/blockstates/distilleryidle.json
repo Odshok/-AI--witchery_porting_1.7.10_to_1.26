@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "facing=north,lit=false": { "model": "witchery:block/distilleryidle" },
+    "facing=east,lit=false": { "model": "witchery:block/distilleryidle", "y": 90 },
+    "facing=south,lit=false": { "model": "witchery:block/distilleryidle", "y": 180 },
+    "facing=west,lit=false": { "model": "witchery:block/distilleryidle", "y": 270 },
+    "facing=north,lit=true": { "model": "witchery:block/distilleryburning" },
+    "facing=east,lit=true": { "model": "witchery:block/distilleryburning", "y": 90 },
+    "facing=south,lit=true": { "model": "witchery:block/distilleryburning", "y": 180 },
+    "facing=west,lit=true": { "model": "witchery:block/distilleryburning", "y": 270 }
+  }
+}

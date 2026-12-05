@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "witchery:block/witchwoodslab_alder"
+    },
+    "type=top": {
+      "model": "witchery:block/witchwoodslab_alder_top"
+    },
+    "type=double": {
+      "model": "witchery:block/witchwood_alder"
+    }
+  }
+}

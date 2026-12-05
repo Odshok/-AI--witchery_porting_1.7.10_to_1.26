@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": ["witchery:seedsartichoke", "witchery:seedsmandrake", "witchery:seedsbelladonna", "witchery:seedssnowbell"],
+  "result": { "id": "witchery:ingredient_annointingpaste", "count": 1 }
+}

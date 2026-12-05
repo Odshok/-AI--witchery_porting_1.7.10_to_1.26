@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["lsl", "l#l", "dod"],
+  "key": {
+    "l": "witchery:ingredient_impregnatedleather",
+    "s": "witchery:ingredient_goldenthread",
+    "#": "witchery:ingredient_frozenheart",
+    "d": "witchery:ingredient_diamondvapour",
+    "o": "witchery:ingredient_odourofpurity"
+  },
+  "result": { "id": "witchery:iceslippers", "count": 1 }
+}

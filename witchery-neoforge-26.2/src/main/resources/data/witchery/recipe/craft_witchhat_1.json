@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [" l ", "sls", "lgl"],
+  "key": {
+    "g": "minecraft:glowstone_dust",
+    "l": "witchery:ingredient_impregnatedleather",
+    "s": "witchery:ingredient_goldenthread"
+  },
+  "result": { "id": "witchery:witchhat", "count": 1 }
+}

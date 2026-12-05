@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["yxy", "xax", "yxy"],
+  "key": {
+    "a": "minecraft:diamond",
+    "x": "minecraft:gold_ingot",
+    "y": "minecraft:gold_nugget"
+  },
+  "result": { "id": "witchery:circletalisman", "count": 1 }
+}

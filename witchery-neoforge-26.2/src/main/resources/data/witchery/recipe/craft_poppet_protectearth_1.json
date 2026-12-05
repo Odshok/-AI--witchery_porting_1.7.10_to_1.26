@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [" a ", "b#b", " c "],
+  "key": {
+    "#": "witchery:poppet",
+    "a": "minecraft:clay_ball",
+    "b": "minecraft:feather",
+    "c": "minecraft:dirt"
+  },
+  "result": { "id": "witchery:poppet_protectearth", "count": 1 }
+}

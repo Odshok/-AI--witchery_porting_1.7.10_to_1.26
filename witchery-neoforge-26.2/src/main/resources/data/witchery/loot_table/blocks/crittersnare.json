@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "bonus_rolls": 0,
+      "conditions": [{"condition": "minecraft:survives_explosion"}],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "witchery:crittersnare",
+          "functions": [{"function": "minecraft:copy_state", "block": "witchery:crittersnare", "properties": ["critter"]}]
+        }
+      ]
+    }
+  ],
+  "random_sequence": "witchery:blocks/crittersnare"
+}

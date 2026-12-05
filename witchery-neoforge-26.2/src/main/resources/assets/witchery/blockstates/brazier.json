@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "ash=0": { "model": "witchery:block/brazier" },
+    "ash=1": { "model": "witchery:block/brazier_ash1" },
+    "ash=2": { "model": "witchery:block/brazier_ash2" },
+    "ash=3": { "model": "witchery:block/brazier_ash3" }
+  }
+}

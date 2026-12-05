@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["ppp", "pfp", "pps"],
+  "key": {
+    "f": "witchery:ingredient_oddporkchopraw",
+    "p": "minecraft:paper",
+    "s": "minecraft:string"
+  },
+  "result": { "id": "witchery:ingredient_contract", "count": 1 }
+}

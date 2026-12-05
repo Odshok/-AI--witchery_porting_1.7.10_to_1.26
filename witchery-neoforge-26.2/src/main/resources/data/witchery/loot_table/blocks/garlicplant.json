@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:block",
+  "pools": [ { "rolls": 3, "bonus_rolls": 0, "conditions": [ { "condition": "minecraft:survives_explosion" }, { "condition": "minecraft:block_state_property", "block": "witchery:garlicplant", "properties": { "age": { "min": "5", "max": "7" } } } ], "entries": [ { "type": "minecraft:item", "name": "witchery:garlic", "conditions": [ { "condition": "minecraft:random_chance", "chance": 0.5333333 } ] } ] },
+    { "rolls": 1, "bonus_rolls": 0, "conditions": [ { "condition": "minecraft:survives_explosion" }, { "condition": "minecraft:block_state_property", "block": "witchery:garlicplant", "properties": { "age": { "min": "5", "max": "7" } } } ], "entries": [ { "type": "minecraft:item", "name": "witchery:garlic" } ] },
+    { "rolls": 1, "bonus_rolls": 0, "conditions": [ { "condition": "minecraft:survives_explosion" }, { "condition": "minecraft:inverted", "term": { "condition": "minecraft:block_state_property", "block": "witchery:garlicplant", "properties": { "age": { "min": "5", "max": "7" } } } } ], "entries": [ { "type": "minecraft:item", "name": "witchery:garlic" } ] } ],
+  "random_sequence": "witchery:blocks/garlicplant"
+}

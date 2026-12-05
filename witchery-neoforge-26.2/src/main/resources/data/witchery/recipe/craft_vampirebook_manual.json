@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["#s#", "#b#", "#g#"],
+  "key": {
+    "#": "minecraft:nether_wart",
+    "s": "minecraft:nether_star",
+    "b": "minecraft:book",
+    "g": "witchery:garlic"
+  },
+  "result": { "id": "witchery:vampirebook", "count": 1 }
+}

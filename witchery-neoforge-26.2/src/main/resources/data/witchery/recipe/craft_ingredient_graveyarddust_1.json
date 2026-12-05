@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": ["witchery:ingredient_spectraldust", "minecraft:bone_meal", "witchery:ingredient_mutandis"],
+  "result": { "id": "witchery:ingredient_graveyarddust", "count": 1 }
+}

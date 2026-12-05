@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["#"],
+  "key": {
+    "#": "witchery:witchlog"
+  },
+  "result": { "id": "witchery:witchwood", "count": 4 }
+}

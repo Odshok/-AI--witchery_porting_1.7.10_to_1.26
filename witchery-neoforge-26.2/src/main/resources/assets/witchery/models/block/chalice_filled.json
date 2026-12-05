@@ -1,0 +1,81 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "witchery:block/chalice",
+    "all": "witchery:block/chalice"
+  },
+  "elements": [
+    {
+      "from": [5, 3, 6],
+      "to": [5, 7, 11],
+      "faces": {
+        "east": {"uv": [0, 0, 2.5, 2], "texture": "#all"},
+        "west": {"uv": [2.5, 0, 5, 2], "texture": "#all"}
+      }
+    },
+    {
+      "from": [10, 3, 6],
+      "to": [10, 7, 11],
+      "faces": {
+        "east": {"uv": [0, 0, 2.5, 2], "texture": "#all"},
+        "west": {"uv": [2.5, 0, 5, 2], "texture": "#all"}
+      }
+    },
+    {
+      "from": [5, 3, 11],
+      "to": [10, 7, 11],
+      "faces": {
+        "north": {"uv": [0, 0, 2.5, 2], "texture": "#all"},
+        "south": {"uv": [2.5, 0, 5, 2], "texture": "#all"}
+      }
+    },
+    {
+      "from": [5, 3, 6],
+      "to": [10, 7, 6],
+      "faces": {
+        "north": {"uv": [0, 0, 2.5, 2], "texture": "#all"},
+        "south": {"uv": [2.5, 0, 5, 2], "texture": "#all"}
+      }
+    },
+    {
+      "from": [5, 3, 6],
+      "to": [10, 3, 11],
+      "faces": {
+        "up": {"uv": [0, 2, 2.5, 4.5], "texture": "#all"},
+        "down": {"uv": [2.5, 4.5, 5, 2], "texture": "#all"}
+      }
+    },
+    {
+      "from": [7, 1, 8],
+      "to": [8, 3, 9],
+      "faces": {
+        "north": {"uv": [2.5, 5.5, 3, 6.5], "texture": "#all"},
+        "east": {"uv": [2, 5.5, 2.5, 6.5], "texture": "#all"},
+        "south": {"uv": [3.5, 5.5, 4, 6.5], "texture": "#all"},
+        "west": {"uv": [3, 5.5, 3.5, 6.5], "texture": "#all"},
+        "up": {"uv": [2.5, 5, 3, 5.5], "texture": "#all"},
+        "down": {"uv": [3, 5.5, 3.5, 5], "texture": "#all"}
+      }
+    },
+    {
+      "from": [6, 0, 7],
+      "to": [9, 1, 10],
+      "faces": {
+        "north": {"uv": [1.5, 8, 3, 8.5], "texture": "#all"},
+        "east": {"uv": [0, 8, 1.5, 8.5], "texture": "#all"},
+        "south": {"uv": [4.5, 8, 6, 8.5], "texture": "#all"},
+        "west": {"uv": [3, 8, 4.5, 8.5], "texture": "#all"},
+        "up": {"uv": [1.5, 6.5, 3, 8], "texture": "#all"},
+        "down": {"uv": [3, 8, 4.5, 6.5], "texture": "#all"}
+      }
+    },
+    {
+      "from": [5, 5, 6],
+      "to": [10, 5, 11],
+      "faces": {
+        "up": {"uv": [0.5, 9, 3, 11.5], "texture": "#all"},
+        "down": {"uv": [3, 11.5, 5.5, 9], "texture": "#all"}
+      }
+    }
+  ]
+}

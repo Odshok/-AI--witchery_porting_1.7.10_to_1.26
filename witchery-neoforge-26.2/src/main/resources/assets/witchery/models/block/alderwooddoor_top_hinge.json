@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/door_top_right",
+  "textures": {
+    "bottom": "witchery:block/door_alder_lower",
+    "top": "witchery:block/door_alder_upper"
+  }
+}

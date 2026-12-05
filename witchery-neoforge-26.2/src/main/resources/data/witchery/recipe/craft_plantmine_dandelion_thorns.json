@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["ccc", "bab"],
+  "key": {
+    "a": "minecraft:dandelion",
+    "b": "minecraft:stone_pressure_plate",
+    "c": "witchery:ingredient_brewthorns"
+  },
+  "result": {
+    "id": "witchery:plantmine",
+    "count": 4,
+    "components": {
+      "minecraft:block_state": {"flower": "dandelion", "trap": "thorns"},
+      "minecraft:item_name": {"translate": "block.witchery.plantmine.dandelion_thorns"}
+    }
+  }
+}

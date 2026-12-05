@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["xax", "cyd", "xbx"],
+  "key": {
+    "a": "witchery:ingredient_reekofmisfortune",
+    "b": "witchery:ingredient_tearofthegoddess",
+    "c": "witchery:embermoss",
+    "d": "witchery:ingredient_mandrakeroot",
+    "x": "witchery:ingredient_mutandisextremis",
+    "y": "witchery:ingredient_artichoke"
+  },
+  "result": { "id": "witchery:ingredient_seedstreefyd", "count": 2 }
+}

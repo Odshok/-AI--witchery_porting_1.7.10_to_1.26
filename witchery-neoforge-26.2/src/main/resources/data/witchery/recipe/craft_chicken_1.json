@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": ["witchery:ingredient_mutandis", "minecraft:beef"],
+  "result": { "id": "minecraft:chicken", "count": 1 }
+}

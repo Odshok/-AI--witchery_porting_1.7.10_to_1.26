@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "witchery:block/refillingchest", "y": 180, "uvlock": true },
+    "facing=east": { "model": "witchery:block/refillingchest", "y": 270, "uvlock": true },
+    "facing=south": { "model": "witchery:block/refillingchest", "y": 0, "uvlock": true },
+    "facing=west": { "model": "witchery:block/refillingchest", "y": 90, "uvlock": true }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [" d ", "a#b", " c "],
+  "key": {
+    "#": "witchery:poppet",
+    "a": "witchery:ingredient_belladonna",
+    "b": "witchery:ingredient_mandrakeroot",
+    "c": "witchery:ingredient_exhaleofthehornedone",
+    "d": "minecraft:fermented_spider_eye"
+  },
+  "result": { "id": "witchery:poppet_voodoo", "count": 1 }
+}

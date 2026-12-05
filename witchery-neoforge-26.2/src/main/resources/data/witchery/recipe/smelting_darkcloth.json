@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": "witchery:bloodedwool",
+  "result": { "id": "witchery:ingredient_darkcloth" },
+  "experience": 0.0,
+  "cookingtime": 200
+}

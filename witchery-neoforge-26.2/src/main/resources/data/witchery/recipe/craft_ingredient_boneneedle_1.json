@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["ab"],
+  "key": {
+    "a": "minecraft:bone",
+    "b": "minecraft:flint"
+  },
+  "result": { "id": "witchery:ingredient_boneneedle", "count": 8 }
+}

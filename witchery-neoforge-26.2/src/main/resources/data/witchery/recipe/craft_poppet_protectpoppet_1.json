@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["gfg", "e#e", "glg"],
+  "key": {
+    "#": "witchery:poppet_protectvoodoo",
+    "e": "witchery:ingredient_enderdew",
+    "f": "witchery:ingredient_toeoffrog",
+    "g": "minecraft:gold_nugget",
+    "l": "witchery:ingredient_dropofluck"
+  },
+  "result": { "id": "witchery:poppet_protectpoppet", "count": 1 }
+}

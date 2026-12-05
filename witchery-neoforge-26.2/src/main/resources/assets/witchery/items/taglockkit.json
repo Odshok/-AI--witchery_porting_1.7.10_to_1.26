@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "property": "minecraft:has_component",
+    "component": "witchery:bound_entity",
+    "on_true": { "type": "minecraft:model", "model": "witchery:item/taglockkit_full" },
+    "on_false": { "type": "minecraft:model", "model": "witchery:item/taglockkit" }
+  }
+}

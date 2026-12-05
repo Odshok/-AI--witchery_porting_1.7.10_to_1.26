@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:smelting",
+  "category": "food",
+  "ingredient": "witchery:stewraw",
+  "result": { "id": "witchery:stew" },
+  "experience": 0.0,
+  "cookingtime": 200
+}

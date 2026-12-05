@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["#  ", "## ", "###"],
+  "key": {
+    "#": "minecraft:snow_block"
+  },
+  "result": { "id": "witchery:snowstairs", "count": 4 }
+}

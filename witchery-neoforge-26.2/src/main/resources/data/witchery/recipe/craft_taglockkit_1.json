@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["ab"],
+  "key": {
+    "a": "minecraft:glass_bottle",
+    "b": "witchery:ingredient_boneneedle"
+  },
+  "result": { "id": "witchery:taglockkit", "count": 1 }
+}

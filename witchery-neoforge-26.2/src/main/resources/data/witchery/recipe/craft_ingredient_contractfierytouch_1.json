@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": ["witchery:ingredient_contract", "witchery:embermoss", "minecraft:blaze_rod"],
+  "result": { "id": "witchery:ingredient_contractfierytouch", "count": 1 }
+}

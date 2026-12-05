@@ -1,0 +1,79 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "witchery:block/spinningwheel",
+    "all": "witchery:block/spinningwheel"
+  },
+  "elements": [
+    {
+      "from": [
+        7,
+        12,
+        12
+      ],
+      "to": [
+        9,
+        15,
+        14
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6.25,
+            0.5,
+            6.75,
+            1.25
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            5.75,
+            0.5,
+            6.25,
+            1.25
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            7.25,
+            0.5,
+            7.75,
+            1.25
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            6.75,
+            0.5,
+            7.25,
+            1.25
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            6.25,
+            0,
+            6.75,
+            0.5
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            6.75,
+            0.5,
+            7.25,
+            0
+          ],
+          "texture": "#all"
+        }
+      }
+    }
+  ]
+}

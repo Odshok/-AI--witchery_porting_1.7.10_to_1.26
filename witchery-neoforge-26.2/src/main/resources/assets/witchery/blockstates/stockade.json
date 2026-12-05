@@ -1,0 +1,10 @@
+{
+  "multipart": [
+    {"when": {"north": "false", "east": "false", "south": "false", "west": "false", "up": "false"}, "apply": {"model": "witchery:block/stockade_single"}},
+    {"when": {"AND": [{"OR": [{"east": "true"}, {"west": "true"}]}, {"up": "false"}]}, "apply": {"model": "witchery:block/stockade_lr"}},
+    {"when": {"AND": [{"OR": [{"north": "true"}, {"south": "true"}]}, {"up": "false"}]}, "apply": {"model": "witchery:block/stockade_ud"}},
+    {"when": {"north": "false", "east": "false", "south": "false", "west": "false", "up": "true"}, "apply": {"model": "witchery:block/stockade_single_tall"}},
+    {"when": {"AND": [{"OR": [{"east": "true"}, {"west": "true"}]}, {"up": "true"}]}, "apply": {"model": "witchery:block/stockade_lr_tall"}},
+    {"when": {"AND": [{"OR": [{"north": "true"}, {"south": "true"}]}, {"up": "true"}]}, "apply": {"model": "witchery:block/stockade_ud_tall"}}
+  ]
+}

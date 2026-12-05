@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "critter=empty": {"model": "witchery:block/crittersnare_empty"},
+    "critter=bat": {"model": "witchery:block/crittersnare_bat"},
+    "critter=bat_empty_stock": {"model": "witchery:block/crittersnare_bat"},
+    "critter=silverfish": {"model": "witchery:block/crittersnare_silverfish"},
+    "critter=slime": {"model": "witchery:block/crittersnare_slime"},
+    "critter=magmacube": {"model": "witchery:block/crittersnare_magmacube"}
+  }
+}

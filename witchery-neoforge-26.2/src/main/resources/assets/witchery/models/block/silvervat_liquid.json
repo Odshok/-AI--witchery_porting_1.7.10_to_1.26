@@ -1,0 +1,11 @@
+{
+  "render_type": "minecraft:translucent",
+  "textures": { "liquid": "witchery:block/brew_still" },
+  "elements": [
+    {
+      "from": [2, 4.8, 2],
+      "to": [14, 4.8, 14],
+      "faces": { "up": { "texture": "#liquid", "uv": [0, 0, 16, 16], "tintindex": 0 } }
+    }
+  ]
+}

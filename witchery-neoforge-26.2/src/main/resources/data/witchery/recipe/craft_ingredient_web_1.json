@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [" s ", "sws", " s "],
+  "key": {
+    "s": "minecraft:string",
+    "w": "minecraft:cobweb"
+  },
+  "result": { "id": "witchery:ingredient_web", "count": 1 }
+}

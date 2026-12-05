@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "witchery:item/vampireboots",
+    "tints": [
+      {
+        "type": "minecraft:dye",
+        "default": -3407872
+      }
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["ccc", "bab"],
+  "key": {
+    "a": "minecraft:dead_bush",
+    "b": "minecraft:stone_pressure_plate",
+    "c": "witchery:ingredient_brewsprouting"
+  },
+  "result": {
+    "id": "witchery:plantmine",
+    "count": 4,
+    "components": {
+      "minecraft:block_state": {"flower": "shrub", "trap": "sprouting"},
+      "minecraft:item_name": {"translate": "block.witchery.plantmine.shrub_sprouting"}
+    }
+  }
+}

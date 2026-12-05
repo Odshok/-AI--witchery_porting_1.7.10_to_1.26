@@ -1,0 +1,18 @@
+{
+  "render_type": "minecraft:cutout",
+  "textures": { "all": "witchery:block/silvervat" },
+  "elements": [
+    {
+      "from": [8.2, 4, 7.7],
+      "to": [9.2, 5, 8.7],
+      "faces": {
+        "north": { "uv": [0.25, 13, 0.5, 13.5], "texture": "#all" },
+        "east": { "uv": [0, 13, 0.25, 13.5], "texture": "#all" },
+        "south": { "uv": [0.75, 13, 1, 13.5], "texture": "#all" },
+        "west": { "uv": [0.5, 13, 0.75, 13.5], "texture": "#all" },
+        "up": { "uv": [0.25, 12.5, 0.5, 13], "texture": "#all" },
+        "down": { "uv": [0.5, 13, 0.75, 12.5], "texture": "#all" }
+      }
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:block/block",
+  "texture_size": [64, 64],
+  "textures": {
+    "particle": "witchery:block/kettle",
+    "all": "witchery:block/kettle"
+  },
+  "elements": [
+    { "from": [3.5,0,3.5], "to": [12.5,6,4.5], "faces": { "north": {"uv": [0.25,0.25,2.5,1.75], "texture": "#all"}, "south": {"uv": [0.25,0.25,2.5,1.75], "texture": "#all"}, "east": {"uv": [0.25,0.25,2.5,1.75], "texture": "#all"}, "west": {"uv": [0.25,0.25,2.5,1.75], "texture": "#all"}, "up": {"uv": [0.25,0,2.5,0.25], "texture": "#all"}, "down": {"uv": [0.25,0,2.5,0.25], "texture": "#all"} } },
+    { "from": [3.5,0,11.5], "to": [12.5,6,12.5], "faces": { "north": {"uv": [0.25,0.25,2.5,1.75], "texture": "#all"}, "south": {"uv": [0.25,0.25,2.5,1.75], "texture": "#all"}, "east": {"uv": [0.25,0.25,2.5,1.75], "texture": "#all"}, "west": {"uv": [0.25,0.25,2.5,1.75], "texture": "#all"}, "up": {"uv": [0.25,0,2.5,0.25], "texture": "#all"}, "down": {"uv": [0.25,0,2.5,0.25], "texture": "#all"} } },
+    { "from": [3.5,0,4.5], "to": [4.5,6,11.5], "faces": { "north": {"uv": [0.25,0.25,2.5,1.75], "texture": "#all"}, "south": {"uv": [0.25,0.25,2.5,1.75], "texture": "#all"}, "east": {"uv": [0.25,0.25,2.5,1.75], "texture": "#all"}, "west": {"uv": [0.25,0.25,2.5,1.75], "texture": "#all"}, "up": {"uv": [0.25,0,2.5,0.25], "texture": "#all"}, "down": {"uv": [0.25,0,2.5,0.25], "texture": "#all"} } },
+    { "from": [11.5,0,4.5], "to": [12.5,6,11.5], "faces": { "north": {"uv": [0.25,0.25,2.5,1.75], "texture": "#all"}, "south": {"uv": [0.25,0.25,2.5,1.75], "texture": "#all"}, "east": {"uv": [0.25,0.25,2.5,1.75], "texture": "#all"}, "west": {"uv": [0.25,0.25,2.5,1.75], "texture": "#all"}, "up": {"uv": [0.25,0,2.5,0.25], "texture": "#all"}, "down": {"uv": [0.25,0,2.5,0.25], "texture": "#all"} } },
+    { "from": [4.5,0,4.5], "to": [11.5,1,11.5], "faces": { "up": {"uv": [5.25,0,7,1.75], "texture": "#all"}, "down": {"uv": [7.25,0,9,1.75], "texture": "#all"} } }
+  ]
+}

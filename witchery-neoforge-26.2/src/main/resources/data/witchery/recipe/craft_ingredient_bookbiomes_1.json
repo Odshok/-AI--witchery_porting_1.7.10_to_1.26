@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [" c ", "a#b", " d "],
+  "key": {
+    "#": "minecraft:book",
+    "a": "#c:dyes/black",
+    "b": "minecraft:feather",
+    "c": "#minecraft:saplings",
+    "d": "minecraft:stone"
+  },
+  "result": { "id": "witchery:ingredient_bookbiomes", "count": 1 }
+}

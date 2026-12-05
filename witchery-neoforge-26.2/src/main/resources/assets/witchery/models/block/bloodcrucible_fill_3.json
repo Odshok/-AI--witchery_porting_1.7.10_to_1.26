@@ -1,0 +1,10 @@
+{
+  "textures": { "blood": "minecraft:block/red_concrete" },
+  "elements": [
+    {
+      "from": [5, 4, 5],
+      "to": [11, 4, 11],
+      "faces": { "up": { "texture": "#blood", "uv": [0, 0, 16, 16] } }
+    }
+  ]
+}
