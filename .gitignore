@@ -1,3 +1,6 @@
 /.gradle-test-home/
 /refs/
-/witchery-1.7.10*.jar
+
+# Mod JARs are distributed through GitHub Releases.
+*.[jJ][aA][rR]
+!/witchery-neoforge-26.2/gradle/wrapper/gradle-wrapper.jar
