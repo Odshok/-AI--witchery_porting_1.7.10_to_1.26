@@ -5,6 +5,12 @@ import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 
 import com.witcheryport.curse.Curses;
+import com.witcheryport.dimension.Dreaming;
+import com.witcheryport.dimension.Nightmares;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
 import com.witcheryport.registry.WitcheryBlocks;
 import com.witcheryport.registry.WitcheryDimensions;
 import com.witcheryport.registry.WitcheryItems;
@@ -38,8 +44,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 
 /**
  * The nightmare that stalks a victim: it only hunts its victim, vanishes when the victim is gone, far away or no longer
- * cursed, and each hit rips an armour piece off the player unless a charm of disrupted dreams is carried. Outside the
- * dream world (not ported) it hurts for only half a heart.
+ * dreaming or cursed. Each hit can rip off armour unless the victim carries a charm of disrupted dreams.
  */
 public class Nightmare extends Monster {
     private static final EntityDataAccessor<Boolean> DEFENDED = SynchedEntityData.defineId(Nightmare.class, EntityDataSerializers.BOOLEAN);
@@ -66,6 +71,16 @@ public class Nightmare extends Monster {
         goalSelector.addGoal(8, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new HurtByTargetGoal(this));
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 0, false, true, (target, level) -> victim == null || target.getUUID().equals(victim)));
+    }
+
+    @Override
+    public boolean canAttack(LivingEntity target) {
+        return (victim == null || victim.equals(target.getUUID())) && super.canAttack(target);
+    }
+
+    @Override
+    public void setTarget(@Nullable LivingEntity target) {
+        if (target == null || victim == null || victim.equals(target.getUUID())) super.setTarget(target);
     }
 
     public void setVictim(@Nullable UUID victim) {
@@ -106,8 +121,9 @@ public class Nightmare extends Monster {
             entityData.set(DEFENDED, false);
         }
         if (level() instanceof ServerLevel level && victim != null && tickCount % 20 == 0) {
-            Player target = level.getPlayerByUUID(victim);
-            boolean gone = target == null || distanceToSqr(target) > 256.0 || !Curses.has(target, Curses.WAKING_NIGHTMARE);
+            boolean gone = !(level.getEntity(victim) instanceof ServerPlayer target) || !target.isAlive()
+                    || distanceToSqr(target) > 256.0 || !Curses.has(target, Curses.WAKING_NIGHTMARE)
+                    && (level.dimension() != WitcheryDimensions.SPIRIT_WORLD || Dreaming.kind(target) == Nightmares.DREAM);
             if (gone) {
                 level.sendParticles(ParticleTypes.EXPLOSION, getX(), getY() + 1.0, getZ(), 1, 0.0, 0.0, 0.0, 0.0);
                 discard();
@@ -144,6 +160,7 @@ public class Nightmare extends Monster {
 
     @Override
     public boolean doHurtTarget(ServerLevel level, Entity target) {
+        if (victim != null && !victim.equals(target.getUUID())) return false;
         attackTimer = 15;
         level.broadcastEntityEvent(this, (byte) 4);
         if (target instanceof Player player && !carriesCharm(player)) {
@@ -155,7 +172,25 @@ public class Nightmare extends Monster {
                 player.setItemSlot(slot, ItemStack.EMPTY);
             }
         }
-        return target.hurtServer(level, damageSources().mobAttack(this), 0.5F);
+        float damage = level.dimension() == WitcheryDimensions.SPIRIT_WORLD ? (float) getAttributeValue(Attributes.ATTACK_DAMAGE) : 0.5F;
+        return target.hurtServer(level, damageSources().mobAttack(this), damage);
+    }
+
+    @Override
+    public void die(DamageSource source) {
+        super.die(source);
+        if (dead && level().dimension() == WitcheryDimensions.SPIRIT_WORLD && source.getEntity() instanceof ServerPlayer player
+                && player.getUUID().equals(victim)) Nightmares.killed(player);
+    }
+
+    @Override
+    protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean killedByPlayer) {
+        super.dropCustomDeathLoot(level, source, killedByPlayer);
+        if (level.dimension() != WitcheryDimensions.SPIRIT_WORLD) return;
+        var looting = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.LOOTING);
+        int bonus = source.getEntity() instanceof LivingEntity killer ? EnchantmentHelper.getEnchantmentLevel(looting, killer) : 0;
+        int count = bonus > 0 && random.nextInt(Math.max(10 - bonus, 5)) == 0 ? 2 : 1;
+        spawnAtLocation(level, new ItemStack(WitcheryItems.ALL.get("ingredient_mellifluoushunger").get(), count));
     }
 
     private static boolean carriesCharm(Player player) {

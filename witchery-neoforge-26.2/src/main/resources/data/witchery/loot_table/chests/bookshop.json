@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": { "type": "minecraft:uniform", "min": 5, "max": 10 },
+      "entries": [
+        { "type": "minecraft:item", "name": "minecraft:book", "functions": [{ "function": "witchery:bookshop_book" }] }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [{ "type": "minecraft:item", "name": "witchery:vampirebook" }]
+    }
+  ]
+}

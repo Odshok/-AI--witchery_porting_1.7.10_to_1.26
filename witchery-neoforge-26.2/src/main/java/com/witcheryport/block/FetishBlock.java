@@ -1,5 +1,6 @@
 package com.witcheryport.block;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.jspecify.annotations.Nullable;
@@ -20,6 +21,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
@@ -42,7 +44,9 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -51,11 +55,12 @@ public final class FetishBlock extends BaseEntityBlock {
     private static final VoxelShape SHAPE = Block.box(3.2, 0, 3.2, 12.8, 16, 12.8);
     public static final EnumProperty<DyeColor> COLOR = EnumProperty.create("color", DyeColor.class);
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
+    public static final BooleanProperty SPECTRAL = BooleanProperty.create("spectral");
 
     public FetishBlock(Properties properties) {
         super(properties);
         registerDefaultState(stateDefinition.any().setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH)
-                .setValue(COLOR, DyeColor.WHITE).setValue(POWERED, false));
+                .setValue(COLOR, DyeColor.WHITE).setValue(POWERED, false).setValue(SPECTRAL, false));
     }
 
     @Override
@@ -75,7 +80,7 @@ public final class FetishBlock extends BaseEntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(HorizontalDirectionalBlock.FACING, COLOR, POWERED);
+        builder.add(HorizontalDirectionalBlock.FACING, COLOR, POWERED, SPECTRAL);
     }
 
     @Override
@@ -91,12 +96,28 @@ public final class FetishBlock extends BaseEntityBlock {
     }
 
     @Override
+    public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity by, ItemStack stack) {
+        super.setPlacedBy(level, pos, state, by, stack);
+        if (level instanceof ServerLevel && level.getBlockEntity(pos) instanceof FetishBlockEntity fetish) {
+            fetish.syncSpectral(true);
+        }
+    }
+
+    @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
             InteractionHand hand, BlockHitResult hit) {
+        if (state.getValue(SPECTRAL)) {
+            if (!stack.is(WitcheryItems.ALL.get("taglockkit").get())) return InteractionResult.PASS;
+            if (level instanceof ServerLevel && level.getBlockEntity(pos) instanceof FetishBlockEntity copy) {
+                player.sendSystemMessage(copy.alarmDescription());
+            }
+            return InteractionResult.SUCCESS;
+        }
         DyeColor dye = stack.get(DataComponents.DYE);
         if (dye != null) {
             if (!level.isClientSide()) {
                 level.setBlockAndUpdate(pos, state.setValue(COLOR, dye));
+                if (level.getBlockEntity(pos) instanceof FetishBlockEntity fetish) fetish.syncSpectral(false);
                 stack.consume(1, player);
             }
             return InteractionResult.SUCCESS;
@@ -166,7 +187,22 @@ public final class FetishBlock extends BaseEntityBlock {
 
     @Override
     protected RenderShape getRenderShape(BlockState state) {
-        return RenderShape.MODEL;
+        return state.getValue(SPECTRAL) ? RenderShape.INVISIBLE : RenderShape.MODEL;
+    }
+
+    @Override
+    protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return state.getValue(SPECTRAL) ? Shapes.empty() : super.getCollisionShape(state, level, pos, context);
+    }
+
+    @Override
+    protected float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
+        return state.getValue(SPECTRAL) ? 0 : super.getDestroyProgress(state, player, level, pos);
+    }
+
+    @Override
+    protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+        return state.getValue(SPECTRAL) ? List.of() : super.getDrops(state, params);
     }
 
     @Override

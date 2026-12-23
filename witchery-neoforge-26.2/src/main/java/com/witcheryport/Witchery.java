@@ -33,6 +33,8 @@ public class Witchery {
         WitcheryBlockEntities.TYPES.register(modEventBus);
         WitcheryMenus.MENUS.register(modEventBus);
         WitcheryComponents.COMPONENTS.register(modEventBus);
+        com.witcheryport.worldgen.WitcheryStructures.register(modEventBus);
+        com.witcheryport.registry.WitcheryVillagers.register(modEventBus);
         com.witcheryport.registry.WitcheryRecipes.SERIALIZERS.register(modEventBus);
         com.witcheryport.curse.Curses.ATTACHMENTS.register(modEventBus);
         com.witcheryport.coven.Coven.ATTACHMENTS.register(modEventBus);
@@ -42,6 +44,11 @@ public class Witchery {
         com.witcheryport.infusion.SpellKnowledge.ATTACHMENTS.register(modEventBus);
         com.witcheryport.infusion.OtherwherePowers.ATTACHMENTS.register(modEventBus);
         com.witcheryport.infusion.InfernalPowers.ATTACHMENTS.register(modEventBus);
+        com.witcheryport.dimension.Dreaming.ATTACHMENTS.register(modEventBus);
+        com.witcheryport.dimension.Torment.ATTACHMENTS.register(modEventBus);
+        com.witcheryport.dimension.TormentGenerator.GENERATORS.register(modEventBus);
+        com.witcheryport.dimension.MirrorGenerator.GENERATORS.register(modEventBus);
+        com.witcheryport.dimension.MirrorWorld.ATTACHMENTS.register(modEventBus);
         com.witcheryport.ritual.RiteState.ATTACHMENTS.register(modEventBus);
         com.witcheryport.ritual.DroppedStoneRites.ATTACHMENTS.register(modEventBus);
         com.witcheryport.vampire.Vampirism.ATTACHMENTS.register(modEventBus);

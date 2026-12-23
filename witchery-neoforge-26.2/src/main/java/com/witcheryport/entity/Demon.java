@@ -105,6 +105,11 @@ public class Demon extends PathfinderMob implements RangedAttackMob {
     @Override
     public void aiStep() {
         super.aiStep();
+        if (level() instanceof ServerLevel level && level.dimension() == WitcheryDimensions.SPIRIT_WORLD
+                && com.witcheryport.dimension.Nightmares.sky(level) != com.witcheryport.dimension.Nightmares.DEMONIC) {
+            discard();
+            return;
+        }
         if (attackTimer > 0) {
             attackTimer--;
         }

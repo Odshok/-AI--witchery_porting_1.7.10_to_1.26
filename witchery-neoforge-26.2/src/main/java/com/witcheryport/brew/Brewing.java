@@ -50,6 +50,10 @@ public final class Brewing {
         return BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
     }
 
+    public static void raiseFromKettle(ServerLevel level, BlockPos hit, @Nullable Player raiser) {
+        BrewRegistry.raiseFromKettle(level, hit, raiser);
+    }
+
     /**
      * How an ingredient is remembered in a brew: its action key, plus {@code #data} when the stack carries something the
      * action needs later (the biome of a biome note; the legacy brew kept whole item stacks).

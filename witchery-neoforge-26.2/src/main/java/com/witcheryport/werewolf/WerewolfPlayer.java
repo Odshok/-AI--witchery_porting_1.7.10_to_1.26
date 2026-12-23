@@ -11,6 +11,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -44,6 +45,8 @@ public final class WerewolfPlayer {
     public static final Supplier<AttachmentType<State>> STATE = ATTACHMENTS.register("werewolf",
             () -> AttachmentType.<State>builder(() -> State.HUMAN).serialize(State.CODEC).copyOnDeath()
                     .sync(net.minecraft.network.codec.ByteBufCodecs.fromCodecWithRegistries(State.CODEC.codec())).build());
+    static final Supplier<AttachmentType<Long>> LAST_BONE_FIND = ATTACHMENTS.register("last_bone_find",
+            () -> AttachmentType.builder(() -> 0L).serialize(Codec.LONG.fieldOf("time")).copyOnDeath().build());
 
     /** What a form gives at a level: speed (a fraction), jump and sprint-leap, extra health, damage multiplier, flat damage resistance, fall blocks forgiven, and the most a hit can do. */
     public record Boost(float speed, double jump, double leap, int health, float damage, float resistance, int fall, float damageCap) {
@@ -77,7 +80,8 @@ public final class WerewolfPlayer {
     }
 
     public static int form(Player player) {
-        return get(player).form();
+        State state = player.getExistingDataOrNull(STATE);
+        return state == null ? FORM_NONE : state.form();
     }
 
     public static boolean isWerewolf(Player player) {
@@ -106,6 +110,9 @@ public final class WerewolfPlayer {
         }
         int form = level == 0 ? FORM_NONE : s.form();
         player.setData(STATE.get(), new State(level, form, s.lastHowl(), WolfTrials.Progress.EMPTY));
+        if (form != s.form()) {
+            refreshFormDimensions(player);
+        }
         applyBoost(player);
         if (player instanceof ServerPlayer serverPlayer) {
             serverPlayer.sendSystemMessage(Component.translatable(level == 0 ? "witchery.werewolf.cured" : "witchery.werewolf.level", level), true);
@@ -115,7 +122,30 @@ public final class WerewolfPlayer {
     public static void setForm(Player player, int form) {
         State s = get(player);
         player.setData(STATE.get(), new State(s.level(), form, s.lastHowl(), s.trial()));
+        if (form != s.form()) {
+            refreshFormDimensions(player);
+        }
         applyBoost(player);
+    }
+
+    static void refreshFormDimensions(Player player) {
+        var dimensions = player.getDimensions(player.getPose());
+        if (dimensions.width() == player.getBbWidth() && dimensions.height() == player.getBbHeight()
+                && dimensions.eyeHeight() == player.getEyeHeight()) {
+            return;
+        }
+        // Use the ordinary crouch/crawl fallback before expanding underneath a ceiling.
+        if (player instanceof ServerPlayer && dimensions.height() > player.getBbHeight()
+                && !player.isSpectator() && !player.isPassenger() && player.getForcedPose() == null
+                && !player.level().noCollision(player, dimensions.makeBoundingBox(player.position()))) {
+            for (Pose pose : new Pose[] {Pose.CROUCHING, Pose.SWIMMING}) {
+                if (player.level().noCollision(player, player.getDimensions(pose).makeBoundingBox(player.position()))) {
+                    player.setPose(pose);
+                    return;
+                }
+            }
+        }
+        player.refreshDimensions();
     }
 
     public static void setLastHowl(Player player, long time) {

@@ -15,6 +15,7 @@ import com.witcheryport.Config;
 import com.witcheryport.Witchery;
 import com.witcheryport.network.LocatorTargetsPayload;
 import com.witcheryport.registry.WitcheryComponents.BoundEntity;
+import com.witcheryport.registry.WitcheryDimensions;
 
 import it.unimi.dsi.fastutil.HashCommon;
 import net.minecraft.network.chat.Component;
@@ -33,7 +34,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * Player compass (legacy ItemEntityLocator, id playercompass): crafted with a filled taglock kit, its needle points
  * to the creature the taglock came from and spins when that creature cannot be found.
  * DEVIATION (agreed 2026-11-16): the legacy needle only found creatures the client had loaded; here the server sends the
- * holder where the creatures are every {@link #SEND_PERIOD} ticks, within {@code playerCompassRange} in the same dimension.
+ * holder where the creatures are every {@link #SEND_PERIOD} ticks, within {@code playerCompassRange}.
  */
 @EventBusSubscriber(modid = Witchery.MODID)
 public class PlayerCompassItem extends Item {
@@ -73,11 +74,14 @@ public class PlayerCompassItem extends Item {
         return ids;
     }
 
-    /** Where each of these creatures is, if it is loaded in the player's dimension within the configured range. */
+    /** ItemEntityLocator also allows a dreamer to locate an Overworld target at 1:1 coordinates, never the reverse. */
     public static List<LocatorTargetsPayload.Target> locate(ServerPlayer player, Set<UUID> ids, double range) {
         List<LocatorTargetsPayload.Target> targets = new ArrayList<>();
         for (UUID id : ids) {
             Entity entity = player.level().getEntity(id);
+            if (entity == null && player.level().dimension() == WitcheryDimensions.SPIRIT_WORLD) {
+                entity = player.level().getServer().overworld().getEntity(id);
+            }
             if (entity != null && entity.isAlive() && entity.distanceToSqr(player) <= range * range) {
                 targets.add(new LocatorTargetsPayload.Target(id, entity.getX(), entity.getZ()));
             }

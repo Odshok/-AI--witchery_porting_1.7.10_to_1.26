@@ -1,5 +1,6 @@
 package com.witcheryport.entity;
 
+import com.witcheryport.brew.Brewing;
 import com.witcheryport.registry.WitcheryEntities;
 import com.witcheryport.registry.WitcheryItems;
 
@@ -17,6 +18,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile;
 import net.minecraft.world.item.BoneMealItem;
@@ -27,6 +29,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.VineBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -79,8 +82,31 @@ public class ThrownBrew extends ThrowableItemProjectile {
             return;
         }
         String name = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(getItem().getItem()).getPath();
+        if (name.equals("ingredient_brewraising")) {
+            if (hit instanceof BlockHitResult block && block.getDirection() == Direction.UP) {
+                Brewing.raiseFromKettle(level, block.getBlockPos(), getOwner() instanceof Player player ? player : null);
+            } else if (hit.getType() != HitResult.Type.MISS) {
+                Vec3 drop = hit instanceof BlockHitResult block
+                        ? Vec3.atCenterOf(block.getBlockPos().relative(block.getDirection())) : at;
+                ItemEntity bottle = new ItemEntity(level, drop.x, drop.y, drop.z, getItem().copyWithCount(1));
+                bottle.setDefaultPickUpDelay();
+                level.addFreshEntity(bottle);
+                discard();
+                return;
+            }
+        }
         BlockPos pos = BlockPos.containing(at);
-        impact(level, name, pos, hit instanceof EntityHitResult entityHit && entityHit.getEntity() instanceof LivingEntity living ? living : null,
+        if (name.equals("ingredient_brewflowingspirit") || name.equals("ingredient_brewhollowtears")) {
+            if (hit instanceof BlockHitResult block && hit.getType() == HitResult.Type.BLOCK) {
+                pos = block.getBlockPos();
+                if (block.getDirection() != Direction.UP || level.getBlockState(pos).blocksMotion()) {
+                    pos = pos.relative(block.getDirection());
+                }
+            } else if (hit instanceof EntityHitResult entity) {
+                pos = entity.getEntity().blockPosition();
+            }
+        }
+        impact(level, name, pos, at, hit instanceof EntityHitResult entityHit && entityHit.getEntity() instanceof LivingEntity living ? living : null,
                 getOwner() instanceof LivingEntity owner ? owner : null);
         level.sendParticles(ParticleTypes.WITCH, at.x, at.y, at.z, 24, 0.5, 0.5, 0.5, 0.1);
         level.playSound(null, pos, SoundEvents.SPLASH_POTION_BREAK, SoundSource.NEUTRAL, 1.0F, 1.0F);
@@ -89,10 +115,20 @@ public class ThrownBrew extends ThrowableItemProjectile {
 
     /** What the named brew does around {@code pos}; {@code struck} is the creature it hit directly. */
     public static void impact(ServerLevel level, String brew, BlockPos pos, LivingEntity struck, LivingEntity thrower) {
+        impact(level, brew, pos, Vec3.atBottomCenterOf(pos), struck, thrower);
+    }
+
+    private static void impact(ServerLevel level, String brew, BlockPos pos, Vec3 at, LivingEntity struck, LivingEntity thrower) {
         // legacy EntityWitchProjectile: a thrower with a brew-mastery familiar throws enhanced brews (wider, stronger)
         boolean enhanced = thrower instanceof Player player && com.witcheryport.familiar.Familiar.hasBrewMastery(player);
         int r = enhanced ? 5 : 4;
         switch (brew) {
+            case "ingredient_brewflowingspirit", "ingredient_brewhollowtears" -> {
+                if (level.getBlockState(pos).canBeReplaced()) {
+                    String fluid = brew.equals("ingredient_brewflowingspirit") ? "spiritflowing" : "hollowtears";
+                    level.setBlockAndUpdate(pos, com.witcheryport.registry.WitcheryBlocks.ALL.get(fluid).get().defaultBlockState());
+                }
+            }
             case "ingredient_brewvines" -> vines(level, pos);
             case "ingredient_brewweb" -> area(level, pos, enhanced ? 3 : 2, Blocks.COBWEB, false);
             case "ingredient_brewthorns" -> area(level, pos, enhanced ? 2 : 1, Blocks.SWEET_BERRY_BUSH, true);
@@ -111,7 +147,7 @@ public class ThrownBrew extends ThrowableItemProjectile {
             case "ingredient_brewlove" -> love(level, pos, enhanced ? 6 : 5);
             case "ingredient_brewbats" -> bats(level, pos, enhanced ? 14 : 10);
             case "sungrenade" -> com.witcheryport.vampire.VampireEvents.sunBurst(level, pos);
-            case "ingredient_brewcursedleaping" -> effect(level, pos, enhanced ? 6 : 5, thrower, new MobEffectInstance(MobEffects.JUMP_BOOST, 300, 7));
+            case "ingredient_brewcursedleaping" -> cursedLeaping(level, at, struck, enhanced ? 6 : 5);
             case "ingredient_brewrevealing" -> {
                 for (LivingEntity living : level.getEntitiesOfClass(LivingEntity.class, new AABB(pos).inflate(8))) {
                     living.removeEffect(MobEffects.INVISIBILITY);
@@ -137,7 +173,6 @@ public class ThrownBrew extends ThrowableItemProjectile {
                 }
             }
             case "ingredient_brewerosion" -> erode(level, pos);
-            case "ingredient_brewraising" -> raise(level, pos);
             default -> {
             }
         }
@@ -172,29 +207,6 @@ public class ThrownBrew extends ThrowableItemProjectile {
         }
     }
 
-    /** Lifts the ground of the area by up to two blocks, heaped highest in the middle. */
-    private static void raise(ServerLevel level, BlockPos centre) {
-        for (int dx = -2; dx <= 2; dx++) {
-            for (int dz = -2; dz <= 2; dz++) {
-                BlockPos top = null;
-                for (int y = 3; y >= -3; y--) {
-                    BlockPos p = centre.offset(dx, y, dz);
-                    if (!level.getBlockState(p).isAir() && level.getBlockState(p.above()).isAir()) {
-                        top = p;
-                        break;
-                    }
-                }
-                if (top != null) {
-                    int height = Math.abs(dx) + Math.abs(dz) <= 1 ? 2 : 1;
-                    BlockState surface = level.getBlockState(top);
-                    for (int i = 1; i <= height && level.getBlockState(top.above(i)).isAir(); i++) {
-                        level.setBlock(top.above(i), surface, 3);
-                    }
-                }
-            }
-        }
-    }
-
     /** Creeping vines on every air block of the area that touches a solid side. */
     private static void vines(ServerLevel level, BlockPos centre) {
         for (BlockPos pos : BlockPos.betweenClosed(centre.offset(-3, -3, -3), centre.offset(3, 3, 3))) {
@@ -221,6 +233,19 @@ public class ThrownBrew extends ThrowableItemProjectile {
             if (level.getBlockState(pos).isAir() && pos.distSqr(centre) <= radius * radius + 1
                     && (!onGround || level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP))) {
                 level.setBlock(pos.immutable(), block.defaultBlockState(), 3);
+            }
+        }
+    }
+
+    private static void cursedLeaping(ServerLevel level, Vec3 at, LivingEntity struck, double radius) {
+        AABB area = new AABB(at, at).inflate(radius, 2, radius);
+        for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, area)) {
+            double distanceSquared = target.distanceToSqr(at);
+            if (distanceSquared < radius * radius) {
+                double lift = target == struck ? 1.6 : 1.6 * (1 - Math.sqrt(distanceSquared) / (radius * 4));
+                target.addEffect(new MobEffectInstance(MobEffects.JUMP_BOOST, 200, 3));
+                target.push(0, lift, 0);
+                target.hurtMarked = true;
             }
         }
     }

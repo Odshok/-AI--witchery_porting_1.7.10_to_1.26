@@ -73,14 +73,18 @@ public final class LateRites {
                         return Result.STARTING;
                     }
                     boolean bound = false;
-                    for (Player player : level.getEntitiesOfClass(Player.class, new AABB(pos).inflate(radius, 0, radius).expandTowards(0, 1, 0))) {
+                    Vec3 center = Vec3.atLowerCornerOf(pos);
+                    AABB bounds = new AABB(center.add(-radius, 0, -radius), center.add(radius, 1, radius));
+                    for (Player player : level.getEntitiesOfClass(Player.class, bounds)) {
+                        if (player.position().distanceToSqr(center) > radius * radius) continue;
                         player.setData(RiteState.MANIFEST.get(), value + ritual.covenSize() * covenBonus);
                         bound = true;
                     }
                     if (!bound) {
                         return Result.ABORTED_REFUND;
                     }
-                    effects(level, pos, ParticleTypes.HAPPY_VILLAGER, SoundEvents.FIRE_EXTINGUISH);
+                    effects(level, pos, SpellParticleOption.create(ParticleTypes.INSTANT_EFFECT, 0xFFFFFF, 1.0F),
+                            SoundEvents.FIRE_EXTINGUISH);
                     return Result.COMPLETED;
                 }
             });
@@ -102,12 +106,18 @@ public final class LateRites {
             steps.add(new RitualStep(false) {
                 @Override
                 protected Result process(ServerLevel level, BlockPos pos, long ticks, ActiveRitual ritual) {
+                    if (!RiteState.recoveryAllowed(level)) {
+                        ritual.sendMessage(level, "witchery.rite.disabled");
+                        return Result.ABORTED_REFUND;
+                    }
                     if (ticks % 20 != 0) {
                         return Result.STARTING;
                     }
-                    Vec3 centre = Vec3.atCenterOf(pos);
+                    Vec3 centre = Vec3.atLowerCornerOf(pos);
                     boolean found = false;
-                    for (Player player : level.getEntitiesOfClass(Player.class, new AABB(pos).inflate(radius, 1, radius))) {
+                    AABB bounds = new AABB(centre.add(-radius, 0, -radius), centre.add(radius, 1, radius));
+                    for (Player player : level.getEntitiesOfClass(Player.class, bounds)) {
+                        if (player.position().distanceToSqr(centre) > radius * radius || !player.hasData(RiteState.PRIOR)) continue;
                         RiteState.Prior prior = player.getData(RiteState.PRIOR.get());
                         if (prior.items().isEmpty() || prior.death().isEmpty() || prior.death().get().distanceToSqr(centre) > aoe * aoe) {
                             continue;
@@ -121,7 +131,7 @@ public final class LateRites {
                             skeleton.setCustomName(player.getName());
                             level.addFreshEntity(skeleton);
                         }
-                        player.setData(RiteState.PRIOR.get(), RiteState.Prior.EMPTY);
+                        player.removeData(RiteState.PRIOR);
                         found = true;
                     }
                     effects(level, pos, found ? ParticleTypes.EXPLOSION : ParticleTypes.SMOKE, found ? SoundEvents.FIRE_EXTINGUISH : SoundEvents.NOTE_BLOCK_SNARE.value());

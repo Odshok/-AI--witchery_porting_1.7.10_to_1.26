@@ -1,0 +1,11 @@
+{
+  "type": "witchery:torment",
+  "generator": {
+    "type": "witchery:torment",
+    "settings": {
+      "structure_overrides": [],
+      "biome": "minecraft:the_void",
+      "layers": []
+    }
+  }
+}

@@ -166,7 +166,7 @@ public final class DroppedStoneRites {
             ServerLevel destinationLevel = address != null ? level.getServer().getLevel(address.dimension())
                     : target != null && target.isAlive() && target.level() instanceof ServerLevel targetLevel ? targetLevel : null;
             Vec3 destination = address != null ? Vec3.atBottomCenterOf(address.pos()) : target != null ? target.position() : null;
-            if (destinationLevel == null || destination == null || restricted(level, destinationLevel)) {
+            if (destinationLevel == null || destination == null || WitcheryDimensions.blocksWaystone(level, destinationLevel)) {
                 fizzle(level, center);
                 return;
             }
@@ -176,10 +176,6 @@ public final class DroppedStoneRites {
                 }
             }
         }));
-    }
-
-    private static boolean restricted(ServerLevel from, ServerLevel to) {
-        return from != to && (from.dimension().equals(WitcheryDimensions.SPIRIT_WORLD) || to.dimension().equals(WitcheryDimensions.SPIRIT_WORLD));
     }
 
     private static boolean inhibited(LivingEntity living) {

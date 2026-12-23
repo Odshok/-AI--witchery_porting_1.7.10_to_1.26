@@ -1,6 +1,12 @@
 package com.witcheryport.entity;
 
 import com.witcheryport.registry.WitcheryItems;
+import com.witcheryport.registry.WitcheryDimensions;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.block.Blocks;
 
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -28,8 +34,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 /**
  * A spirit: a tiny glowing flier of the spirit world, coloured by its feather colour. One sent on an errand lives ten
  * seconds and then dissolves into a subdued spirit item (a village spirit for a village errand). TODO: finding the
- * village or fortress it is sent to (the structure waypoint), carrying, temptation by focused will, spawning in the dream
- * world (not ported).
+ * village or fortress it is sent to (the structure waypoint), carrying, temptation by focused will.
  */
 public class Spirit extends PathfinderMob {
     private static final EntityDataAccessor<Integer> DATA_COLOR = SynchedEntityData.defineId(Spirit.class, EntityDataSerializers.INT);
@@ -42,6 +47,14 @@ public class Spirit extends PathfinderMob {
         moveControl = new FlyingMoveControl(this, 10, true);
         setNoGravity(true);
         this.xpReward = 0;
+    }
+
+    public static boolean checkSpiritSpawnRules(EntityType<Spirit> type, ServerLevelAccessor level, EntitySpawnReason reason,
+            BlockPos pos, RandomSource random) {
+        if (level.getLevel().dimension() != WitcheryDimensions.SPIRIT_WORLD || pos.getY() < 60
+                || !level.getFluidState(pos).isEmpty() || level.getMaxLocalRawBrightness(pos) <= 8) return false;
+        var below = level.getBlockState(pos.below());
+        return (below.is(Blocks.GRASS_BLOCK) || below.is(Blocks.SAND) || below.is(Blocks.RED_SAND)) && random.nextInt(10) == 0;
     }
 
     public static AttributeSupplier.Builder createAttributes() {

@@ -1,0 +1,13 @@
+{
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 1
+  },
+  "gives": {
+    "id": "witchery:ingredient_batwool",
+    "count": 3
+  },
+  "max_uses": 7,
+  "reputation_discount": 0,
+  "xp": 1
+}

@@ -7,7 +7,13 @@ import com.witcheryport.entity.GoblinMog;
 import com.witcheryport.entity.Vampire;
 import com.witcheryport.registry.WitcheryEntities;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.model.ArmedModel;
+import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
+import net.minecraft.client.renderer.entity.state.ArmedEntityRenderState;
+import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -18,14 +24,13 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
-import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
 /**
  * The goblins (small trader, brawler Gulg, archer Mog) and the vampire, drawn with the legacy biped boxes: the same
- * texture offsets and pivots, the same arm and leg swing. TODO: held items, the worn clothes of the vampire, the glint
+ * texture offsets and pivots, the same arm and leg swing. TODO: the worn clothes of the vampire, the glint
  * over the goblin gods, the aimed-bow pose of Mog, the mining swing of working goblins.
  */
 public final class GoblinRenderers {
@@ -139,11 +144,12 @@ public final class GoblinRenderers {
 
     // --- the shared biped model ---
 
-    public static class BipedState extends LivingEntityRenderState {
-        public float attackTime;
+    public static class BipedState extends ArmedEntityRenderState {
+        public int profession;
+        public boolean worshipping;
     }
 
-    public static class BipedModel extends EntityModel<BipedState> {
+    public static class BipedModel extends EntityModel<BipedState> implements ArmedModel<BipedState> {
         private final ModelPart head;
         private final ModelPart body;
         private final ModelPart rightArm;
@@ -164,6 +170,11 @@ public final class GoblinRenderers {
         }
 
         @Override
+        public void translateToHand(BipedState state, HumanoidArm arm, PoseStack poseStack) {
+            (arm == HumanoidArm.RIGHT ? rightArm : leftArm).translateAndRotate(poseStack);
+        }
+
+        @Override
         public void setupAnim(BipedState state) {
             super.setupAnim(state);
             head.yRot = state.yRot * Mth.DEG_TO_RAD;
@@ -178,6 +189,8 @@ public final class GoblinRenderers {
             leftArm.zRot = 0.0F;
             rightLeg.xRot = Mth.cos(pos * 0.6662F) * 1.4F * speed;
             leftLeg.xRot = Mth.cos(pos * 0.6662F + Mth.PI) * 1.4F * speed;
+            if (!state.rightHandItemStack.isEmpty()) rightArm.xRot = rightArm.xRot * 0.5F - Mth.PI / 10.0F;
+            if (!state.leftHandItemStack.isEmpty()) leftArm.xRot = leftArm.xRot * 0.5F - Mth.PI / 10.0F;
             body.yRot = 0.0F;
             float swing = state.attackTime;
             if (swing > 0.0F) {
@@ -196,6 +209,16 @@ public final class GoblinRenderers {
                 rightArm.yRot += turn * 2.0F;
                 rightArm.zRot = Mth.sin(swing * Mth.PI) * -0.4F;
             }
+            if (state.worshipping) {
+                body.xRot = 0.5F;
+                rightArm.xRot -= 2.2F;
+                leftArm.xRot -= 2.2F;
+                rightLeg.z = 3.0F;
+                leftLeg.z = 3.0F;
+                head.xRot = 0.5F;
+                head.y = 13.0F;
+                body.y = 13.0F;
+            }
             float age = state.ageInTicks;
             rightArm.zRot += Mth.cos(age * 0.09F) * 0.05F + 0.05F;
             leftArm.zRot -= Mth.cos(age * 0.09F) * 0.05F + 0.05F;
@@ -207,17 +230,17 @@ public final class GoblinRenderers {
         }
     }
 
-    public static class GoblinState extends BipedState {
-        public int profession;
-    }
+    public static class GoblinRenderer extends MobRenderer<Goblin, BipedState, BipedModel> {
+        private final ItemModelResolver items;
 
-    public static class GoblinRenderer extends MobRenderer<Goblin, GoblinState, BipedModel> {
         public GoblinRenderer(EntityRendererProvider.Context context) {
             super(context, new BipedModel(context.bakeLayer(GOBLIN)), 0.3F);
+            items = context.getItemModelResolver();
+            addLayer(new ItemInHandLayer<>(this));
         }
 
         @Override
-        public Identifier getTextureLocation(GoblinState state) {
+        public Identifier getTextureLocation(BipedState state) {
             return switch (state.profession) {
                 case 0 -> texture("goblin2");
                 case 2 -> texture("goblin4");
@@ -227,15 +250,17 @@ public final class GoblinRenderers {
         }
 
         @Override
-        public GoblinState createRenderState() {
-            return new GoblinState();
+        public BipedState createRenderState() {
+            return new BipedState();
         }
 
         @Override
-        public void extractRenderState(Goblin entity, GoblinState state, float partialTicks) {
+        public void extractRenderState(Goblin entity, BipedState state, float partialTicks) {
             super.extractRenderState(entity, state, partialTicks);
             state.attackTime = entity.getAttackAnim(partialTicks);
             state.profession = entity.getProfession();
+            state.worshipping = entity.isWorshipping();
+            ArmedEntityRenderState.extractArmedEntityRenderState(entity, state, items, partialTicks);
         }
     }
 

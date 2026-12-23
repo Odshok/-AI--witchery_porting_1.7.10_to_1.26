@@ -1,0 +1,11 @@
+{
+  "type": "witchery:mirror",
+  "generator": {
+    "type": "witchery:mirror",
+    "settings": {
+      "structure_overrides": [],
+      "biome": "minecraft:the_void",
+      "layers": []
+    }
+  }
+}

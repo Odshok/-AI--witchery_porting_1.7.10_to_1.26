@@ -1,6 +1,7 @@
 package com.witcheryport.block;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.UUID;
 
@@ -241,13 +242,21 @@ public final class SpecialBlockSelfTest {
         check(failures, "the planter pulls up the void bramble", level.getBlockState(voidPos).isAir()
                 && !level.getEntitiesOfClass(ItemEntity.class, new AABB(voidPos).inflate(1), e -> e.getItem().is(WitcheryItems.ALL.get("voidbramble").get())).isEmpty());
         check(failures, "a pulled void bramble no longer smothers", !PowerSources.isAreaNulled(level, voidPos.offset(20, 0, 0)));
-        LivingEntity sheep = spawn(level, EntityTypes.SHEEP, voidPos, spawned);
-        for (BlockPos p : BlockPos.betweenClosed(voidPos.offset(-8, -1, -8), voidPos.offset(8, -1, 8))) {
-            level.setBlock(p, Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
+        // Keep the entire random landing range above the other bramble fixtures.
+        BlockPos landing = voidPos.above(8);
+        LivingEntity sheep = spawn(level, EntityTypes.SHEEP, landing, spawned);
+        var original = new HashMap<BlockPos, BlockState>();
+        try {
+            for (BlockPos p : BlockPos.betweenClosed(landing.offset(-8, -1, -8), landing.offset(8, -1, 8))) {
+                original.put(p.immutable(), level.getBlockState(p));
+                level.setBlock(p, Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
+            }
+            boolean moved = VoidBrambleBlock.teleportRandomly(level, landing, sheep, 8);
+            check(failures, "void bramble throws a sheep onto free ground", moved && sheep.blockPosition().getY() == landing.getY()
+                    && level.isEmptyBlock(sheep.blockPosition()) && !level.isEmptyBlock(sheep.blockPosition().below()));
+        } finally {
+            original.forEach((p, state) -> level.setBlock(p, state, Block.UPDATE_CLIENTS));
         }
-        boolean moved = VoidBrambleBlock.teleportRandomly(level, voidPos, sheep, 8);
-        check(failures, "void bramble throws a sheep onto free ground", moved && sheep.blockPosition().getY() == voidPos.getY()
-                && level.isEmptyBlock(sheep.blockPosition()) && !level.isEmptyBlock(sheep.blockPosition().below()));
     }
 
     private static void lilies(ServerLevel level, List<String> failures, List<Entity> spawned) {
@@ -524,8 +533,22 @@ public final class SpecialBlockSelfTest {
     }
 
     private static void ritualBlockOcclusion(ServerLevel level, List<String> failures) {
+        BlockPos pos = BASE.offset(12, 10, 4);
+        FakePlayer placer = new FakePlayer(level, OWNER);
         for (String statue : List.of("decursedirected", "decurseteleport")) {
             var decoration = block(statue).defaultBlockState();
+            level.setBlockAndUpdate(pos.below(), Blocks.STONE.defaultBlockState());
+            for (float yaw : new float[] {0, 90, 180, 270}) {
+                level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+                placer.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() - 2.5, yaw, 0);
+                boolean placed = useOn(level, placer, pos.below(), new ItemStack(WitcheryItems.ALL.get(statue).get()));
+                BlockState state = level.getBlockState(pos);
+                var facing = net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING;
+                check(failures, statue + " faces its placer at yaw " + yaw, placed && state.is(block(statue))
+                        && state.hasProperty(facing) && state.getValue(facing) == placer.getDirection().getOpposite());
+            }
+            check(failures, statue + " allows light above its stone base",
+                    decoration.getShadeBrightness(level, pos) == Blocks.AIR.defaultBlockState().getShadeBrightness(level, pos));
             for (Block support : List.of(Blocks.QUARTZ_BLOCK, Blocks.OBSIDIAN)) {
                 check(failures, "the surface of " + support + " remains visible under " + statue,
                         Block.shouldRenderFace(level, BASE, support.defaultBlockState(), decoration, Direction.UP));

@@ -4,13 +4,23 @@
   "package": "com.witcheryport.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
+    "DreamSkyMixin",
+    "DeathDropMergeMixin",
+    "SpiritWorldGeneratorMixin",
+    "VillageJigsawMixin",
+    "VillagePoolSizeMixin",
+    "VillageBuildingFoundationMixin",
     "LivingEntityFluidCollisionMixin",
     "LivingEntityInfernalMovementMixin",
-    "ServerGamePacketListenerInfernalMovementMixin"
+    "ServerGamePacketListenerInfernalMovementMixin",
+    "WolfFormDimensionsMixin"
   ],
   "client": [
+    "ManifestGhostRendererMixin",
+    "SpiritWorldHorizonMixin",
     "ScryingCameraMixin",
-    "ScryingFrameMixin"
+    "ScryingFrameMixin",
+    "WolfFormRendererMixin"
   ],
   "injectors": { "defaultRequire": 1 }
 }

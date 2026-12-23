@@ -76,13 +76,12 @@ public final class WitcheryItems {
     private static final Set<String> THROWN_BREWS = Set.of("ingredient_brewvines", "ingredient_brewweb", "ingredient_brewthorns", "ingredient_brewink",
             "ingredient_brewsprouting", "ingredient_brewerosion", "ingredient_brewraising", "ingredient_brewlove", "ingredient_brewice", "ingredient_brewfrogstongue",
             "ingredient_brewcursedleaping", "ingredient_brewhitchcock", "ingredient_brewinfection", "ingredient_brewwasting", "ingredient_brewbats",
-            "ingredient_brewrevealing", "ingredient_brewsubstitution");
+            "ingredient_brewrevealing", "ingredient_brewsubstitution", "ingredient_brewflowingspirit", "ingredient_brewhollowtears");
 
     /** Drinkable brews and what they do to the drinker. */
     private static final Map<String, java.util.List<net.minecraft.world.effect.MobEffectInstance>> DRINKS = Map.of(
             "ingredient_brewgrotesque", java.util.List.of(effect(net.minecraft.world.effect.MobEffects.NAUSEA, 600, 0), effect(net.minecraft.world.effect.MobEffects.WEAKNESS, 600, 0)),
             "ingredient_brewdepths", java.util.List.of(effect(net.minecraft.world.effect.MobEffects.WATER_BREATHING, 3600, 0), effect(net.minecraft.world.effect.MobEffects.DOLPHINS_GRACE, 3600, 0)),
-            "ingredient_brewsleep", java.util.List.of(effect(net.minecraft.world.effect.MobEffects.SLOWNESS, 600, 4), effect(net.minecraft.world.effect.MobEffects.BLINDNESS, 600, 0)),
             "ingredient_brewcongealedspirit", java.util.List.of(effect(net.minecraft.world.effect.MobEffects.RESISTANCE, 1200, 1), effect(net.minecraft.world.effect.MobEffects.SLOWNESS, 1200, 0)),
             "ingredient_brewsoaring", java.util.List.of(effect(WitcheryEffects.SOARING, 144000, 0)));
 
@@ -115,6 +114,16 @@ public final class WitcheryItems {
 
     /** The item of a block; the leaping lily also goes onto water like a lily pad (legacy ItemLeapingLily). */
     private static DeferredItem<? extends Item> registerBlockItem(String name, DeferredBlock<? extends Block> block) {
+        if (name.equals("statueofworship")) {
+            return ITEMS.registerItem(name, p -> new BlockItem(block.get(), p.useBlockDescriptionPrefix()) {
+                @Override
+                public net.minecraft.network.chat.Component getName(net.minecraft.world.item.ItemStack stack) {
+                    var owner = stack.get(WitcheryComponents.BOUND_ENTITY.get());
+                    var name = super.getName(stack);
+                    return owner == null ? name : name.copy().append(" (" + owner.name() + ")");
+                }
+            });
+        }
         if (name.endsWith("doubleslab")) {
             // legacy double slabs were separate blocks; the port uses the slab's type=double state instead. The old item
             // places that state, and stays out of the block -> item map so picking a slab still gives the slab item.
@@ -214,6 +223,8 @@ public final class WitcheryItems {
                 ALL.put(name, ITEMS.registerItem(name, com.witcheryport.item.BrewFuelItem::new));
             } else if (name.equals("vampirebook")) {
                 ALL.put(name, ITEMS.registerItem(name, com.witcheryport.item.VampireBookItem::new));
+            } else if (name.equals("cauldronbook")) {
+                ALL.put(name, ITEMS.registerItem(name, com.witcheryport.item.CauldronGuideItem::new));
             } else if (name.equals("sungrenade")) {
                 ALL.put(name, ITEMS.registerItem(name, com.witcheryport.item.BrewItem::new));
             } else if (name.equals("mutator")) {
@@ -275,6 +286,10 @@ public final class WitcheryItems {
                 ALL.put(name, ITEMS.registerItem(name, p -> new com.witcheryport.item.VampireDrinkItem(p, com.witcheryport.item.VampireDrinkItem::warmBlood)));
             } else if (ingredient.equals("lilithsblood")) {
                 ALL.put(name, ITEMS.registerItem(name, p -> new com.witcheryport.item.VampireDrinkItem(p, com.witcheryport.item.VampireDrinkItem::lilithsBlood)));
+            } else if (ingredient.equals("brewsleep") || ingredient.equals("sleepingapple")) {
+                ALL.put(name, ITEMS.registerItem(name, p -> new com.witcheryport.item.DreamItem(p, ingredient.equals("sleepingapple"))));
+            } else if (ingredient.equals("icyneedle")) {
+                ALL.put(name, ITEMS.registerItem(name, com.witcheryport.item.DreamItem.Needle::new));
             } else if (ingredient.equals("mutandis") || ingredient.equals("mutandisextremis")) {
                 boolean extremis = ingredient.equals("mutandisextremis");
                 ALL.put(name, ITEMS.registerItem(name, p -> new com.witcheryport.item.MutandisItem(extremis, p)));
@@ -326,6 +341,8 @@ public final class WitcheryItems {
                             net.minecraft.resources.Identifier.fromNamespaceAndPath(com.witcheryport.Witchery.MODID, mob));
             ALL.put(mob + "_spawn_egg", ITEMS.registerItem(mob + "_spawn_egg", p -> new net.minecraft.world.item.SpawnEggItem(p.spawnEgg(type.get()))));
         }
+        // Keep old placeholder stacks readable, without granting a placeable portal.
+        ALL.put("spiritportal", ITEMS.registerSimpleItem("spiritportal", Item.Properties::useBlockDescriptionPrefix));
         for (var entry : WitcheryBlocks.ALL.entrySet()) {
             if (!ALL.containsKey(entry.getKey()) && !fluidBlocks.contains(entry.getKey())) {
                 ALL.put(entry.getKey(), registerBlockItem(entry.getKey(), entry.getValue()));

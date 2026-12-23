@@ -4,6 +4,9 @@ import java.util.UUID;
 
 import org.jspecify.annotations.Nullable;
 
+import com.witcheryport.dimension.MirrorWorld;
+import com.witcheryport.registry.WitcheryDimensions;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -43,8 +46,7 @@ import net.minecraft.world.level.storage.ValueOutput;
  * their best weapon and every potion effect on them), fights with that weapon (a bow shoots, anything else strikes), is
  * fire immune, takes at most 6 per hit, pulls a target it can see towards itself, and slows a flying target. It lives for its
  * lifetime if one is set. TODO: wearing the owner's skin (it uses the plain mirror texture), the wolfman form of werewolf
- * owners, the vampire flag, the spells it casts (a pull stands in for Attraho), the mirror block that spawns it and is told
- * when it dies, vanishing outside the mirror world (it stays everywhere for now).
+ * owners, the vampire flag and the spells it casts (a pull stands in for Attraho).
  */
 public class Reflection extends Monster implements RangedAttackMob {
     private final RangedAttackGoal rangedGoal = new RangedAttackGoal(this, 1.0, 20, 60, 15.0F);
@@ -53,6 +55,7 @@ public class Reflection extends Monster implements RangedAttackMob {
     private String ownerName = "";
     private int livingTicks = -1;
     private boolean ranged;
+    private @Nullable BlockPos mirrorRoom;
 
     public Reflection(EntityType<? extends Monster> type, Level level) {
         super(type, level);
@@ -85,6 +88,25 @@ public class Reflection extends Monster implements RangedAttackMob {
 
     public void setLifetime(int ticks) {
         livingTicks = ticks;
+    }
+
+    public void bindMirrorRoom(BlockPos room) {
+        mirrorRoom = room.immutable();
+    }
+
+    @Override
+    public void tick() {
+        if (mirrorRoom != null && level() instanceof ServerLevel server && server.dimension() != WitcheryDimensions.MIRROR) {
+            discard();
+            return;
+        }
+        super.tick();
+    }
+
+    @Override
+    public void die(DamageSource source) {
+        super.die(source);
+        if (isDeadOrDying() && level() instanceof ServerLevel server) MirrorWorld.reflectionSlain(server, mirrorRoom, blockPosition());
     }
 
     @Override
@@ -202,6 +224,7 @@ public class Reflection extends Monster implements RangedAttackMob {
         output.putString("Owner", owner == null ? "" : owner.toString());
         output.putString("OwnerName", ownerName);
         output.putInt("LivingTicks", livingTicks);
+        output.storeNullable("MirrorRoom", BlockPos.CODEC, mirrorRoom);
     }
 
     @Override
@@ -211,5 +234,6 @@ public class Reflection extends Monster implements RangedAttackMob {
         owner = stored.isEmpty() ? null : UUID.fromString(stored);
         ownerName = input.getStringOr("OwnerName", "");
         livingTicks = input.getIntOr("LivingTicks", -1);
+        mirrorRoom = input.read("MirrorRoom", BlockPos.CODEC).orElse(null);
     }
 }

@@ -5,6 +5,7 @@ import java.util.function.Supplier;
 
 import com.mojang.serialization.MapCodec;
 import com.witcheryport.Witchery;
+import com.witcheryport.registry.WitcheryDimensions;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
@@ -91,7 +92,7 @@ public final class OtherwherePowers {
 
     public static void onLeftClick(ServerPlayer player, LivingEntity target) {
         if (player.isShiftKeyDown()) {
-            Optional<GlobalPos> point = player.getData(RECALL.get());
+            Optional<GlobalPos> point = recallPoint(player);
             if (point.isPresent() && Infusions.acquire(player, Infusions.OTHERWHERE, 4, false)) {
                 player.fallDistance = 0;
                 send(player, point.get());
@@ -110,8 +111,18 @@ public final class OtherwherePowers {
         }
     }
 
+    private static Optional<GlobalPos> recallPoint(ServerPlayer player) {
+        if (player.level().dimension() == WitcheryDimensions.SPIRIT_WORLD
+                || player.level().dimension() == WitcheryDimensions.TORMENT
+                || player.level().dimension() == WitcheryDimensions.MIRROR) return Optional.empty();
+        return player.getData(RECALL).filter(point -> point.dimension() != WitcheryDimensions.SPIRIT_WORLD
+                && point.dimension() != WitcheryDimensions.TORMENT
+                && point.dimension() != WitcheryDimensions.MIRROR
+                && player.level().getServer().getLevel(point.dimension()) != null);
+    }
+
     private static boolean recall(ServerPlayer player, int cost) {
-        Optional<GlobalPos> point = player.getData(RECALL.get());
+        Optional<GlobalPos> point = recallPoint(player);
         if (point.isPresent() && Infusions.acquire(player, Infusions.OTHERWHERE, cost, false)) {
             player.fallDistance = 0;
             send(player, point.get());

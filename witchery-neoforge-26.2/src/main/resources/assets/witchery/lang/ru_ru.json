@@ -1,4 +1,6 @@
 {
+  "message.witchery.mirror.cooldown": "Эту фразу Зеркального мира можно повторить через %s сек.",
+  "message.witchery.mirror.unknown_chant": "Здесь эта фраза не действует.",
     "block.witchery.witchwoodslab_alder":  "Ольховая плита",
     "block.witchery.witchwoodslab_hawthorn":  "Боярышниковая плита",
     "block.witchery.rowan_fence":  "Рябиновый забор",
@@ -1057,5 +1059,23 @@
     "witchery.infuse.canteleport":  "Телепортация готова. Отпусти кнопку мыши, чтобы переместиться.",
     "witchery.infuse.setrecall":  "Точка возврата установлена: %s (%s, %s, %s).",
     "witchery.infuse.cannotteleport":  "Слишком далеко. Удерживай кнопку мыши дольше, чтобы увеличить дальность телепортации!",
-    "item.witchery.altar":  "Алтарь"
+    "item.witchery.altar":  "Алтарь",
+    "witchery.cauldron_guide.cauldron.title": "Подготовка котла",
+    "witchery.cauldron_guide.cauldron.text": "Нанесите мазь на установленный котёл. Заполните котёл зельеварения водой, разожгите под ним огонь и дождитесь кипения.",
+    "witchery.cauldron_guide.brewing.title": "Зельеварение",
+    "witchery.cauldron_guide.brewing.text": "Бросайте ингредиенты в кипящую воду. Когда зелье готово, наберите его из котла пустой стеклянной бутылкой.",
+    "witchery.cauldron_guide.capacity.title": "Ёмкость",
+    "witchery.cauldron_guide.capacity.text": "Каждый эффект занимает часть ёмкости. Сначала добавьте корень мандрагоры. Для нескольких эффектов увеличьте ёмкость до их добавления.",
+    "witchery.cauldron_guide.modifiers.title": "Сила и длительность",
+    "witchery.cauldron_guide.modifiers.text": "Добавляйте модификаторы перед эффектом. Светопыль усиливает эффект, красная пыль продлевает его. Для некоторых эффектов нужен алтарь.",
+    "witchery.cauldron_guide.dispersal.title": "Применение",
+    "witchery.cauldron_guide.dispersal.text": "Последние ингредиенты определяют способ применения зелья. Порох превращает зелье в метательное.",
+    "witchery.cauldron_guide.crafting.title": "Рецепты котла",
+    "witchery.cauldron_guide.crafting.text": "Для некоторых предметов нужен котёл. Бросьте все ингредиенты рецепта в кипящую воду и дождитесь результата. Если нужна сила, поставьте рядом алтарь.",
+    "witchery.cauldron_guide.rituals.title": "Ритуалы котла",
+    "witchery.cauldron_guide.rituals.text": "Для ритуала могут понадобиться круг из мела и сила алтаря. Некоторые эффекты требуют привязанного путевого камня или заполненного таглока.",
+    "witchery.cauldron_guide.example.title": "Зелье тушения",
+    "witchery.cauldron_guide.example.text": "Бросьте по порядку корень мандрагоры, уголь и порох. Наберите зелье в бутылку и бросьте рядом с огнём.",
+    "entity.witchery.villager.apothecary": "Аптекарь",
+    "witchery.structure.apothecary.name": "Аптека"
 }

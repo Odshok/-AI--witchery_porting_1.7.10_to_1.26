@@ -305,7 +305,7 @@ public final class RiteRegistry {
                 none(), ring(16, 0, 0));
         add(89, "witchery.rite.bindwaystonetoplayer", summon(bound, 1, Binding.ENTITY), items(waystone, enderDew, "minecraft:slime_ball", "witchery:ingredient_icyneedle", charged),
                 none(), ring(16, 0, 0));
-        add(90, "witchery.rite.bindstatuetoplayer", summon("witchery:statueofworship", 1, Binding.ENTITY),
+        add(90, "witchery.rite.bindstatuetoplayer", summon("witchery:statueofworship", 1, Binding.PLAYER),
                 all(items("witchery:statueofworship", "witchery:ingredient_belladonna", "minecraft:poppy", "minecraft:dandelion"), power(4000)), none(), ring(16, 0, 0));
         add(95, "witchery.rite.infusionmirror", summon("witchery:mirror", 1, Binding.NONE),
                 all(items("witchery:ingredient_brewhollowtears", "minecraft:gold_ingot", "minecraft:glass_pane"), new Sacrifice.Living(WitcheryEntities.DEMON.get()), power(2000)),

@@ -1,5 +1,7 @@
 package com.witcheryport.block;
 
+import java.util.function.Predicate;
+
 import com.mojang.serialization.MapCodec;
 
 import net.minecraft.core.BlockPos;
@@ -80,22 +82,27 @@ public class SpreadingPlantBlock extends VegetationBlock {
         if (random.nextInt(6) != 0) {
             return;
         }
+        spread(level, pos, random, this, to -> canSpreadTo(level, to));
+    }
+
+    /** Shared with BlockCotton in 1.7.10: density cap, four trial steps and a final planting attempt. */
+    static void spread(ServerLevel level, BlockPos pos, RandomSource random, Block plant, Predicate<BlockPos> suitable) {
         int allowed = 5;
         for (BlockPos near : BlockPos.betweenClosed(pos.offset(-4, -1, -4), pos.offset(4, 1, 4))) {
-            if (level.getBlockState(near).is(this) && --allowed <= 0) {
+            if (level.getBlockState(near).is(plant) && --allowed <= 0) {
                 return;
             }
         }
         BlockPos from = pos;
         BlockPos to = from.offset(random.nextInt(3) - 1, random.nextInt(2) - random.nextInt(2), random.nextInt(3) - 1);
         for (int i = 0; i < 4; i++) {
-            if (level.isEmptyBlock(to) && canSpreadTo(level, to)) {
+            if (level.isEmptyBlock(to) && suitable.test(to)) {
                 from = to;
             }
             to = from.offset(random.nextInt(3) - 1, random.nextInt(2) - random.nextInt(2), random.nextInt(3) - 1);
         }
-        if (level.isEmptyBlock(to) && canSpreadTo(level, to)) {
-            level.setBlock(to, defaultBlockState(), Block.UPDATE_CLIENTS);
+        if (level.isEmptyBlock(to) && suitable.test(to)) {
+            level.setBlock(to, plant.defaultBlockState(), Block.UPDATE_CLIENTS);
         }
     }
 

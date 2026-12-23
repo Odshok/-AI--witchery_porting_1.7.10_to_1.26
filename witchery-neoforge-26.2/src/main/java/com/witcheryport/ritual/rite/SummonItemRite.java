@@ -27,8 +27,9 @@ public class SummonItemRite implements Rite {
         LOCATION,
         /** gets the location of a bound item that was sacrificed */
         COPY_LOCATION,
-        /** bound to whoever started the ritual (a waystone that leads to them, a statue that is theirs) */
-        ENTITY
+        /** bound to whoever started the ritual (a waystone that leads to them) */
+        ENTITY,
+        PLAYER
     }
 
     private final Supplier<Item> item;
@@ -57,6 +58,18 @@ public class SummonItemRite implements Rite {
                     if (player != null) {
                         stack.set(WitcheryComponents.BOUND_ENTITY.get(), new WitcheryComponents.BoundEntity(player.getUUID(), player.getGameProfile().name()));
                     }
+                } else if (binding == Binding.PLAYER) {
+                    net.minecraft.world.entity.player.Player target = null;
+                    var bounds = new net.minecraft.world.phys.AABB(pos.getX()-4, pos.getY(), pos.getZ()-4,
+                            pos.getX()+4, pos.getY()+1, pos.getZ()+4);
+                    for (var player : level.getEntitiesOfClass(net.minecraft.world.entity.player.Player.class, bounds)) {
+                        if (player.distanceToSqr(pos.getX(), pos.getY(), pos.getZ()) <= 16.0) {
+                            target = player;
+                        }
+                    }
+                    if (target == null) return Result.ABORTED_REFUND;
+                    stack.set(WitcheryComponents.BOUND_ENTITY.get(),
+                            new WitcheryComponents.BoundEntity(target.getUUID(), target.getGameProfile().name()));
                 } else if (binding == Binding.COPY_LOCATION) {
                     for (SacrificedItem sacrificed : ritual.sacrificedItems()) {
                         GlobalPos bound = sacrificed.stack().get(WitcheryComponents.BOUND_LOCATION.get());

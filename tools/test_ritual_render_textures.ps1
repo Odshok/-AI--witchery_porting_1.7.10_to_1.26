@@ -3,6 +3,15 @@ Add-Type -AssemblyName System.Drawing
 $assets = Join-Path $PSScriptRoot '../witchery-neoforge-26.2/src/main/resources/assets/witchery'
 
 foreach ($name in 'decursedirected', 'decurseteleport') {
+    $variants = (Get-Content (Join-Path $assets "blockstates/$name.json") -Raw | ConvertFrom-Json -AsHashtable).variants
+    $rotation = 0
+    foreach ($direction in 'north', 'east', 'south', 'west') {
+        $variant = $variants["facing=$direction"]
+        if ($variant.model -ne "witchery:block/$name" -or [int]$variant.y -ne $rotation) {
+            throw "$name should show its front facing $direction."
+        }
+        $rotation += 90
+    }
     $model = Get-Content (Join-Path $assets "models/block/$name.json") -Raw | ConvertFrom-Json
     $modelBase = ($model.elements | ForEach-Object { $_.from[1] } | Measure-Object -Minimum).Minimum
     if ($modelBase -ne 0) {
@@ -30,6 +39,43 @@ foreach ($name in 'decursedirected', 'decurseteleport') {
     } finally {
         $bitmap.Dispose()
     }
+}
+
+$statueState = Get-Content (Join-Path $assets 'blockstates/statuegoddess.json') -Raw | ConvertFrom-Json -AsHashtable
+$statueItem = Get-Content (Join-Path $assets 'items/statuegoddess.json') -Raw | ConvertFrom-Json
+$itemModelPath = $statueItem.model.model.Replace('witchery:', '')
+$itemModel = Get-Content (Join-Path $assets "models/$itemModelPath.json") -Raw | ConvertFrom-Json
+if ($itemModel.parent -ne $statueState.variants[''].model) {
+    throw 'The goddess statue item must show the same statue as the placed block.'
+}
+$statueModelPath = $itemModel.parent.Replace('witchery:', '')
+$statue = Get-Content (Join-Path $assets "models/$statueModelPath.json") -Raw | ConvertFrom-Json
+$atlas = $statue.textures.all.Replace('witchery:', '')
+if ($atlas -ne 'block/statuegoddess') {
+    throw 'The goddess statue must use its original texture atlas.'
+}
+$bitmap = [Drawing.Bitmap]::new((Resolve-Path (Join-Path $assets "textures/$atlas.png")).Path)
+try {
+    $frontFaces = @($statue.elements | ForEach-Object {
+        ($_.faces.north.uv | ForEach-Object { $_ * $bitmap.Width / 16 }) -join ','
+    })
+    if ($bitmap.Width -ne 64 -or $bitmap.Height -ne 64 -or
+        $frontFaces -notcontains '8,8,16,16' -or
+        $frontFaces -notcontains '8,53,20,60') {
+        throw 'The goddess statue front must show the face and the lower dress from the original atlas.'
+    }
+    foreach ($element in $statue.elements) {
+        foreach ($face in $element.faces.PSObject.Properties) {
+            $uv = $face.Value.uv
+            if ($face.Value.texture -ne '#all' -or $uv.Count -ne 4 -or
+                ($uv | Where-Object { $_ -lt 0 -or $_ -gt 16 }) -or
+                ($uv -join ',') -eq '0,0,16,16') {
+                throw "The goddess statue $($face.Name) face does not use a region of its texture atlas."
+            }
+        }
+    }
+} finally {
+    $bitmap.Dispose()
 }
 
 foreach ($suffix in 'still', 'flow') {
@@ -60,4 +106,4 @@ foreach ($suffix in 'still', 'flow') {
     }
 }
 
-Write-Output 'Witchery statue bases and mirror textures: all checks passed'
+Write-Output 'Witchery statue models and mirror textures: all checks passed'

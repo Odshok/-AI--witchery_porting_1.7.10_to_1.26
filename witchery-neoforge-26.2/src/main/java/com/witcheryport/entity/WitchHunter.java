@@ -4,6 +4,9 @@ import java.util.UUID;
 
 import org.jspecify.annotations.Nullable;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.witcheryport.registry.WitcheryItems;
 import com.witcheryport.vampire.Vampirism;
 import com.witcheryport.werewolf.WerewolfPlayer;
@@ -36,6 +39,7 @@ import net.minecraft.world.entity.ai.goal.RangedAttackGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.entity.monster.Witch;
 import net.minecraft.world.entity.player.Player;
@@ -48,9 +52,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 /**
  * A witch hunter: a villager-sized hunter in a long coat and wide hat, in one of three outfits. He shoots crossbow bolts
  * and hunts the undead, demons, witches, werewolves and the one player he was sent after. Takes at most 9
- * from a hit, shrugs off poison, and never hurts or is hurt by guards and other hunters. TODO: the black magic trigger
- * that sends hunters after a witch (nothing calls it yet),
- * hunters for vampire players, witch/vampire players as targets (player magic is not ported).
+ * from a hit, shrugs off poison, and never hurts or is hurt by guards and other hunters.
  */
 public class WitchHunter extends PathfinderMob implements RangedAttackMob {
     private static final EntityDataAccessor<Integer> DATA_TYPE = SynchedEntityData.defineId(WitchHunter.class, EntityDataSerializers.INT);
@@ -83,20 +85,42 @@ public class WitchHunter extends PathfinderMob implements RangedAttackMob {
         goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 8.0F));
         goalSelector.addGoal(6, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new HurtByTargetGoal(this, WitchHunter.class, VillageGuard.class));
-        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 0, false, true, (target, level) -> isQuarry(target)));
+        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 0, false, false, null) {
+            @Override
+            protected void findTarget() {
+                Player assigned = targetPlayer == null ? null : level().getPlayerByUUID(targetPlayer);
+                TargetingConditions conditions = targetConditions.range(getFollowDistance()).ignoreLineOfSight().ignoreInvisibilityTesting();
+                target = assigned != null && assigned.level() == level() && canAttack(assigned, conditions) ? assigned : null;
+            }
+
+            @Override
+            public boolean canContinueToUse() {
+                return getTarget() instanceof Player player && player.level() == level() && player.getUUID().equals(targetPlayer)
+                        && super.canContinueToUse();
+            }
+        });
+        targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 0, false, true, (target, level) -> isQuarry(target)) {
+            @Override
+            public boolean canContinueToUse() {
+                LivingEntity current = getTarget();
+                return current != null && isQuarry(current) && super.canContinueToUse();
+            }
+        });
     }
 
     /** What a witch hunter hunts. */
     private boolean isQuarry(LivingEntity entity) {
+        if (entity.level() != level()) {
+            return false;
+        }
         if (entity.is(EntityTypeTags.UNDEAD) || entity instanceof Demon || entity instanceof Imp || entity instanceof Witch || entity instanceof BabaYaga
-                || entity instanceof Wolfman) {
+                || entity instanceof Wolfman || entity instanceof Vampire) {
             return true;
         }
         if (!(entity instanceof Player player)) {
             return false;
         }
-        return isWitchPlayer(player) || com.witcheryport.werewolf.WerewolfPlayer.isWerewolf(player) || com.witcheryport.vampire.Vampirism.isVampire(player)
-                || targetPlayer != null && player.getUUID().equals(targetPlayer);
+        return isWitchPlayer(player) || WerewolfPlayer.isBeast(player) || Vampirism.isVampire(player);
     }
 
     /**
@@ -118,19 +142,43 @@ public class WitchHunter extends PathfinderMob implements RangedAttackMob {
     public static final net.neoforged.neoforge.registries.DeferredRegister<net.neoforged.neoforge.attachment.AttachmentType<?>> ATTACHMENTS =
             net.neoforged.neoforge.registries.DeferredRegister.create(net.neoforged.neoforge.registries.NeoForgeRegistries.ATTACHMENT_TYPES, com.witcheryport.Witchery.MODID);
 
-    /** The game time of the black magic that will bring witch hunters (0: none; legacy WITCHunterTrigger). */
-    public static final java.util.function.Supplier<net.neoforged.neoforge.attachment.AttachmentType<Long>> HUNTER_TRIGGER = ATTACHMENTS.register("hunter_trigger",
-            () -> net.neoforged.neoforge.attachment.AttachmentType.builder(() -> 0L).serialize(com.mojang.serialization.Codec.LONG.fieldOf("time")).copyOnDeath().build());
+    public record HunterTrigger(long gameTime, long serverTime) {
+        private static final long RESPONSE_DELAY = 2L * 60 * 20;
+        static final HunterTrigger EMPTY = new HunterTrigger(0, 0);
+        static final MapCodec<HunterTrigger> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                Codec.LONG.optionalFieldOf("time", 0L).forGetter(HunterTrigger::gameTime),
+                Codec.LONG.optionalFieldOf("server_time", 0L).forGetter(HunterTrigger::serverTime)
+        ).apply(instance, HunterTrigger::new));
+
+        public boolean isPending() {
+            return serverTime > 0 || gameTime > 0;
+        }
+
+        boolean isReady(long nowGameTime, long nowServerTime) {
+            if (serverTime > 0) {
+                return nowServerTime - serverTime >= RESPONSE_DELAY;
+            }
+            return gameTime > 0 && nowGameTime - gameTime >= RESPONSE_DELAY;
+        }
+    }
+
+    public static final java.util.function.Supplier<net.neoforged.neoforge.attachment.AttachmentType<HunterTrigger>> HUNTER_TRIGGER =
+            ATTACHMENTS.register("hunter_trigger", () -> net.neoforged.neoforge.attachment.AttachmentType
+                    .builder(() -> HunterTrigger.EMPTY).serialize(HunterTrigger.CODEC).copyOnDeath().build());
+
+    static long wallClockTicks() {
+        return System.currentTimeMillis() / 50;
+    }
 
     /**
-     * A player used black magic (voodoo, a vampiric poppet): one time in ten this marks the time, and witch hunters
-     * come for the player later (legacy EntityWitchHunter.blackMagicPerformed). TODO block 9: the hunters that answer
-     * the mark (handleWitchHunterEffects) are not ported yet.
+     * A player used black magic. One time in ten this marks the time, preserving any earlier notice.
      */
     public static void blackMagicPerformed(@Nullable Player player) {
-        if (player != null && player.level() instanceof ServerLevel level && player.getData(HUNTER_TRIGGER) <= 0L
-                && player.getRandom().nextDouble() < 0.1) {
-            player.setData(HUNTER_TRIGGER, level.getServer().overworld().getGameTime());
+        if (player != null && player.level() instanceof ServerLevel) {
+            HunterTrigger pending = player.getExistingDataOrNull(HUNTER_TRIGGER);
+            if ((pending == null || !pending.isPending()) && player.getRandom().nextDouble() < 0.1) {
+                player.setData(HUNTER_TRIGGER, new HunterTrigger(0, wallClockTicks()));
+            }
         }
     }
 

@@ -1,6 +1,13 @@
 package com.witcheryport.entity;
 
 import java.util.List;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.phys.AABB;
+import org.jspecify.annotations.Nullable;
 
 import com.witcheryport.registry.WitcheryItems;
 
@@ -44,6 +51,7 @@ public abstract class GoblinBoss extends Monster {
     private final int teleportInterval;
     private int invulnerableTicks;
     private long lastTeleport;
+    private @Nullable UUID summoningTarget;
 
     protected GoblinBoss(EntityType<? extends Monster> type, Level level, int teleportInterval) {
         super(type, level);
@@ -126,6 +134,9 @@ public abstract class GoblinBoss extends Monster {
 
     @Override
     protected void customServerAiStep(ServerLevel level) {
+        if (summoningTarget != null && getTarget() == null && level.getPlayerByUUID(summoningTarget) instanceof ServerPlayer player && !player.isCreative() && canAttack(player)) {
+            setTarget(player);
+        }
         if (invulnerableTicks > 0) {
             if (--invulnerableTicks == 0) {
                 onInvulnerabilityEnd(level);
@@ -228,38 +239,65 @@ public abstract class GoblinBoss extends Monster {
         }
     }
 
-    /** Summons both gods next to each other, hunting the given player. Returns false when gods are already near. */
-    public static boolean summonPair(ServerLevel level, double x, double y, double z, Player target) {
-        if (!level.getEntitiesOfClass(GoblinMog.class, new net.minecraft.world.phys.AABB(x - 64, y - 64, z - 64, x + 64, y + 64, z + 64)).isEmpty()
-                || !level.getEntitiesOfClass(GoblinGulg.class, new net.minecraft.world.phys.AABB(x - 64, y - 64, z - 64, x + 64, y + 64, z + 64)).isEmpty()) {
-            return false;
-        }
-        GoblinMog mog = com.witcheryport.registry.WitcheryEntities.GOBLINMOG.get().create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
-        GoblinGulg gulg = com.witcheryport.registry.WitcheryEntities.GOBLINGULG.get().create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
-        if (mog == null || gulg == null) {
-            return false;
-        }
-        mog.snapTo(x, y, z, 0.0F, 0.0F);
-        gulg.snapTo(x + 1.5, y, z, 0.0F, 0.0F);
-        for (GoblinBoss boss : new GoblinBoss[] {mog, gulg}) {
+    /** Search for either god around the statue, then try the original randomly chosen spawn column. */
+    public static boolean summonPair(ServerLevel level, BlockPos statue, Player target, int detectDistance, int spawnDistance) {
+        Vec3 center = Vec3.atCenterOf(statue);
+        if (!level.getEntitiesOfClass(GoblinBoss.class, new AABB(center, center).inflate(detectDistance)).isEmpty()) return false;
+        if (level.getDifficulty() == net.minecraft.world.Difficulty.PEACEFUL) return false;
+        GoblinMog mog = com.witcheryport.registry.WitcheryEntities.GOBLINMOG.get().create(level, EntitySpawnReason.MOB_SUMMONED);
+        GoblinGulg gulg = com.witcheryport.registry.WitcheryEntities.GOBLINGULG.get().create(level, EntitySpawnReason.MOB_SUMMONED);
+        if (mog == null || gulg == null) return false;
+
+        BlockPos column = statue.offset(level.getRandom().nextInt(spawnDistance * 2 + 1) - spawnDistance, 0,
+                level.getRandom().nextInt(spawnDistance * 2 + 1) - spawnDistance);
+        BlockPos spawn = findSpawn(level, column);
+        if (spawn == null) return false;
+        Vec3 location = Vec3.atBottomCenterOf(spawn).add(0, 0.05, 0);
+        for (GoblinBoss boss : List.of(mog, gulg)) {
+            boss.snapTo(location.x, location.y, location.z, 0.0F, 0.0F);
+            if (!level.getWorldBorder().isWithinBounds(boss.getBoundingBox()) || !level.noCollision(boss, boss.getBoundingBox(), true)
+                    || !level.getEntitiesOfClass(LivingEntity.class, boss.getBoundingBox(), entity -> entity.isAlive() && !entity.isSpectator()).isEmpty()) {
+                return false;
+            }
+            boss.finalizeSpawn(level, level.getCurrentDifficultyAt(spawn), EntitySpawnReason.MOB_SUMMONED, null);
             boss.startInvulnerability();
-            boss.setTarget(target);
-            level.addFreshEntity(boss);
+            boss.summoningTarget = target.getUUID();
+            if (target.level() == level) boss.setTarget(target);
         }
-        level.playSound(null, x, y, z, SoundEvents.WITHER_SPAWN, net.minecraft.sounds.SoundSource.HOSTILE, 1.0F, 1.0F);
+        if (!level.addFreshEntity(mog) || !level.addFreshEntity(gulg)) {
+            mog.discard();
+            gulg.discard();
+            return false;
+        }
+        level.sendParticles(ParticleTypes.FLAME, location.x, location.y + 0.9, location.z, 16, 1, 0.9, 1, 0.05);
+        level.playSound(null, location.x, location.y, location.z, SoundEvents.WITHER_SPAWN, net.minecraft.sounds.SoundSource.HOSTILE, 1.0F, 1.0F);
         return true;
+    }
+
+    private static @Nullable BlockPos findSpawn(ServerLevel level, BlockPos column) {
+        if (!level.hasChunksAt(column.offset(-1, 0, -1), column.offset(1, 0, 1))) return null;
+        BlockPos.MutableBlockPos pos = column.mutable();
+        int ceiling = Math.min(column.getY() + 8, level.getMaxY() - 3);
+        while (pos.getY() < ceiling && !level.isEmptyBlock(pos)) pos.move(Direction.UP);
+        while (pos.getY() > level.getMinY() && level.isEmptyBlock(pos)) pos.move(Direction.DOWN);
+        if (!level.getBlockState(pos).isFaceSturdy(level, pos, Direction.UP)) return null;
+        BlockPos spawn = pos.above();
+        if (level.isOutsideBuildHeight(spawn.above()) || !level.isEmptyBlock(spawn) || !level.isEmptyBlock(spawn.above())) return null;
+        return spawn;
     }
 
     @Override
     protected void addAdditionalSaveData(ValueOutput output) {
         super.addAdditionalSaveData(output);
         output.putInt("Invul", invulnerableTicks);
+        output.storeNullable("SummoningTarget", UUIDUtil.CODEC, summoningTarget);
     }
 
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
         invulnerableTicks = input.getIntOr("Invul", 0);
+        summoningTarget = input.read("SummoningTarget", UUIDUtil.CODEC).orElse(null);
         if (hasCustomName()) {
             bossEvent.setName(getDisplayName());
         }

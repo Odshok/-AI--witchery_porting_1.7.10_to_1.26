@@ -1,6 +1,7 @@
 package com.witcheryport.brew;
 
 import java.util.List;
+import java.util.Set;
 import java.util.function.Consumer;
 
 import com.witcheryport.entity.InfernoSplatter;
@@ -59,6 +60,9 @@ import com.witcheryport.effect.WitchEffectEvents;
  * The actions that change the land are in fillLate().
  */
 final class BrewRegistry {
+    private static final Set<Block> RAISING_GROUND = Set.of(Blocks.DIRT, Blocks.COARSE_DIRT, Blocks.PODZOL,
+            Blocks.GRASS_BLOCK, Blocks.STONE, Blocks.COBBLESTONE, Blocks.SOUL_SAND, Blocks.CLAY, Blocks.GLOWSTONE,
+            Blocks.GRAVEL, Blocks.SAND, Blocks.RED_SAND);
     private static final String[] DISPERSAL_KEYS = {"minecraft:gunpowder", "witchery:ingredient_artichoke", "witchery:ingredient_batwool", "witchery:ingredient_wormwood",
         "minecraft:zombie_head"};
 
@@ -869,7 +873,7 @@ final class BrewRegistry {
 
     /** Legacy BrewActionRaising: a zombie (or skeleton, or now and then a zombified piglin) climbs out, bound to the thrower. */
     public static void raiseDead(ServerLevel level, BlockPos at, int strength, Player raiser) {
-        raiseUndead(level, at, raiser);
+        raiseUndead(level, at, raiser, true);
         int extra = 0;
         if (strength >= 1 && level.getRandom().nextDouble() < strength * 0.5) {
             extra++;
@@ -886,29 +890,67 @@ final class BrewRegistry {
             for (int y = at.getY() + 6; y >= at.getY() - 6; y--) {
                 BlockPos spot = new BlockPos(x, y, z);
                 if (level.getBlockState(spot.below()).isSolid() && level.isEmptyBlock(spot)) {
-                    raiseUndead(level, spot, raiser);
+                    raiseUndead(level, spot, raiser, true);
                     break;
                 }
             }
         }
     }
 
-    private static void raiseUndead(ServerLevel level, BlockPos at, Player raiser) {
+    static void raiseFromKettle(ServerLevel level, BlockPos hit, Player raiser) {
+        BlockPos ground = level.getBlockState(hit).isSolid() ? hit : hit.below();
+        raiseFromGround(level, ground, raiser);
+        double chance = level.getRandom().nextDouble();
+        int extra = chance < 0.1 ? 2 : chance < 0.4 ? 1 : 0;
+        for (int i = 0; i < extra; i++) {
+            int dx = level.getRandom().nextInt(6) - 2;
+            int dz = level.getRandom().nextInt(6) - 2;
+            for (int dy = 6; dy >= -5; dy--) {
+                BlockPos candidate = ground.offset(dx, dy, dz);
+                if (level.hasChunkAt(candidate) && level.getBlockState(candidate).isSolid()) {
+                    raiseFromGround(level, candidate, raiser);
+                    break;
+                }
+            }
+        }
+    }
+
+    private static void raiseFromGround(ServerLevel level, BlockPos ground, Player raiser) {
+        if (!level.hasChunkAt(ground) || !level.getBlockState(ground).isSolid()
+                || !level.isInWorldBounds(ground.above(2))
+                || !level.isEmptyBlock(ground.above()) || !level.isEmptyBlock(ground.above(2))) {
+            return;
+        }
+        // Only excavate the legacy ground materials. Preserve structures and protected blocks.
+        boolean dig = RAISING_GROUND.contains(level.getBlockState(ground).getBlock())
+                && (raiser == null || raiser.mayBuild() && level.mayInteract(raiser, ground));
+        if (raiseUndead(level, dig ? ground : ground.above(), raiser, false) && dig) {
+            level.removeBlock(ground, false);
+        }
+    }
+
+    private static boolean raiseUndead(ServerLevel level, BlockPos at, Player raiser, boolean noDrops) {
         double roll = level.getRandom().nextDouble();
         net.minecraft.world.entity.EntityType<? extends Mob> type = roll < 0.6 ? EntityTypes.ZOMBIE : roll < 0.97 ? EntityTypes.SKELETON : EntityTypes.ZOMBIFIED_PIGLIN;
         Mob undead = type.create(level, EntitySpawnReason.MOB_SUMMONED);
         if (undead == null) {
-            return;
+            return false;
         }
         undead.snapTo(at.getX() + 0.5, at.getY() + 0.1, at.getZ() + 0.5, 0.0F, 0.0F);
         undead.finalizeSpawn(level, level.getCurrentDifficultyAt(at), EntitySpawnReason.MOB_SUMMONED, null);
         undead.setPersistenceRequired();
-        undead.addTag(NO_DROPS_TAG);
+        if (noDrops) {
+            undead.addTag(NO_DROPS_TAG);
+        }
         if (raiser != null) {
             undead.setData(com.witcheryport.infusion.InfernalPowers.MASTER.get(), java.util.Optional.of(raiser.getUUID()));
+            undead.addEffect(new MobEffectInstance(WitcheryEffects.ALL.get("enslaved"), MobEffectInstance.INFINITE_DURATION));
         }
-        level.addFreshEntity(undead);
+        if (!level.addFreshEntity(undead)) {
+            return false;
+        }
         level.sendParticles(ParticleTypes.LARGE_SMOKE, undead.getX(), undead.getY() + 1.0, undead.getZ(), 16, 0.25, 1.0, 0.25, 0.0);
+        return true;
     }
 
     /** Creatures with this tag drop nothing when they die (legacy EntityUtil.setNoDrops). */

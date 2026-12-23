@@ -18,7 +18,8 @@ public final class WitcheryCreativeTabs {
             // the dream catcher is only made by hanging a dream weaver (legacy registerWithCreateTab = false)
             .displayItems((parameters, output) -> WitcheryItems.ALL.forEach((name, item) -> {
                 // legacy double slab items are not listed either: a double slab is two slabs placed on each other
-                if (!name.equals("dreamcatcher") && !name.endsWith("doubleslab")) {
+                if (!name.equals("dreamcatcher") && !name.equals("spiritportal") && !name.equals("force")
+                        && !name.equals("tormentstone") && !name.endsWith("doubleslab")) {
                     output.accept(item.get());
                 }
                 if (item.get() instanceof LeonardsUrnItem urn) {

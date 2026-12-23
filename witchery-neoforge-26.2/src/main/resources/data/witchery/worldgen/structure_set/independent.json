@@ -1,0 +1,24 @@
+{
+  "placement": {
+    "type": "witchery:independent_grid",
+    "salt": 10387312
+  },
+  "structures": [
+    {
+      "structure": "witchery:wicker_man",
+      "weight": 1
+    },
+    {
+      "structure": "witchery:shack",
+      "weight": 1
+    },
+    {
+      "structure": "witchery:coven",
+      "weight": 1
+    },
+    {
+      "structure": "witchery:goblin_hut",
+      "weight": 1
+    }
+  ]
+}

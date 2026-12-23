@@ -2,7 +2,10 @@ package com.witcheryport.infusion;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Consumer;
 
 import com.mojang.authlib.GameProfile;
 import com.witcheryport.Witchery;
@@ -12,11 +15,14 @@ import com.witcheryport.block.WickerBundleBlock;
 import com.witcheryport.block.entity.BrazierBlockEntity;
 import com.witcheryport.block.entity.CauldronBlockEntity;
 import com.witcheryport.block.entity.KettleBlockEntity;
+import com.witcheryport.dimension.TormentSelfTest;
 import com.witcheryport.entity.DarkMark;
 import com.witcheryport.entity.HornedHuntsman;
+import com.witcheryport.entity.LordOfTorment;
 import com.witcheryport.entity.SpellProjectile;
 import com.witcheryport.registry.WitcheryBlocks;
 import com.witcheryport.registry.WitcheryComponents;
+import com.witcheryport.registry.WitcheryDimensions;
 import com.witcheryport.registry.WitcheryEffects;
 import com.witcheryport.registry.WitcheryEntities;
 import com.witcheryport.registry.WitcheryItems;
@@ -36,6 +42,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
@@ -43,13 +50,19 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.EntityTravelToDimensionEvent;
+import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
 
 /** The real branch-use path, with stationary fixtures in an empty area. */
 public final class BranchSpellsSelfTest {
+    private static final AABB MAZE_TEST_BOUNDS = new AABB(-24, 10, 5, 40, 92, 70);
     private final ServerLevel level;
     private final BlockPos base;
     private final BlockPos wall;
@@ -61,7 +74,14 @@ public final class BranchSpellsSelfTest {
         this.level = level;
         this.base = base;
         wall = base.offset(0, 1, 5);
-        caster = new FakePlayer(level, new GameProfile(UUID.randomUUID(), "BranchSpellsTest"));
+        caster = new FakePlayer(level, new GameProfile(UUID.randomUUID(), "BranchSpellsTest")) {
+            @Override
+            public boolean canHarmPlayer(Player target) {
+                // NeoForge fake players always return false. Simulate a connected caster's vanilla PvP checks.
+                var team = getTeam();
+                return level().isPvpAllowed() && (team == null || !team.isAlliedTo(target.getTeam()) || team.isAllowFriendlyFire());
+            }
+        };
         caster.connection.markClientLoaded();
         caster.setGameMode(GameType.SURVIVAL);
         caster.setInvulnerable(false);
@@ -100,7 +120,11 @@ public final class BranchSpellsSelfTest {
             Witchery.LOGGER.error("Branch spell self-test exception", exception);
             test.failures.add(exception.toString());
         } finally {
-            test.caster.discard();
+            if (test.caster.level().players().contains(test.caster)) {
+                test.caster.level().removePlayerImmediately(test.caster, Entity.RemovalReason.DISCARDED);
+            } else {
+                test.caster.discard();
+            }
             for (BlockPos pos : BlockPos.betweenClosed(min, max)) {
                 if (!level.isEmptyBlock(pos)) {
                     level.removeBlock(pos, false);
@@ -366,9 +390,8 @@ public final class BranchSpellsSelfTest {
         Vec3 targetPoint = target.getEyePosition().add(0, -0.25, 0);
         float start = target.getHealth();
         verify("Ignianima applies demonic damage based on caster health", cast("LLUDD", targetPoint, 2) && target.getHealth() == start - 2);
-        drink("brewsoultorment");
-        verify("Tormentum removes a creature and starts its cooldown", cast("DDLRR", targetPoint, 25) && target.isRemoved()
-                && refused("DDLRR", center(wall)));
+        target.discard();
+        tormentum();
 
         drink("brewsoulfear");
         verify("Morsmordre creates one Dark Mark", cast("UULRR", center(wall), 20)
@@ -387,6 +410,179 @@ public final class BranchSpellsSelfTest {
             verify("Imp gift " + gift, level.getEntitiesOfClass(ItemEntity.class, new AABB(wall).inflate(3),
                     drop -> drop.getItem().is(WitcheryItems.ALL.get("ingredient_" + gift).get())).size() == 1);
         }
+    }
+
+    private void tormentum() {
+        var maze = level.getServer().getLevel(WitcheryDimensions.TORMENT);
+        if (maze == null) throw new IllegalStateException("Tormentum self-test needs the Torment dimension");
+        long start = level.getServer().overworld().getGameTime();
+        long duration = 36_000;
+        var clock = level.getServer().getWorldData().overworldData();
+        var origin = center(wall);
+        place(wall.below(), Blocks.STONE);
+        place(wall.below(2), Blocks.STONE);
+        var first = spellTarget("TormentSpellA", origin.add(1.7, -1.6, -1.7));
+        var second = spellTarget("TormentSpellB", origin.add(-1.7, 0, 0.5));
+        var outside = spellTarget("TormentSpellOut", origin.add(2.6, 0, 0));
+        var fakePlayers = List.of(first, second, outside);
+        var rules = level.getGameRules();
+        boolean pvp = level.isPvpAllowed();
+        var scoreboard = level.getScoreboard();
+        var bosses = maze.getEntitiesOfClass(LordOfTorment.class, MAZE_TEST_BOUNDS);
+        try {
+            drink("brewsoultorment");
+            verify("Tormentum miss spends charges without cooldown",
+                    cast("DDLRR", caster.getEyePosition().add(0, 8, 0), 25) && readyForTormentum());
+            rules.set(GameRules.PVP, false, level.getServer());
+            verify("Tormentum spends charges on a PvP-denied hit", cast("DDLRR", origin, 25));
+            fakePlayers.forEach(TormentSelfTest::pulse);
+            verify("Tormentum PvP off protects other players",
+                    first.level() == level && second.level() == level && readyForTormentum());
+
+            rules.set(GameRules.PVP, true, level.getServer());
+            first.setGameMode(GameType.CREATIVE);
+            second.setGameMode(GameType.SPECTATOR);
+            verify("Tormentum fires near protected targets", cast("DDLRR", origin, 25));
+            fakePlayers.forEach(TormentSelfTest::pulse);
+            verify("Tormentum spares creative and spectator targets",
+                    first.level() == level && second.level() == level && readyForTormentum());
+            first.setGameMode(GameType.SURVIVAL);
+            second.setGameMode(GameType.SURVIVAL);
+
+            var team = scoreboard.addPlayerTeam("Torment" + caster.getId());
+            try {
+                team.setAllowFriendlyFire(false);
+                for (var player : List.of(caster, first, second)) scoreboard.addPlayerToTeam(player.getScoreboardName(), team);
+                verify("Tormentum fires near teammates", cast("DDLRR", origin, 25));
+                fakePlayers.forEach(TormentSelfTest::pulse);
+                verify("Tormentum respects team friendly fire",
+                        first.level() == level && second.level() == level && readyForTormentum());
+            } finally {
+                scoreboard.removePlayerTeam(team);
+            }
+
+            Consumer<EntityTravelToDimensionEvent> deny = event -> {
+                if (fakePlayers.contains(event.getEntity()) && event.getDimension() == WitcheryDimensions.TORMENT) event.setCanceled(true);
+            };
+            NeoForge.EVENT_BUS.addListener(deny);
+            try {
+                verify("Tormentum queues a transfer without starting cooldown", cast("DDLRR", origin, 25) && readyForTormentum());
+                fakePlayers.forEach(TormentSelfTest::pulse);
+                verify("Tormentum failed transfers leave cooldown clear",
+                        first.level() == level && second.level() == level && readyForTormentum());
+            } finally {
+                NeoForge.EVENT_BUS.unregister(deny);
+            }
+
+            first.getRandom().setSeed(1);
+            int firstFloor = first.getRandom().nextInt(6);
+            first.getRandom().setSeed(1);
+            int secondFloor;
+            long seed = 2;
+            do {
+                second.getRandom().setSeed(seed++);
+                secondFloor = second.getRandom().nextInt(6);
+            } while (secondFloor == firstFloor);
+            second.getRandom().setSeed(seed - 1);
+            verify("Tormentum player-only impact is deferred", cast("DDLRR", origin, 25)
+                    && first.level() == level && second.level() == level && readyForTormentum());
+            TormentSelfTest.pulse(first);
+            verify("Tormentum reaches the corner of the impact cube", first.level() == maze
+                    && first.getBlockY() == 12 + 15 * firstFloor
+                    && SpellKnowledge.remaining(caster, "tormentum") == duration);
+            clock.setGameTime(start + 1);
+            TormentSelfTest.pulse(second);
+            TormentSelfTest.pulse(outside);
+            verify("Tormentum transfers a second player and spares the player outside the cube",
+                    second.level() == maze && second.getBlockY() == 12 + 15 * secondFloor && outside.level() == level);
+            verify("Tormentum later arrival starts no boss and does not extend cooldown",
+                    maze.getEntitiesOfClass(LordOfTorment.class, MAZE_TEST_BOUNDS).equals(bosses)
+                    && SpellKnowledge.remaining(caster, "tormentum") == duration - 1);
+
+            clock.setGameTime(start + duration - 1);
+            verify("Tormentum refuses the tick before expiry", refused("DDLRR", origin));
+            clock.setGameTime(start + duration);
+            var mob = EntityTypes.PIG.create(level, EntitySpawnReason.COMMAND);
+            var boss = WitcheryEntities.LORDOFTORMENT.get().create(level, EntitySpawnReason.COMMAND);
+            if (mob == null || boss == null) throw new IllegalStateException("could not create Tormentum fixtures");
+            mob.setNoAi(true);
+            mob.setNoGravity(true);
+            mob.setPersistenceRequired();
+            mob.snapTo(origin.add(-1.6, -1, -1));
+            boss.setNoAi(true);
+            boss.snapTo(origin.add(-1.6, -1, 0.4));
+            level.addFreshEntity(mob);
+            level.addFreshEntity(boss);
+            outside.snapTo(origin.add(1.6, -1, -1));
+            var dropArea = new AABB(wall).inflate(3);
+            var existingDrops = level.getEntitiesOfClass(ItemEntity.class, dropArea);
+            verify("Tormentum is accepted at the exact expiry tick", cast("DDLRR", origin, 25));
+            verify("Tormentum removes an ordinary mob without loot", mob.isRemoved()
+                    && existingDrops.containsAll(level.getEntitiesOfClass(ItemEntity.class, dropArea)));
+            verify("Tormentum spares a boss near the mob", boss.isAlive());
+            verify("Tormentum starts cooldown immediately when a mob vanishes", SpellKnowledge.remaining(caster, "tormentum") == duration);
+            TormentSelfTest.pulse(outside);
+            verify("Tormentum mixed impact also transfers the player", outside.level() == maze);
+            boss.discard();
+
+            clock.setGameTime(start + duration * 2);
+            rules.set(GameRules.PVP, false, level.getServer());
+            level.addNewPlayer(caster);
+            caster.snapTo(origin.add(0, -0.5, -2));
+            verify("Tormentum can strike its own caster with PvP off", cast("DDLRR", origin, 25));
+            TormentSelfTest.pulse(caster);
+            verify("Tormentum sends the caster to the maze", caster.level() == maze);
+            if (caster.level() == maze) {
+                caster.teleportTo(level, base.getX() + 0.5, base.getY(), base.getZ() + 0.5, Set.of(), 0, 0, true);
+                caster.snapTo(Vec3.atBottomCenterOf(base));
+            }
+            tormentumInMaze(maze);
+        } finally {
+            clock.setGameTime(start);
+            rules.set(GameRules.PVP, pvp, level.getServer());
+            fakePlayers.forEach(player -> player.level().removePlayerImmediately(player, Entity.RemovalReason.DISCARDED));
+        }
+    }
+
+    private boolean readyForTormentum() {
+        return SpellKnowledge.remaining(caster, "tormentum") <= 0;
+    }
+
+    private void tormentumInMaze(ServerLevel maze) {
+        var test = new BranchSpellsSelfTest(maze, new BlockPos(8, 110, 8));
+        var pig = EntityTypes.PIG.create(maze, EntitySpawnReason.COMMAND);
+        if (pig == null) throw new IllegalStateException("could not create Tormentum maze fixture");
+        pig.setNoAi(true);
+        pig.setNoGravity(true);
+        pig.setPersistenceRequired();
+        pig.snapTo(center(test.wall).add(0, -0.5, 0));
+        test.caster.snapTo(pig.position().add(0, 0, -2));
+        maze.addFreshEntity(pig);
+        var collided = new AtomicBoolean();
+        Consumer<ProjectileImpactEvent> onImpact = event -> {
+            if (event.getProjectile().getOwner() == test.caster && event.getRayTraceResult() instanceof EntityHitResult hit
+                    && hit.getEntity() == pig) collided.set(true);
+        };
+        NeoForge.EVENT_BUS.addListener(onImpact);
+        try {
+            test.drink("brewsoultorment");
+            verify("Tormentum inside the maze has no effect even on a mob",
+                    test.cast("DDLRR", pig.getEyePosition().add(0, -0.15, 0), 25)
+                    && collided.get() && pig.isAlive() && test.readyForTormentum() && test.failures.isEmpty());
+        } finally {
+            NeoForge.EVENT_BUS.unregister(onImpact);
+            pig.discard();
+            test.caster.discard();
+        }
+    }
+
+    private FakePlayer spellTarget(String name, Vec3 pos) {
+        var player = TormentSelfTest.player(level, new GameProfile(UUID.randomUUID(), name));
+        player.connection.markClientLoaded();
+        player.setGameMode(GameType.SURVIVAL);
+        player.snapTo(pos);
+        level.addNewPlayer(player);
+        return player;
     }
 
     private void drink(String ingredient) {

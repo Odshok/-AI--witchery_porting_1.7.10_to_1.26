@@ -4,6 +4,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 import com.witcheryport.Witchery;
+import com.witcheryport.dimension.SpiritFluid;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.sounds.SoundEvents;
@@ -19,6 +20,9 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 /** The six legacy fluids, each with a source, a flowing variant, a liquid block and (where it existed) a bucket. */
 public final class WitcheryFluids {
     public record Def(String fluid, String block, String bucket, String texture) {
+        boolean spiritLiquid() {
+            return fluid.equals("fluidspirit") || fluid.equals("hollowtears");
+        }
     }
 
     public static final DeferredRegister<FluidType> FLUID_TYPES = DeferredRegister.create(NeoForgeRegistries.Keys.FLUID_TYPES, Witchery.MODID);
@@ -40,8 +44,10 @@ public final class WitcheryFluids {
         String name = def.fluid();
         DEFS.put(name, def);
         TYPES.put(name, FLUID_TYPES.register(name, () -> new FluidType(typeProperties(def))));
-        SOURCES.put(name, FLUIDS.register(name, () -> new BaseFlowingFluid.Source(properties(def))));
-        FLOWING.put(name, FLUIDS.register(name + "_flowing", () -> new BaseFlowingFluid.Flowing(properties(def))));
+        SOURCES.put(name, FLUIDS.register(name, () -> def.spiritLiquid()
+                ? new SpiritFluid.Source(properties(def)) : new BaseFlowingFluid.Source(properties(def))));
+        FLOWING.put(name, FLUIDS.register(name + "_flowing", () -> def.spiritLiquid()
+                ? new SpiritFluid.Flowing(properties(def)) : new BaseFlowingFluid.Flowing(properties(def))));
     }
 
     private static FluidType.Properties typeProperties(Def def) {
@@ -50,8 +56,9 @@ public final class WitcheryFluids {
             // The legacy bucket fluids use water movement. Keep their separate identities so they can still be poured in the Nether.
             props.isWaterLike(true);
         }
-        if (def.fluid().equals("fluidspirit")) {
-            props.density(500).viscosity(2000).sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL)
+        if (def.spiritLiquid()) {
+            boolean spirit = def.fluid().equals("fluidspirit");
+            props.density(spirit ? 500 : 100).viscosity(spirit ? 2000 : 1500).sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL)
                     .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY);
         }
         return props;
@@ -60,6 +67,7 @@ public final class WitcheryFluids {
     private static BaseFlowingFluid.Properties properties(Def def) {
         BaseFlowingFluid.Properties props = new BaseFlowingFluid.Properties(TYPES.get(def.fluid()), SOURCES.get(def.fluid()), FLOWING.get(def.fluid()))
                 .block(() -> (LiquidBlock) WitcheryBlocks.ALL.get(def.block()).get());
+        if (def.spiritLiquid()) props.tickRate(def.fluid().equals("fluidspirit") ? 10 : 7);
         if (def.fluid().equals("fluiddisease")) {
             // legacy quantaPerBlock 1: a puddle of disease never runs sideways
             props.levelDecreasePerBlock(8);

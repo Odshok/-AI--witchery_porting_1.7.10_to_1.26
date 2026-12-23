@@ -9,6 +9,7 @@ import com.witcheryport.infusion.FetishEffects;
 import com.witcheryport.registry.WitcheryComponents.BoundEntity;
 import com.witcheryport.registry.WitcheryBlockEntities;
 import com.witcheryport.registry.WitcheryComponents;
+import com.witcheryport.registry.WitcheryDimensions;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentGetter;
@@ -43,18 +44,56 @@ public final class FetishBlockEntity extends BlockEntity {
     }
 
     public void cycleMode() {
-        alarm = alarm.cycle();
-        setChanged();
+        updateAlarm(alarm.cycle());
     }
 
     public void toggleBinding(BoundEntity target, Optional<Identifier> type) {
-        alarm = alarm.toggle(target, type);
-        setChanged();
+        updateAlarm(alarm.toggle(target, type));
     }
 
     public void clearBindings() {
-        alarm = alarm.clearBindings();
+        updateAlarm(alarm.clearBindings());
+    }
+
+    private void updateAlarm(FetishAlarm settings) {
+        alarm = settings;
         setChanged();
+        syncSpectral(false);
+    }
+
+    private boolean isSource() {
+        return level instanceof ServerLevel && level.dimension() == WitcheryDimensions.SPIRIT_WORLD
+                && !getBlockState().getValue(FetishBlock.SPECTRAL);
+    }
+
+    public void syncSpectral(boolean placement) {
+        if (!isSource()) return;
+        ServerLevel home = ((ServerLevel) level).getServer().overworld();
+        BlockState source = getBlockState();
+        BlockState target = home.getBlockState(worldPosition);
+        if (placement) {
+            if (!target.isAir()) return;
+            home.setBlockAndUpdate(worldPosition, source.setValue(FetishBlock.SPECTRAL, true)
+                    .setValue(FetishBlock.POWERED, false));
+        } else {
+            if (!target.is(source.getBlock()) || !target.getValue(FetishBlock.SPECTRAL)) return;
+            home.setBlockAndUpdate(worldPosition, target.setValue(FetishBlock.COLOR, source.getValue(FetishBlock.COLOR)));
+        }
+        // Power, scan timer and cooldown belong to each world's own targets.
+        if (home.getBlockEntity(worldPosition) instanceof FetishBlockEntity copy) {
+            copy.spiritEffect = spiritEffect;
+            copy.alarm = alarm;
+            copy.setChanged();
+        }
+    }
+
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        super.preRemoveSideEffects(pos, state);
+        if (!isSource()) return;
+        ServerLevel home = ((ServerLevel) level).getServer().overworld();
+        BlockState target = home.getBlockState(pos);
+        if (target.is(state.getBlock()) && target.getValue(FetishBlock.SPECTRAL)) home.removeBlock(pos, false);
     }
 
     public Component alarmDescription() {

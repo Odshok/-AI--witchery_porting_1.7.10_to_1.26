@@ -120,10 +120,17 @@ public final class WitcheryBlocks {
         for (String glyph : new String[] {"circleglyphritual", "circleglyphotherwhere", "circleglyphinfernal"}) {
             FACTORIES.put(glyph, GlyphBlock::new);
         }
-        for (String machine : new String[] {
-                "statueofworship", "refillingchest"}) {
-            FACTORIES.put(machine, FacingBlock::new);
-        }
+        FACTORIES.put("statueofworship", com.witcheryport.block.WorshipStatueBlock::new);
+        PROPERTIES.put("statueofworship", p -> p.strength(3.5F, 20.0F).noOcclusion().pushReaction(PushReaction.BLOCK));
+        FACTORIES.put("refillingchest", com.witcheryport.block.RefillingChestBlock::new);
+        PROPERTIES.put("refillingchest", p -> p.strength(-1, 9999).noOcclusion().sound(SoundType.WOOD).pushReaction(PushReaction.BLOCK));
+        PROPERTIES.put("force", p -> p.strength(-1, 9999).noOcclusion().noLootTable().sound(SoundType.GLASS).pushReaction(PushReaction.BLOCK));
+        PROPERTIES.put("tormentstone", p -> p.strength(-1, 9999).noLootTable().pushReaction(PushReaction.BLOCK));
+        FACTORIES.put("force", com.witcheryport.block.ForceBlock::new);
+        FACTORIES.put("tormentstone", com.witcheryport.block.ForceBlock::new);
+        FACTORIES.put("tormentportal", com.witcheryport.block.TormentPortalBlock::new);
+        PROPERTIES.put("tormentportal", p -> p.strength(-1, 9999).noCollision().noOcclusion().noLootTable()
+                .lightLevel(state -> 11).sound(SoundType.GLASS).pushReaction(PushReaction.BLOCK));
         FACTORIES.put("coffinblock", com.witcheryport.vampire.CoffinBlock::new);
         PROPERTIES.put("coffinblock", p -> p.strength(1.0F).noOcclusion().sound(SoundType.WOOD)
                 .ignitedByLava().pushReaction(PushReaction.BLOCK));
@@ -151,10 +158,11 @@ public final class WitcheryBlocks {
         }
         FACTORIES.put("leechchest", com.witcheryport.block.ShapedBlock.shapedFacing(1, 0, 1, 15, 14, 15));
         PROPERTIES.put("leechchest", p -> p.strength(25.0F).noOcclusion().sound(SoundType.STONE));
-        FACTORIES.put("mirrorblock", com.witcheryport.block.MirrorBlock::new);
-        FACTORIES.put("mirrorblock2", com.witcheryport.block.MirrorBlock::new);
+        FACTORIES.put("mirrorblock", p -> new com.witcheryport.block.MirrorBlock(p, false));
+        FACTORIES.put("mirrorblock2", p -> new com.witcheryport.block.MirrorBlock(p, true));
         PROPERTIES.put("mirrorblock", p -> p.strength(1.0F, 9999.0F).noOcclusion().sound(SoundType.GLASS).pushReaction(PushReaction.BLOCK));
-        PROPERTIES.put("mirrorblock2", p -> p.noOcclusion().sound(SoundType.GLASS).pushReaction(PushReaction.BLOCK));
+        PROPERTIES.put("mirrorblock2", p -> p.strength(-1, 9999).noOcclusion().noLootTable().sound(SoundType.GLASS).pushReaction(PushReaction.BLOCK));
+        PROPERTIES.put("mirrorwall", p -> p.strength(-1, 9999).noLootTable().sound(SoundType.GLASS).pushReaction(PushReaction.BLOCK));
         // legacy BlockFumeFunnel: iron, hardness 3.5; the model joins the oven below and beside it
         for (String funnel : new String[] {"fumefunnel", "filteredfumefunnel"}) {
             FACTORIES.put(funnel, com.witcheryport.block.FumeFunnelBlock::new);
@@ -242,7 +250,7 @@ public final class WitcheryBlocks {
         FACTORIES.put("grassper", GrassperBlock::new);
         PROPERTIES.put("grassper", p -> p.strength(0.0F).noCollision().noOcclusion().sound(SoundType.GRASS).pushReaction(PushReaction.DESTROY));
         FACTORIES.put("somniancotton", SomnianCottonBlock::new);
-        PROPERTIES.put("somniancotton", WitcheryBlocks::plant);
+        PROPERTIES.put("somniancotton", p -> plant(p).randomTicks());
         FACTORIES.put("web", net.minecraft.world.level.block.WebBlock::new);
         PROPERTIES.put("web", p -> p.strength(8.0F).noCollision().noOcclusion().noLootTable().pushReaction(PushReaction.DESTROY));
         FACTORIES.put("vine", BrewVineBlock::new);
@@ -289,13 +297,22 @@ public final class WitcheryBlocks {
         FACTORIES.put("dreamcatcher", com.witcheryport.block.DreamCatcherBlock::new);
         PROPERTIES.put("dreamcatcher", p -> p.strength(1.0F).noCollision().noOcclusion().noLootTable().sound(SoundType.WOOD).pushReaction(PushReaction.DESTROY));
         for (String statue : new String[] {"decursedirected", "decurseteleport"}) {
+            FACTORIES.put(statue, com.witcheryport.block.DecurseStatueBlock::new);
             PROPERTIES.put(statue, p -> p.strength(1.5F).noOcclusion());
         }
 
+        FACTORIES.put("spiritportal", com.witcheryport.block.SpiritPortalBlock::new);
+        PROPERTIES.put("spiritportal", p -> p.noCollision().noOcclusion().noLootTable().strength(-1.0F)
+                .lightLevel(state -> 11).pushReaction(PushReaction.BLOCK));
         for (WitcheryFluids.Def def : WitcheryFluids.DEFS.values()) {
-            FACTORIES.put(def.block(), def.block().equals("disease")
-                    ? p -> new com.witcheryport.block.DiseaseBlock((FlowingFluid) WitcheryFluids.SOURCES.get(def.fluid()).get(), p)
-                    : p -> new LiquidBlock((FlowingFluid) WitcheryFluids.SOURCES.get(def.fluid()).get(), p));
+            FACTORIES.put(def.block(), p -> {
+                FlowingFluid fluid = WitcheryFluids.SOURCES.get(def.fluid()).get();
+                return switch (def.block()) {
+                    case "disease" -> new com.witcheryport.block.DiseaseBlock(fluid, p);
+                    case "spiritflowing", "hollowtears" -> new com.witcheryport.block.SpiritLiquidBlock(fluid, p, def.block().equals("spiritflowing"));
+                    default -> new LiquidBlock(fluid, p);
+                };
+            });
         }
 
         for (String name : LegacyContent.BLOCKS) {

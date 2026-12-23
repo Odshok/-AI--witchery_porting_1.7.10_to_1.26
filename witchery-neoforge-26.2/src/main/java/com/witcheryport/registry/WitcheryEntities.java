@@ -109,6 +109,10 @@ public final class WitcheryEntities {
             b -> b.sized(0.6F, 1.8F));
     public static final DeferredHolder<EntityType<?>, EntityType<Poltergeist>> POLTERGEIST = ENTITIES.registerEntityType("poltergeist", Poltergeist::new,
             MobCategory.MONSTER, b -> b.sized(0.6F, 1.8F));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.witcheryport.entity.SleepingBody>> CORPSE =
+            ENTITIES.registerEntityType("corpse", com.witcheryport.entity.SleepingBody::new, MobCategory.MISC,
+                    b -> b.sized(1.2F, 0.5F).noSummon());
+
     public static final DeferredHolder<EntityType<?>, EntityType<Nightmare>> NIGHTMARE = ENTITIES.registerEntityType("nightmare", Nightmare::new,
             MobCategory.MONSTER, b -> b.sized(0.6F, 1.8F).fireImmune());
     public static final DeferredHolder<EntityType<?>, EntityType<Hellhound>> HELLHOUND = ENTITIES.registerEntityType("hellhound", Hellhound::new,
@@ -144,7 +148,7 @@ public final class WitcheryEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<com.witcheryport.entity.DeathHorse>> DEATHHORSE = ENTITIES.registerEntityType("deathhorse",
             com.witcheryport.entity.DeathHorse::new, MobCategory.CREATURE, b -> b.sized(1.3964844F, 1.6F).eyeHeight(1.52F).passengerAttachments(1.44375F).clientTrackingRange(10));
     public static final DeferredHolder<EntityType<?>, EntityType<com.witcheryport.entity.Spirit>> SPIRIT = ENTITIES.registerEntityType("spirit",
-            com.witcheryport.entity.Spirit::new, MobCategory.CREATURE, b -> b.sized(0.25F, 0.25F));
+            com.witcheryport.entity.Spirit::new, MobCategory.AMBIENT, b -> b.sized(0.25F, 0.25F));
     public static final DeferredHolder<EntityType<?>, EntityType<com.witcheryport.entity.LostSoul>> LOSTSOUL = ENTITIES.registerEntityType("lostsoul",
             com.witcheryport.entity.LostSoul::new, MobCategory.MONSTER, b -> b.sized(0.25F, 0.25F));
     public static final DeferredHolder<EntityType<?>, EntityType<com.witcheryport.entity.LordOfTorment>> LORDOFTORMENT = ENTITIES.registerEntityType("lordoftorment",
@@ -213,6 +217,7 @@ public final class WitcheryEntities {
         REAL_ATTRIBUTES.put("spectre", () -> Spectre.createAttributes().build());
         REAL_ATTRIBUTES.put("banshee", () -> Banshee.createAttributes().build());
         REAL_ATTRIBUTES.put("poltergeist", () -> Poltergeist.createAttributes().build());
+        REAL_ATTRIBUTES.put("corpse", () -> com.witcheryport.entity.SleepingBody.createAttributes().build());
         REAL_ATTRIBUTES.put("nightmare", () -> Nightmare.createAttributes().build());
         REAL_ATTRIBUTES.put("hellhound", () -> Hellhound.createAttributes().build());
         REAL_ATTRIBUTES.put("mandrake", () -> Mandrake.createAttributes().build());

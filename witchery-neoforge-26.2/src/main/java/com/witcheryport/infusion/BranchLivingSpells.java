@@ -3,6 +3,7 @@ package com.witcheryport.infusion;
 import java.util.Optional;
 import java.util.function.Consumer;
 
+import com.witcheryport.dimension.Torment;
 import com.witcheryport.entity.BabaYaga;
 import com.witcheryport.entity.DarkMark;
 import com.witcheryport.entity.Death;
@@ -14,6 +15,7 @@ import com.witcheryport.entity.HornedHuntsman;
 import com.witcheryport.entity.Imp;
 import com.witcheryport.entity.LordOfTorment;
 import com.witcheryport.registry.WitcheryDamage;
+import com.witcheryport.registry.WitcheryDimensions;
 import com.witcheryport.registry.WitcheryEffects;
 import com.witcheryport.registry.WitcheryEntities;
 
@@ -212,21 +214,27 @@ final class BranchLivingSpells {
     }
 
     static boolean tormentum(ServerPlayer caster, HitResult hit, Vec3 velocity, int strength) {
-        if (hit.getType() == HitResult.Type.MISS) {
+        var level = caster.level();
+        if (hit.getType() == HitResult.Type.MISS || level.dimension() == WitcheryDimensions.TORMENT) {
             return false;
         }
-        boolean affected = false;
-        // Player transport belongs to the Torment dimension. Ordinary creatures already follow the original banishment.
-        for (Mob mob : caster.level().getEntitiesOfClass(Mob.class, pointBox(hit.getLocation()).inflate(2))) {
-            if (!isBoss(mob)) {
+        boolean removedMob = false;
+        boolean queuedPlayer = false;
+        var cast = caster.isCreative() ? Optional.<SpellKnowledge.TormentCast>empty() : Optional.of(SpellKnowledge.tormentCast(caster));
+        var area = pointBox(hit.getLocation()).inflate(2);
+        for (var target : level.getEntitiesOfClass(LivingEntity.class, area,
+                entity -> canAffect(caster, entity) && !isBoss(entity))) {
+            if (target instanceof Mob mob) {
                 mob.discard();
-                affected = true;
+                removedMob = true;
+            } else if (target instanceof ServerPlayer player) {
+                queuedPlayer |= Torment.requestEntry(player, cast);
             }
         }
-        if (affected) {
-            SpellKnowledge.cooldown(caster, "tormentum", 30 * 60 * 20);
+        if (removedMob) {
+            cast.ifPresent(impact -> SpellKnowledge.cooldown(level.getServer(), impact));
         }
-        return affected;
+        return removedMob || queuedPlayer;
     }
 
     static boolean meteolojinx(ServerPlayer caster, HitResult hit, Vec3 velocity, int strength) {

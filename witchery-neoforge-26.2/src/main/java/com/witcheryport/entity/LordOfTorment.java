@@ -1,13 +1,19 @@
 package com.witcheryport.entity;
 
+import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 import com.witcheryport.Witchery;
+import com.witcheryport.dimension.Torment;
 import com.witcheryport.infusion.BossSpells;
 import com.witcheryport.registry.WitcheryDamage;
+import com.witcheryport.registry.WitcheryDimensions;
 import com.witcheryport.registry.WitcheryItems;
 
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -42,12 +48,14 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
 
 /**
  * The Lord of Torment: a winged, horned demon that hovers and hurls bursts of fire (three balls, now and then nine) from
  * range. 500 health, boss bar, fire immune, takes at most 5 from a hit and nothing from explosions; slows a flying player.
- * TODO: the torment dimension (at half health the legacy lord sent every player near it, and each who hurt it, there and
- * vanished).
+ * At half health the fight moves to the Torment maze with nearby players and previous direct attackers.
  */
 public class LordOfTorment extends Monster implements RangedAttackMob {
     private static final SoundEvent LAUGH = sound("mob.torment.laugh");
@@ -55,6 +63,7 @@ public class LordOfTorment extends Monster implements RangedAttackMob {
     private static final SoundEvent DEATH = sound("mob.torment.death");
 
     private final ServerBossEvent bossEvent = new ServerBossEvent(UUID.randomUUID(), getDisplayName(), BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.PROGRESS);
+    private final Set<UUID> attackers = new HashSet<>();
 
     public LordOfTorment(EntityType<? extends Monster> type, Level level) {
         super(type, level);
@@ -125,13 +134,38 @@ public class LordOfTorment extends Monster implements RangedAttackMob {
 
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
-        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
-            return super.hurtServer(level, source, amount);
-        }
         if (source.is(DamageTypeTags.IS_EXPLOSION)) {
             return false;
         }
-        return super.hurtServer(level, source, Math.min(amount, source.is(WitcheryDamage.DEMONIC) ? 8.0F : 5.0F));
+        if (source.getDirectEntity() instanceof ServerPlayer player) attackers.add(player.getUUID());
+        float damage = source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) ? amount
+                : Math.min(amount, source.is(WitcheryDamage.DEMONIC) ? 8.0F : 5.0F);
+        boolean damaged = super.hurtServer(level, source, damage);
+        if (damaged && isAlive() && level.dimension() != WitcheryDimensions.TORMENT && getHealth() <= getMaxHealth() * 0.5F) {
+            int floor = Torment.randomFloor(level);
+            var nearby = new AABB(getX() - 16, getY() - 32, getZ() - 16, getX() + 16, getY() + 32, getZ() + 16);
+            for (var player : level.players()) {
+                if (attackers.contains(player.getUUID()) || nearby.intersects(player.getBoundingBox())) {
+                    Torment.requestFight(player, floor);
+                }
+            }
+            Torment.effects(level, position());
+            discard();
+        }
+        return damaged;
+    }
+
+    @Override
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        if (!attackers.isEmpty()) output.store("Attackers", UUIDUtil.CODEC.listOf(), List.copyOf(attackers));
+    }
+
+    @Override
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        attackers.clear();
+        input.read("Attackers", UUIDUtil.CODEC.listOf()).ifPresent(attackers::addAll);
     }
 
     @Override

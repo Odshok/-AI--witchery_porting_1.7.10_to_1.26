@@ -1,0 +1,13 @@
+{
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 2
+  },
+  "gives": {
+    "id": "witchery:ingredient_dogtongue",
+    "count": 2
+  },
+  "max_uses": 7,
+  "reputation_discount": 0,
+  "xp": 1
+}

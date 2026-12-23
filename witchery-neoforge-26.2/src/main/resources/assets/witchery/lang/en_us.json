@@ -1,4 +1,6 @@
 {
+  "message.witchery.mirror.cooldown": "You can use this Mirror World chant again in %s seconds.",
+  "message.witchery.mirror.unknown_chant": "The chant has no effect here.",
     "block.witchery.witchwoodslab_alder": "Alder Slab",
     "block.witchery.witchwoodslab_hawthorn": "Hawthorn Slab",
     "block.witchery.rowan_fence": "Rowan Fence",
@@ -1056,5 +1058,23 @@
     "witchery.infuse.cansetrecall":  "Release mouse button to set Recall Point.",
     "witchery.infuse.canteleport":  "Teleport charged, release mouse button to teleport.",
     "witchery.infuse.setrecall":  "- Recall Point set to %s (%s, %s, %s).",
-    "witchery.infuse.cannotteleport":  "Too far, hold mouse button longer to teleport further!"
+    "witchery.infuse.cannotteleport":  "Too far, hold mouse button longer to teleport further!",
+    "witchery.cauldron_guide.cauldron.title": "The cauldron",
+    "witchery.cauldron_guide.cauldron.text": "Use Anointing Paste on a placed cauldron. Fill the witch's cauldron with water and light a fire underneath. Wait for the water to boil.",
+    "witchery.cauldron_guide.brewing.title": "Brewing",
+    "witchery.cauldron_guide.brewing.text": "Drop brewing ingredients into the boiling water. Once the brew is ready, use a glass bottle on the cauldron to collect it.",
+    "witchery.cauldron_guide.capacity.title": "Capacity",
+    "witchery.cauldron_guide.capacity.text": "Each effect takes up room in a brew. Add capacity ingredients first, starting with mandrake root. Add more capacity before combining several effects.",
+    "witchery.cauldron_guide.modifiers.title": "Power & duration",
+    "witchery.cauldron_guide.modifiers.text": "Add modifiers before the effect they modify. Glowstone dust increases strength and redstone increases duration. An altar nearby supplies power for effects that require it.",
+    "witchery.cauldron_guide.dispersal.title": "Dispersal",
+    "witchery.cauldron_guide.dispersal.text": "Use the last ingredients to decide how the brew is released. Gunpowder turns a brew into a splash bottle.",
+    "witchery.cauldron_guide.crafting.title": "Crafting",
+    "witchery.cauldron_guide.crafting.text": "Some ingredients form a cauldron recipe. Drop the whole recipe into boiling water and wait for the result. A nearby altar can supply the required power.",
+    "witchery.cauldron_guide.rituals.title": "Cauldron rituals",
+    "witchery.cauldron_guide.rituals.text": "Ritual brews can require a ring of chalk and altar power. The effect decides whether you need a bound waystone or a filled taglock.",
+    "witchery.cauldron_guide.example.title": "Splash brew example",
+    "witchery.cauldron_guide.example.text": "Drop in, in order: mandrake root, coal, gunpowder. Bottle the brew and throw it near a fire to extinguish it.",
+    "entity.witchery.villager.apothecary": "Apothecary",
+    "witchery.structure.apothecary.name": "Apothecary"
 }

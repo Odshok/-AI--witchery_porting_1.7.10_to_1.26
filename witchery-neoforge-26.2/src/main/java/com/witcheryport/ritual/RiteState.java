@@ -9,19 +9,22 @@ import java.util.function.Supplier;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.witcheryport.Config;
 import com.witcheryport.Witchery;
+import com.witcheryport.dimension.SpiritManifestation;
+import com.witcheryport.registry.WitcheryDimensions;
 
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
@@ -37,19 +40,26 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
  */
 @EventBusSubscriber(modid = Witchery.MODID)
 public final class RiteState {
-    private static final ResourceKey<Level> SPIRIT_WORLD = ResourceKey.create(Registries.DIMENSION,
-            Identifier.fromNamespaceAndPath(Witchery.MODID, "spiritworld"));
     public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, Witchery.MODID);
 
     /** Seconds of manifestation the player was granted by the manifest rite. */
     public static final Supplier<AttachmentType<Integer>> MANIFEST = ATTACHMENTS.register("manifest",
             () -> AttachmentType.<Integer>builder(() -> 0).serialize(Codec.INT.fieldOf("ticks")).build());
 
+    public static final Supplier<AttachmentType<List<ItemStack>>> SPIRIT_INVENTORY = ATTACHMENTS.register("spirit_inventory",
+            () -> AttachmentType.<List<ItemStack>>builder(() -> List.of()).serialize(ItemStack.OPTIONAL_CODEC.listOf().fieldOf("items")).copyOnDeath().build());
+
     public static final Supplier<AttachmentType<Boolean>> MANIFEST_GHOST = ATTACHMENTS.register("manifest_ghost",
-            () -> AttachmentType.<Boolean>builder(() -> false).serialize(Codec.BOOL.fieldOf("ghost")).build());
+            () -> AttachmentType.<Boolean>builder(() -> false).serialize(Codec.BOOL.fieldOf("ghost"))
+                    .sync(net.minecraft.network.codec.ByteBufCodecs.BOOL).build());
 
     private static final Supplier<AttachmentType<Boolean>> MANIFEST_SKIP = ATTACHMENTS.register("manifest_skip",
             () -> AttachmentType.<Boolean>builder(() -> false).serialize(Codec.BOOL.fieldOf("skip")).build());
+
+    public static void endManifestation(ServerPlayer player) {
+        player.removeData(MANIFEST_SKIP);
+        player.removeData(MANIFEST_GHOST);
+    }
 
     public static void keepManifestation(ServerPlayer player) {
         if (player.hasData(MANIFEST_GHOST) && player.getData(MANIFEST_GHOST)
@@ -102,16 +112,38 @@ public final class RiteState {
 
     @SubscribeEvent
     static void onPlayerTick(PlayerTickEvent.Post event) {
-        if (event.getEntity() instanceof ServerPlayer player && player.tickCount % 100 == 0
-                && player.hasData(MANIFEST) && !player.level().dimension().equals(SPIRIT_WORLD)) {
-            reduceManifestation(player);
+        if (event.getEntity() instanceof ServerPlayer player && player.isAlive()) {
+            if (player.hasData(SPIRIT_INVENTORY) && !player.hasData(MANIFEST_GHOST)) SpiritManifestation.restore(player);
+            if (player.tickCount % 100 == 0) tickManifestation(player);
         }
     }
 
+    public static void tickManifestation(ServerPlayer player) {
+        if (player.level().dimension() != WitcheryDimensions.SPIRIT_WORLD
+                && reduceManifestation(player) && player.hasData(SPIRIT_INVENTORY)) {
+            SpiritManifestation.returnToSpirit(player);
+        }
+    }
+
+    private static boolean recoveryEnabled() {
+        return Config.ALLOW_DEATH_ITEM_RECOVERY_RITE.get()
+                && (!Config.RESPECT_OTHER_DEATH_CHEST_MODS.get() || !DeathChestMods.PRESENT);
+    }
+
+    private static class DeathChestMods {
+        static final boolean PRESENT = List.of("tombstone", "openblocks", "taigore_inventorysaver", "keepitemsondeath")
+                .stream().anyMatch(ModList.get()::isLoaded);
+    }
+
+    public static boolean recoveryAllowed(ServerLevel level) {
+        return recoveryEnabled() && !level.getGameRules().get(GameRules.KEEP_INVENTORY);
+    }
+
     /** A dying player's drops are marked with the player and the place of death is noted; older recoveries are forgotten. */
-    @SubscribeEvent
+    @SubscribeEvent(priority = EventPriority.LOWEST)
     static void onPlayerDrops(LivingDropsEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || event.getDrops().isEmpty()) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || event.getDrops().isEmpty()
+                || !recoveryAllowed(player.level())) {
             return;
         }
         for (ItemEntity drop : event.getDrops()) {
@@ -121,22 +153,23 @@ public final class RiteState {
     }
 
     /** A marked item that despawns is kept for its owner if they are online. */
-    @SubscribeEvent
+    @SubscribeEvent(priority = EventPriority.LOWEST)
     static void onItemExpire(ItemExpireEvent event) {
         ItemEntity entity = event.getEntity();
-        if (entity.level().isClientSide()) {
+        if (!(entity.level() instanceof ServerLevel level) || !entity.hasData(DROP_OWNER)
+                || event.getExtraLife() > 0 || !recoveryEnabled()) {
             return;
         }
-        Optional<UUID> owner = entity.getData(DROP_OWNER.get());
-        if (owner.isEmpty() || entity.level().getServer() == null) {
-            return;
-        }
-        ServerPlayer player = entity.level().getServer().getPlayerList().getPlayer(owner.get());
-        if (player != null) {
+        UUID owner = entity.getData(DROP_OWNER).orElse(null);
+        if (owner == null) return;
+        for (ServerLevel world : level.getServer().getAllLevels()) {
+            if (!(world.getPlayerByUUID(owner) instanceof ServerPlayer player)) continue;
             Prior prior = player.getData(PRIOR.get());
+            if (prior.death().isEmpty()) return;
             List<ItemStack> items = new ArrayList<>(prior.items());
             items.add(entity.getItem().copy());
             player.setData(PRIOR.get(), new Prior(items, prior.death()));
+            return;
         }
     }
 }

@@ -66,6 +66,10 @@ public final class WitcheryBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BarrierBlockEntity>> BARRIER = TYPES.register("barrier",
             () -> new BlockEntityType<>(BarrierBlockEntity::new, WitcheryBlocks.ALL.get("barrier").get()));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.witcheryport.block.RefillingChestBlock.Chest>> REFILLING_CHEST =
+            TYPES.register("refillingchest", () -> new BlockEntityType<>(com.witcheryport.block.RefillingChestBlock.Chest::new,
+                    WitcheryBlocks.ALL.get("refillingchest").get()));
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FetishBlockEntity>> FETISH = TYPES.register("fetish",
             () -> new BlockEntityType<>(FetishBlockEntity::new, WitcheryBlocks.ALL.get("scarecrow").get(),
                     WitcheryBlocks.ALL.get("trent").get(), WitcheryBlocks.ALL.get("witchsladder").get()));
@@ -89,6 +93,14 @@ public final class WitcheryBlockEntities {
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.witcheryport.block.entity.DreamCatcherBlockEntity>> DREAM_CATCHER = TYPES.register("dreamcatcher",
             () -> new BlockEntityType<>(com.witcheryport.block.entity.DreamCatcherBlockEntity::new, WitcheryBlocks.ALL.get("dreamcatcher").get()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.witcheryport.block.entity.MirrorBlockEntity>> MIRROR =
+            TYPES.register("mirror", () -> new BlockEntityType<>(com.witcheryport.block.entity.MirrorBlockEntity::new,
+                    WitcheryBlocks.ALL.get("mirrorblock").get(), WitcheryBlocks.ALL.get("mirrorblock2").get()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.witcheryport.block.entity.WorshipStatueBlockEntity>> WORSHIP_STATUE =
+            TYPES.register("statueofworship", () -> new BlockEntityType<>(com.witcheryport.block.entity.WorshipStatueBlockEntity::new,
+                    WitcheryBlocks.ALL.get("statueofworship").get()));
 
     public static void registerAutomation(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.Item.BLOCK, WITCHES_OVEN.get(), WitcheryBlockEntities::machineInventory);

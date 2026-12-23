@@ -8,6 +8,7 @@ import com.witcheryport.entity.HellBoss;
 import com.witcheryport.entity.VillageGuard;
 import com.witcheryport.infusion.Infusions;
 import com.witcheryport.registry.WitcheryEffects;
+import com.witcheryport.registry.WitcheryDimensions;
 import com.witcheryport.ritual.RiteState;
 import com.witcheryport.vampire.Vampirism;
 
@@ -569,14 +570,17 @@ public final class WitchEffectEvents {
 
     @SubscribeEvent
     static void onEnderTeleport(EntityTeleportEvent.EnderEntity event) {
-        if (event.getEntityLiving() != null && has(event.getEntityLiving(), "enderinhibition")) {
+        if (event.getEntityLiving() != null && (event.getEntityLiving().level().dimension() == WitcheryDimensions.TORMENT
+                || event.getEntityLiving().level().dimension() == WitcheryDimensions.MIRROR
+                || has(event.getEntityLiving(), "enderinhibition"))) {
             event.setCanceled(true);
         }
     }
 
     @SubscribeEvent
     static void onPearlTeleport(EntityTeleportEvent.EnderPearl event) {
-        if (has(event.getPlayer(), "enderinhibition")) {
+        if (event.getPlayer().level().dimension() == WitcheryDimensions.TORMENT
+                || event.getPlayer().level().dimension() == WitcheryDimensions.MIRROR || has(event.getPlayer(), "enderinhibition")) {
             event.setCanceled(true);
         }
     }

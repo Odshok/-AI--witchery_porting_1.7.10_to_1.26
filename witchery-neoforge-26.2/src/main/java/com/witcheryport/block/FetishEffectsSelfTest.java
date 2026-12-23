@@ -8,6 +8,8 @@ import com.mojang.authlib.GameProfile;
 import com.witcheryport.Witchery;
 import com.witcheryport.block.entity.FetishBlockEntity;
 import com.witcheryport.entity.Spectre;
+import com.witcheryport.infusion.FetishAlarm;
+import com.witcheryport.registry.WitcheryDimensions;
 import com.witcheryport.registry.WitcheryBlocks;
 import com.witcheryport.registry.WitcheryComponents;
 import com.witcheryport.registry.WitcheryEntities;
@@ -26,11 +28,14 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -39,6 +44,105 @@ import net.neoforged.neoforge.common.util.FakePlayer;
 
 public final class FetishEffectsSelfTest {
     private FetishEffectsSelfTest() {
+    }
+
+    public static int spectral(CommandSourceStack source) {
+        ServerLevel spirit = source.getServer().getLevel(WitcheryDimensions.SPIRIT_WORLD);
+        ServerLevel home = source.getServer().overworld();
+        BlockPos pos = new BlockPos(104, 285, 8);
+        AABB area = new AABB(pos).inflate(18);
+        if (spirit == null || !free(spirit, pos, area) || !free(home, pos, area)) {
+            source.sendFailure(Component.literal("Load and clear both worlds around 104 285 8"));
+            return 0;
+        }
+        var failures = new ArrayList<String>();
+        var fixtures = new ArrayList<Entity>();
+        FakePlayer user = new FakePlayer(spirit, new GameProfile(UUID.randomUUID(), "SpiritBuilder"));
+        FakePlayer visitor = new FakePlayer(home, new GameProfile(UUID.randomUUID(), "FetishVisitor"));
+        user.connection.markClientLoaded();
+        user.gameMode.changeGameModeForPlayer(GameType.SURVIVAL);
+        user.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 2.5, 180, 0);
+        try {
+            spirit.setBlockAndUpdate(pos.below(), Blocks.STONE.defaultBlockState());
+            var pig = spawn(home, pos.east(3), EntityTypes.PIG, fixtures);
+            for (String id : List.of("scarecrow", "trent", "witchsladder")) {
+                var stack = item(id);
+                stack.set(WitcheryComponents.SPIRIT_EFFECT.get(), 3);
+                stack.set(WitcheryComponents.FETISH_ALARM.get(), FetishAlarm.EMPTY.cycle().cycle().cycle());
+                build(spirit, pos, user, stack);
+                var original = spirit.getBlockState(pos);
+                var copy = home.getBlockState(pos);
+                if (!(copy.getBlock() instanceof FetishBlock)) throw new IllegalStateException("Missing copy of " + id);
+                check(failures, copy.is(original.getBlock()) && copy.getValue(HorizontalDirectionalBlock.FACING)
+                        == original.getValue(HorizontalDirectionalBlock.FACING), id + " orientation");
+                check(failures, copy.getCollisionShape(home, pos).isEmpty()
+                        && copy.getDestroyProgress(visitor, home, pos) == 0
+                        && Block.getDrops(copy, home, pos, home.getBlockEntity(pos)).isEmpty(), id + " intangible, no loot");
+                sample(home, pos);
+                sample(spirit, pos);
+                check(failures, power(home, pos) == 15 && power(spirit, pos) == 0, id + " independent alarm");
+                use(spirit, pos, user, new ItemStack(Items.DYE.pick(DyeColor.BLUE)));
+                bind(spirit, pos, user, pig, failures);
+                reload(spirit, pos);
+                reload(home, pos);
+                sample(home, pos);
+                check(failures, power(home, pos) == 0 && home.getBlockState(pos).getValue(FetishBlock.COLOR) == DyeColor.BLUE,
+                        id + " binding and color after reload");
+                use(home, pos, visitor, new ItemStack(Items.DYE.pick(DyeColor.RED)));
+                use(home, pos, visitor, new ItemStack(Items.WATER_BUCKET));
+                var taglock = item("taglockkit");
+                taglock.set(WitcheryComponents.BOUND_ENTITY.get(), new WitcheryComponents.BoundEntity(pig.getUUID(), "Pig"));
+                taglock.set(WitcheryComponents.TAGLOCK_CREATURE_TYPE.get(), EntityType.getKey(pig.getType()));
+                use(home, pos, visitor, taglock);
+                check(failures, !visitor.getMainHandItem().isEmpty(), id + " inspecting a copy preserves taglock");
+                cycle(home, pos, visitor, 1);
+                sample(home, pos);
+                check(failures, power(home, pos) == 0 && home.getBlockState(pos).getValue(FetishBlock.COLOR) == DyeColor.BLUE,
+                        id + " copy is read-only");
+                use(spirit, pos, user, new ItemStack(Items.WATER_BUCKET));
+                sample(home, pos);
+                check(failures, power(home, pos) == 15, id + " cleared bindings");
+                cycle(spirit, pos, user, 3);
+                sample(home, pos);
+                check(failures, power(home, pos) == 0, id + " disabled from source");
+                spirit.destroyBlock(pos, true);
+                check(failures, home.isEmptyBlock(pos) && home.getEntitiesOfClass(ItemEntity.class, area).isEmpty(),
+                        id + " removal without duplicate");
+                var drops = spirit.getEntitiesOfClass(ItemEntity.class, area);
+                check(failures, drops.size() == 1 && drops.getFirst().getItem().is(stack.getItem()), id + " original drops");
+                drops.forEach(Entity::discard);
+            }
+            for (var occupied : List.of(Blocks.STONE.defaultBlockState(), WitcheryBlocks.ALL.get("trent").get().defaultBlockState())) {
+                home.setBlockAndUpdate(pos, occupied);
+                build(spirit, pos, user, item("trent"));
+                use(spirit, pos, user, new ItemStack(Items.DYE.pick(DyeColor.RED)));
+                spirit.removeBlock(pos, false);
+                check(failures, home.getBlockState(pos) == occupied, "occupied cell preserved");
+            }
+        } finally {
+            fixtures.forEach(Entity::discard);
+            spirit.removeBlock(pos, false);
+            spirit.removeBlock(pos.below(), false);
+            home.removeBlock(pos, false);
+            for (var level : List.of(spirit, home)) level.getEntitiesOfClass(ItemEntity.class, area).forEach(Entity::discard);
+        }
+        if (!failures.isEmpty()) throw new IllegalStateException(String.join("; ", failures));
+        Witchery.LOGGER.info("Spectral fetish self-test passed");
+        source.sendSuccess(() -> Component.literal("Spectral fetish self-test passed"), false);
+        return 1;
+    }
+
+    private static boolean free(ServerLevel level, BlockPos pos, AABB area) {
+        return level.hasChunksAt(pos.offset(-18, 0, -18), pos.offset(18, 0, 18))
+                && level.isEmptyBlock(pos) && level.isEmptyBlock(pos.below())
+                && level.getEntitiesOfClass(Entity.class, area).isEmpty();
+    }
+
+    private static void build(ServerLevel level, BlockPos pos, FakePlayer user, ItemStack stack) {
+        user.setItemInHand(InteractionHand.MAIN_HAND, stack.copy());
+        var hit = new BlockHitResult(Vec3.atBottomCenterOf(pos), Direction.UP, pos.below(), false);
+        user.gameMode.useItemOn(user, level, user.getMainHandItem(), InteractionHand.MAIN_HAND, hit);
+        if (!(level.getBlockState(pos).getBlock() instanceof FetishBlock)) throw new IllegalStateException("Placement failed");
     }
 
     public static int run(CommandSourceStack source) {

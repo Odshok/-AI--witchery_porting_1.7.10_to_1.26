@@ -3,6 +3,7 @@ package com.witcheryport.client;
 import com.witcheryport.Witchery;
 import com.witcheryport.block.entity.TrapBlockEntity;
 import com.witcheryport.client.render.BearTrapRenderer;
+import com.witcheryport.client.render.SpectralFetishRenderer;
 import com.witcheryport.client.render.BroomRenderer;
 import com.witcheryport.client.render.ClothesModels;
 import com.witcheryport.client.render.KettleRenderer;
@@ -62,8 +63,12 @@ public final class WitcheryClientEvents {
 
     @SubscribeEvent
     static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(com.witcheryport.registry.WitcheryEntities.CORPSE.get(), com.witcheryport.client.render.SleepingBodyRenderer::new);
         event.registerEntityRenderer(com.witcheryport.registry.WitcheryEntities.BROOM.get(), BroomRenderer::new);
         event.registerBlockEntityRenderer(WitcheryBlockEntities.TRAP.get(), BearTrapRenderer::new);
+        event.registerBlockEntityRenderer(WitcheryBlockEntities.FETISH.get(), SpectralFetishRenderer::new);
+        event.registerBlockEntityRenderer(WitcheryBlockEntities.WORSHIP_STATUE.get(), com.witcheryport.client.render.WorshipStatueRenderer::new);
+        event.registerBlockEntityRenderer(WitcheryBlockEntities.REFILLING_CHEST.get(), net.minecraft.client.renderer.blockentity.ChestRenderer::new);
         event.registerBlockEntityRenderer(WitcheryBlockEntities.PLACED_ITEM.get(), PlacedItemRenderer::new);
         event.registerBlockEntityRenderer(WitcheryBlockEntities.KETTLE.get(), KettleRenderer::new);
         event.registerBlockEntityRenderer(WitcheryBlockEntities.CAULDRON.get(), com.witcheryport.client.render.CauldronRenderer::new);
@@ -101,6 +106,8 @@ public final class WitcheryClientEvents {
                 block.apply("lilypad"), block.apply("leapinglily"));
         // legacy BlockMirrorWall.getBlockColor: the brew liquid textures tinted pale blue (0xCCDDFF)
         event.register(java.util.List.of(net.minecraft.client.color.block.BlockTintSources.constant(0xFFCCDDFF)), block.apply("mirrorwall"));
+        event.register(java.util.List.of(net.minecraft.client.color.block.BlockTintSources.constant(0xFF00FF66)), block.apply("spiritportal"));
+        event.register(java.util.List.of(net.minecraft.client.color.block.BlockTintSources.constant(0xFFFF0022)), block.apply("tormentportal"));
         event.register(java.util.List.of(net.minecraft.client.color.block.BlockTintSources.constant(0xFF345FDA)), block.apply("silvervat"));
         event.register(java.util.List.of(new net.minecraft.client.color.block.BlockTintSource() {
             @Override

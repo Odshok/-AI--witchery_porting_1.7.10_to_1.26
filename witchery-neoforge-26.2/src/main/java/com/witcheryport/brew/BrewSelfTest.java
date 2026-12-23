@@ -98,6 +98,9 @@ public final class BrewSelfTest {
             cursed(level, failures, player);
             rituals(level, failures, spawned, player);
             items(level, failures, spawned, player);
+            cauldronGuide(level, failures);
+            cursedLeaping(level, failures, spawned);
+            kettleRaising(level, failures, spawned, player);
             bodega(level, failures, spawned, player);
             kettle(level, failures);
             machines(level, failures);
@@ -141,6 +144,57 @@ public final class BrewSelfTest {
 
     private static ItemStack item(String name) {
         return new ItemStack(WitcheryItems.ALL.get(name).get());
+    }
+
+    private static void cauldronGuide(ServerLevel level, List<String> failures) {
+        var bookContent = net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT;
+        var opened = new ArrayList<InteractionHand>();
+        FakePlayer reader = new FakePlayer(level, new GameProfile(UUID.randomUUID(), "WitcheryBookTest")) {
+            @Override
+            public void openItemGui(ItemStack book, InteractionHand hand) {
+                var content = book.get(bookContent);
+                if (content != null && content.getPages(false).size() > 1 && book == getItemInHand(hand)) {
+                    opened.add(hand);
+                }
+            }
+        };
+        for (InteractionHand hand : InteractionHand.values()) {
+            ItemStack guide = item("cauldronbook");
+            if (hand == InteractionHand.OFF_HAND) {
+                guide.remove(bookContent);
+            }
+            reader.setItemInHand(hand, guide);
+            check(failures, "the cauldron guide opens from " + hand + " without consuming the item",
+                    guide.getItem().use(level, reader, hand).consumesAction() && opened.contains(hand)
+                            && reader.getItemInHand(hand) == guide && guide.getCount() == 1);
+        }
+    }
+
+    private static void cursedLeaping(ServerLevel level, List<String> failures, List<Entity> spawned) {
+        BlockPos origin = spot(114);
+        FakePlayer caster = new FakePlayer(level, new GameProfile(UUID.randomUUID(), "WitcheryLeapCaster"));
+        FakePlayer bystander = new FakePlayer(level, new GameProfile(UUID.randomUUID(), "WitcheryLeapTest"));
+        caster.snapTo(origin.getX() + 2.5, origin.getY(), origin.getZ() + 0.5, 0, 0);
+        bystander.snapTo(origin.getX() + 0.5, origin.getY(), origin.getZ() + 4.5, 0, 0);
+        caster.setDeltaMovement(Vec3.ZERO);
+        LivingEntity direct = spawn(level, EntityTypes.PIG, origin, spawned);
+        LivingEntity outside = spawn(level, EntityTypes.PIG, origin.offset(4, 0, 4), spawned);
+        level.addNewPlayer(caster);
+        level.addNewPlayer(bystander);
+        try {
+            ThrownBrew.impact(level, "ingredient_brewcursedleaping", origin, direct, caster);
+            var jump = direct.getEffect(MobEffects.JUMP_BOOST);
+            check(failures, "a direct hit launches a mob and gives it Jump Boost IV for ten seconds",
+                    direct.getDeltaMovement().y == 1.6 && jump != null && jump.getAmplifier() == 3 && jump.getDuration() == 200);
+            check(failures, "Cursed Leaping launches the thrower and the other nearby player, with falloff",
+                    caster.hasEffect(MobEffects.JUMP_BOOST) && bystander.hasEffect(MobEffects.JUMP_BOOST)
+                            && caster.getDeltaMovement().y > bystander.getDeltaMovement().y && bystander.getDeltaMovement().y > 0);
+            check(failures, "Cursed Leaping does not reach past its radius",
+                    !outside.hasEffect(MobEffects.JUMP_BOOST) && outside.getDeltaMovement().y == 0);
+        } finally {
+            level.removePlayerImmediately(bystander, Entity.RemovalReason.DISCARDED);
+            level.removePlayerImmediately(caster, Entity.RemovalReason.DISCARDED);
+        }
     }
 
     private static BlockPos spot(int x) {
@@ -445,6 +499,7 @@ public final class BrewSelfTest {
         }
         check(failures, "the gas billows out (" + count(level, pos.above(2), 4, block("brewgas")) + ")", count(level, pos.above(2), 4, block("brewgas")) > 1);
         check(failures, "the gas touches the pig with the brew", pig.hasEffect(MobEffects.SPEED));
+        pig.discard();
         for (BlockPos p : BlockPos.betweenClosed(pos.offset(-6, 0, -6), pos.offset(6, 6, 6))) {
             level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
         }
@@ -452,7 +507,7 @@ public final class BrewSelfTest {
         Brewing.impact(level, new BrewData(liquid, 0x0000FF), Vec3.atCenterOf(pos), null, pos.below(), Direction.UP, null);
         check(failures, "liquid brew leaves a puddle", level.getBlockState(pos).is(block("brewliquid")));
         BlockState puddle = level.getBlockState(pos);
-        puddle.tick(level, pos, level.getRandom());
+        puddle.tick(level, pos, net.minecraft.util.RandomSource.create(4096L));
         check(failures, "the liquid runs along the ground", count(level, pos, 1, block("brewliquid")) > 1);
     }
 
@@ -577,6 +632,53 @@ public final class BrewSelfTest {
         var returned = level.getEntitiesOfClass(ItemEntity.class, new AABB(missed), drop -> drop.getItem().is(item("ingredient_brewhitchcock").getItem()));
         spawned.addAll(returned);
         check(failures, "hitchcock: a miss returns the original bottle", returned.size() == 1 && returned.getFirst().getItem().getCount() == 1);
+    }
+
+    private static void kettleRaising(ServerLevel level, List<String> failures, List<Entity> spawned, FakePlayer player) {
+        BlockPos at = spot(143).south(4);
+        floor(level, at, 3, Blocks.DIAMOND_BLOCK);
+        ItemStack brew = item("ingredient_brewraising");
+        Vec3 above = Vec3.atBottomCenterOf(at).add(0, 0.75, 0);
+        var topHit = new ThrownBrew(level, player, brew.copy());
+        topHit.snapTo(above.x, above.y, above.z, 0, 0);
+        topHit.setDeltaMovement(0, -1.5, 0);
+        topHit.tick();
+
+        AABB area = new AABB(at).inflate(4);
+        var undead = level.getEntitiesOfClass(Mob.class, area, mob -> mob.getType() == EntityTypes.ZOMBIE
+                || mob.getType() == EntityTypes.SKELETON || mob.getType() == EntityTypes.ZOMBIFIED_PIGLIN);
+        spawned.addAll(undead);
+        check(failures, "kettle raising summons 1-3 undead bound to the thrower", !undead.isEmpty() && undead.size() <= 3
+                && undead.stream().allMatch(mob -> com.witcheryport.infusion.InfernalPowers.isEnslavedBy(mob, player)));
+        check(failures, "kettle raising does not copy or remove valuable blocks",
+                BlockPos.betweenClosedStream(at.offset(-3, -1, -3), at.offset(3, -1, 3))
+                        .allMatch(p -> level.getBlockState(p).is(Blocks.DIAMOND_BLOCK))
+                && BlockPos.betweenClosedStream(at.offset(-3, 0, -3), at.offset(3, 2, 3)).allMatch(level::isEmptyBlock));
+        check(failures, "kettle raising consumes the bottle on a top hit",
+                topHit.isRemoved() && level.getEntitiesOfClass(ItemEntity.class, area).isEmpty());
+
+        BlockPos wall = at.north(3);
+        level.setBlockAndUpdate(wall, Blocks.STONE.defaultBlockState());
+        Vec3 beside = Vec3.atCenterOf(wall.west());
+        var sideHit = new ThrownBrew(level, player, brew.copy());
+        sideHit.snapTo(beside.x, beside.y, beside.z, 0, 0);
+        sideHit.setDeltaMovement(1, 0, 0);
+        sideHit.tick();
+        var returned = level.getEntitiesOfClass(ItemEntity.class, area, drop -> drop.getItem().is(brew.getItem()));
+        spawned.addAll(returned);
+        check(failures, "kettle raising hitting a wall returns exactly one bottle and summons nothing",
+                returned.size() == 1 && returned.getFirst().getItem().getCount() == 1
+                && level.getEntitiesOfClass(Mob.class, area).size() == undead.size());
+
+        undead.forEach(Entity::discard);
+        BlockPos soil = at.south(2).below();
+        level.setBlockAndUpdate(soil, Blocks.DIRT.defaultBlockState());
+        var soilHit = new ThrownBrew(level, player, brew.copy());
+        soilHit.snapTo(above.x, above.y, above.z + 2, 0, 0);
+        soilHit.setDeltaMovement(0, -1.5, 0);
+        soilHit.tick();
+        check(failures, "kettle raising excavates dirt without dropping a block",
+                level.isEmptyBlock(soil) && level.getEntitiesOfClass(ItemEntity.class, area).size() == returned.size());
     }
 
     private static void bodega(ServerLevel level, List<String> failures, List<Entity> spawned, FakePlayer player) {

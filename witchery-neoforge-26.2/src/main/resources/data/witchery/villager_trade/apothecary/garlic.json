@@ -1,0 +1,13 @@
+{
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 5
+  },
+  "gives": {
+    "id": "witchery:garlic",
+    "count": 1
+  },
+  "max_uses": 7,
+  "reputation_discount": 0,
+  "xp": 1
+}

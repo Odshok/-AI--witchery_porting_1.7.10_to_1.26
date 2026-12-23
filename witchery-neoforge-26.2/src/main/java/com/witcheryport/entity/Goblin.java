@@ -3,11 +3,22 @@ package com.witcheryport.entity;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import com.witcheryport.Witchery;
+import com.witcheryport.Config;
+import com.witcheryport.registry.WitcheryEntities;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.UUIDUtil;
 import com.witcheryport.registry.WitcheryItems;
 
 import net.minecraft.resources.Identifier;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.entity.ai.goal.OpenDoorGoal;
+import net.minecraft.world.entity.ai.goal.MoveTowardsRestrictionGoal;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -39,6 +50,7 @@ import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -59,10 +71,17 @@ import org.jspecify.annotations.Nullable;
 /**
  * A goblin: a small, shy trader in five trades (0 farmer, 1 and 2 kobolddite miners, 3 smith, 4 cook) whose wares are
  * paid in emeralds or kobolddite. It runs from players, but stays to trade when right-clicked, and hunts villagers once
- * three goblins stand together. TODO: the worship / dig / carry block goals around the statue of worship, goblin
- * mating, villages, wearing a pickaxe.
+ * three goblins stand together. Leashed goblins carry items and mine with pickaxes. Goblins worship bound statues.
  */
 public class Goblin extends AbstractVillager {
+    private final GoblinVillage.Tracker villageTracker = new GoblinVillage.Tracker();
+    private GoblinMateGoal mateGoal;
+    private GoblinWorshipGoal worshipGoal;
+    private @Nullable UUID pendingTradePlayer;
+    private @Nullable BlockPos pendingTradeCenter;
+    private int tradeDelay;
+    private static final EntityDataAccessor<Boolean> WORSHIPPING = SynchedEntityData.defineId(Goblin.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> IN_VILLAGE = SynchedEntityData.defineId(Goblin.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> PROFESSION = SynchedEntityData.defineId(Goblin.class, EntityDataSerializers.INT);
     private static final SoundEvent IDLE = sound("mob.goblin.idle");
     private static final SoundEvent HAGGLE = sound("mob.goblin.haggle");
@@ -82,6 +101,7 @@ public class Goblin extends AbstractVillager {
     public Goblin(EntityType<? extends AbstractVillager> type, Level level) {
         super(type, level);
         getNavigation().setCanOpenDoors(true);
+        getNavigation().setRequiredPathLength(32);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -93,26 +113,40 @@ public class Goblin extends AbstractVillager {
     protected void defineSynchedData(SynchedEntityData.Builder entityData) {
         super.defineSynchedData(entityData);
         entityData.define(PROFESSION, 0);
+        entityData.define(IN_VILLAGE, false);
+        entityData.define(WORSHIPPING, false);
     }
 
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
-        goalSelector.addGoal(3, new AvoidEntityGoal<>(this, Player.class, 8.0F, 0.6, 0.6, player -> !isTrading()));
+        worshipGoal = new GoblinWorshipGoal(this);
+        goalSelector.addGoal(1, worshipGoal);
+        goalSelector.addGoal(2, new GoblinCarryGoal(this));
+        goalSelector.addGoal(2, new GoblinDigGoal(this));
+        goalSelector.addGoal(3, new AvoidEntityGoal<>(this, Player.class, 8.0F, 0.6, 0.6, player -> !isTrading() && !isLeashed()));
+        goalSelector.addGoal(3, new AvoidEntityGoal<>(this, VillageGuard.class, 12.0F, 0.8, 0.8, guard -> !crowded()));
         goalSelector.addGoal(4, new MeleeAttackGoal(this, 1.0, true));
         goalSelector.addGoal(4, new TradeWithPlayerGoal(this));
         goalSelector.addGoal(4, new LookAtTradingPlayerGoal(this));
-        goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 0.6));
+        goalSelector.addGoal(5, new GoblinShelterGoal(this));
+        goalSelector.addGoal(6, new OpenDoorGoal(this, true));
+        goalSelector.addGoal(7, new MoveTowardsRestrictionGoal(this,0.6));
+        mateGoal = new GoblinMateGoal(this);
+        goalSelector.addGoal(8, mateGoal);
+        goalSelector.addGoal(9, new WaterAvoidingRandomStrollGoal(this, 0.6));
         goalSelector.addGoal(9, new LookAtPlayerGoal(this, Player.class, 3.0F, 1.0F));
         goalSelector.addGoal(9, new LookAtPlayerGoal(this, Goblin.class, 5.0F, 0.02F));
         goalSelector.addGoal(10, new RandomLookAroundGoal(this));
-        targetSelector.addGoal(1, new HurtByTargetGoal(this));
-        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Villager.class, 0, true, true, (target, level) -> crowded()));
+        targetSelector.addGoal(1, new HurtByTargetGoal(this).setAlertOthers());
+        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Villager.class, 0, true, true, (target, level) -> crowded()) {
+            @Override public boolean canContinueToUse() { return crowded() && super.canContinueToUse(); }
+        });
     }
 
     /** Three goblins within 8 blocks (counting this one) are brave enough to attack villagers. */
-    private boolean crowded() {
-        return level().getEntitiesOfClass(Goblin.class, getBoundingBox().inflate(8.0)).size() >= 3;
+    boolean crowded() {
+        return level().getEntitiesOfClass(Goblin.class, getBoundingBox().inflate(8.0), Goblin::isAlive).size() >= 3;
     }
 
     public int getProfession() {
@@ -135,8 +169,70 @@ public class Goblin extends AbstractVillager {
     }
 
     @Override
+    public boolean canBeLeashed() {
+        return true;
+    }
+
+    private boolean working;
+
+    boolean isWorking() { return working; }
+    GoblinMateGoal mateGoal() { return mateGoal; }
+    GoblinWorshipGoal worshipGoal() { return worshipGoal; }
+    public boolean isWorshipping() { return entityData.get(WORSHIPPING); }
+    void setWorshipping(boolean value) { entityData.set(WORSHIPPING, value); }
+    public void beginWorship(BlockPos pos) { worshipGoal.invite(pos); }
+    @Nullable GoblinVillage village() { return villageTracker.get(this); }
+
+    void setWorking(boolean working) {
+        this.working = working;
+    }
+
+    @Override
+    protected boolean shouldStayCloseToLeashHolder() {
+        return !working && !isWorshipping();
+    }
+
+    void holdCargo(ItemStack stack) {
+        setItemSlot(EquipmentSlot.MAINHAND, stack);
+        if (!stack.isEmpty()) {
+            setGuaranteedDrop(EquipmentSlot.MAINHAND);
+            setPersistenceRequired();
+        }
+    }
+
+    private boolean canExchangeCargo(Player player, InteractionHand hand) {
+        var held = player.getItemInHand(hand);
+        return isAlive() && !isBaby() && !isTrading() && isLeashed() && !player.isShiftKeyDown()
+                && !held.is(Items.LEAD) && !held.is(Items.NAME_TAG) && !held.is(Items.SHEARS) && !(held.getItem() instanceof SpawnEggItem)
+                && (!getMainHandItem().isEmpty() || held.is(ItemTags.PICKAXES));
+    }
+
+    @Override
+    public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
+        // Vanilla clicking a mob attached to the player releases its lead. Exchange cargo first;
+        // sneaking, shears, and an empty-handed idle goblin retain the normal lead interactions.
+        if (canExchangeCargo(player, hand)) return mobInteract(player, hand);
+        return super.interact(player, hand, location);
+    }
+
+    @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
-        if (isAlive() && !isTrading() && !isBaby() && !player.isShiftKeyDown() && !player.getItemInHand(hand).is(Items.VILLAGER_SPAWN_EGG)) {
+        if (canExchangeCargo(player, hand)) {
+            if (level() instanceof ServerLevel serverLevel) {
+                if (getMainHandItem().isEmpty()) {
+                    holdCargo(player.getItemInHand(hand).split(1));
+                } else {
+                    ItemStack remainder = getMainHandItem().copy();
+                    returnToInventory(player, remainder);
+                    if (!remainder.isEmpty() && spawnAtLocation(serverLevel, remainder, 1.0F) != null) remainder = ItemStack.EMPTY;
+                    holdCargo(remainder);
+                }
+            }
+            return InteractionResult.SUCCESS;
+        }
+        if (isLeashed()) return InteractionResult.PASS;
+        if (isAlive() && !isTrading() && !isBaby() && !working && !isWorshipping() && !player.isShiftKeyDown() && !(player.getItemInHand(hand).getItem() instanceof SpawnEggItem)
+                && (level().isClientSide() ? entityData.get(IN_VILLAGE) : visitVillage() != null)) {
             if (!level().isClientSide() && !getOffers().isEmpty()) {
                 setTradingPlayer(player);
                 openTradingScreen(player, getDisplayName(), 1);
@@ -146,11 +242,87 @@ public class Goblin extends AbstractVillager {
         return super.mobInteract(player, hand);
     }
 
+    private static void returnToInventory(Player player, ItemStack remainder) {
+        var inventory = player.getInventory();
+        while (!remainder.isEmpty()) {
+            int slot = inventory.getSlotWithRemainingSpace(remainder);
+            if (slot < 0) slot = inventory.getFreeSlot();
+            if (slot < 0) break;
+            ItemStack existing = inventory.getItem(slot);
+            int count = Math.min(remainder.getCount(), inventory.getMaxStackSize(remainder) - existing.getCount());
+            if (count <= 0) break;
+            ItemStack combined = remainder.copyWithCount(existing.getCount() + count);
+            combined.setPopTime(5);
+            inventory.setItem(slot, combined);
+            remainder.shrink(count);
+        }
+        inventory.setChanged();
+    }
+
+    @Override
+    public void aiStep() {
+        updateSwingTime();
+        super.aiStep();
+    }
+
     @Override
     public void tick() {
         super.tick();
         if (!level().isClientSide()) {
             setClimbing(horizontalCollision);
+            if (isNoAi() && isWorshipping()) worshipGoal.stop();
+            visitVillage();
+            if (isLeashed() && !isPersistenceRequired()) setPersistenceRequired();
+            if (!isTrading() && tradeDelay > 0 && --tradeDelay == 0) {
+                if (pendingTradePlayer != null && pendingTradeCenter != null)
+                    GoblinVillageData.get((ServerLevel)level()).adjust(pendingTradeCenter,pendingTradePlayer,1);
+                pendingTradePlayer=null; pendingTradeCenter=null;
+            }
+        }
+    }
+
+    private @Nullable GoblinVillage visitVillage() {
+        var village=village();
+        entityData.set(IN_VILLAGE,village!=null);
+        if(village!=null) {
+            if(!isPersistenceRequired()) setPersistenceRequired();
+            if(!isLeashed() && (!hasHome() || !getHomePosition().equals(village.center()))) setHomeTo(village.center(),village.homeRadius());
+        } else if(!isLeashed() && hasHome()) clearHome();
+        return village;
+    }
+
+    @Override public boolean removeWhenFarAway(double distanceSquared) {
+        return !Config.HOBGOBLIN_DESPAWN_BLOCK.get() && !isPersistenceRequired() && !isLeashed() && !isWorshipping() && village()==null;
+    }
+
+    @Override public boolean hurtServer(ServerLevel level,DamageSource source,float amount) {
+        var village=village();
+        boolean child=isBaby();
+        boolean hurt=super.hurtServer(level,source,amount);
+        if(hurt && village!=null && source.getEntity() instanceof LivingEntity attacker) {
+            var data=GoblinVillageData.get(level);
+            data.attacked(village.center(),attacker.getUUID(),level.getGameTime());
+            if(child && attacker instanceof Player) data.adjust(village.center(),attacker.getUUID(),-3);
+        }
+        return hurt;
+    }
+
+    @Override public void die(DamageSource source) {
+        var village=village();
+        if(village!=null && level() instanceof ServerLevel level
+                && (source.getEntity() instanceof Enemy || (source.getEntity()==null && level.getNearestPlayer(this,16)!=null))) {
+            GoblinVillageData.get(level).blockBreeding(village.center(),level.getGameTime());
+        }
+        super.die(source);
+    }
+
+    @Override public void notifyTrade(MerchantOffer offer) {
+        super.notifyTrade(offer);
+        var village=village();
+        if(village!=null && getTradingPlayer()!=null && !getOffers().isEmpty() && offer==getOffers().getLast()) {
+            pendingTradePlayer=getTradingPlayer().getUUID();
+            pendingTradeCenter=village.center();
+            tradeDelay=40;
         }
     }
 
@@ -167,7 +339,9 @@ public class Goblin extends AbstractVillager {
 
     @Override
     public @Nullable AgeableMob getBreedOffspring(ServerLevel level, AgeableMob partner) {
-        return null;
+        Goblin child=WitcheryEntities.GOBLIN.get().create(level,EntitySpawnReason.BREEDING);
+        if(child!=null) child.setProfession(random.nextInt(5));
+        return child;
     }
 
     @Override
@@ -305,11 +479,20 @@ public class Goblin extends AbstractVillager {
     protected void addAdditionalSaveData(ValueOutput output) {
         super.addAdditionalSaveData(output);
         output.putInt("Profession", getProfession());
+        if(pendingTradePlayer!=null && pendingTradeCenter!=null && tradeDelay>0) {
+            output.store("PendingTradePlayer",UUIDUtil.CODEC,pendingTradePlayer);
+            output.store("PendingTradeCenter",BlockPos.CODEC,pendingTradeCenter);
+            output.putInt("TradeDelay",tradeDelay);
+        }
     }
 
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
         setProfession(input.getIntOr("Profession", 0));
+        if(input.getBooleanOr("PreventDespawn",false)) setPersistenceRequired();
+        pendingTradePlayer=input.read("PendingTradePlayer",UUIDUtil.CODEC).orElse(null);
+        pendingTradeCenter=input.read("PendingTradeCenter",BlockPos.CODEC).orElse(null);
+        tradeDelay=input.getIntOr("TradeDelay",0);
     }
 }

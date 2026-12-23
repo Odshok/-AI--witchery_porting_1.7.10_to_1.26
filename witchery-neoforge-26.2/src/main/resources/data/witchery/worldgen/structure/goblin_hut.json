@@ -1,0 +1,7 @@
+{
+  "type": "witchery:witch_building",
+  "building": "goblin_hut",
+  "biomes": "#witchery:independent_structures",
+  "step": "top_layer_modification",
+  "spawn_overrides": {}
+}

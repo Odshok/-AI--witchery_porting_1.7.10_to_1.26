@@ -23,6 +23,10 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class WitcheryComponents {
     public static final DeferredRegister<DataComponentType<?>> COMPONENTS = DeferredRegister.create(Registries.DATA_COMPONENT_TYPE, Witchery.MODID);
 
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<com.witcheryport.block.entity.MirrorBlockEntity.Link>> MIRROR_LINK =
+            COMPONENTS.register("mirror_link", () -> DataComponentType.<com.witcheryport.block.entity.MirrorBlockEntity.Link>builder()
+                    .persistent(com.witcheryport.block.entity.MirrorBlockEntity.Link.CODEC).build());
+
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> BARK_CHARGES = COMPONENTS.register("bark_charges",
             () -> DataComponentType.<Integer>builder().persistent(Codec.intRange(0, 8)).networkSynchronized(ByteBufCodecs.VAR_INT).build());
 

@@ -47,7 +47,7 @@ import net.minecraft.world.level.storage.ValueOutput;
  * A village guard: a robed watchman with a bow (or fists) who defends the villagers, hunting hostile mobs (not creepers) and
  * witch hunters, and guards the place it was made. Guard type 1 is the big fire guard: 2.34 blocks tall, fire immune, shoots
  * flaming arrows. 40 health, heals a point every few seconds while at peace, and never hurts or is hurt by hunters and other
- * guards. TODO: reputation of players with the village (villages are gone in 26.2), blood for vampires, door restrictions.
+ * guards. The village defender responds to shared village aggression and reputation. TODO: blood for vampires, door restrictions.
  */
 public class VillageGuard extends PathfinderMob implements RangedAttackMob {
     private static final EntityDataAccessor<Integer> DATA_TYPE = SynchedEntityData.defineId(VillageGuard.class, EntityDataSerializers.INT);
@@ -55,6 +55,7 @@ public class VillageGuard extends PathfinderMob implements RangedAttackMob {
     private final RangedAttackGoal rangedGoal = new RangedAttackGoal(this, 1.0, 20, 60, 15.0F);
     private final MeleeAttackGoal meleeGoal = new MeleeAttackGoal(this, 1.2, false);
     private int healTimer;
+    private final GoblinVillage.Tracker villageTracker = new GoblinVillage.Tracker();
 
     public VillageGuard(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
@@ -81,8 +82,28 @@ public class VillageGuard extends PathfinderMob implements RangedAttackMob {
         goalSelector.addGoal(10, new WaterAvoidingRandomStrollGoal(this, 0.7));
         goalSelector.addGoal(11, new LookAtPlayerGoal(this, Player.class, 8.0F));
         goalSelector.addGoal(12, new RandomLookAroundGoal(this));
+        targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this,LivingEntity.class,10,false,true,(target,level) -> threatensVillage(target)) {
+            @Override public boolean canContinueToUse() { return getTarget()!=null && threatensVillage(getTarget()) && super.canContinueToUse(); }
+        });
         targetSelector.addGoal(2, new HurtByTargetGoal(this, VillageGuard.class, WitchHunter.class));
         targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 0, false, true, (target, level) -> isThreat(target)));
+    }
+
+    private boolean threatensVillage(LivingEntity target) {
+        if (!(level() instanceof ServerLevel level) || target instanceof VillageGuard || target instanceof WitchHunter) return false;
+        var village=villageTracker.get(this);
+        if(village==null) return false;
+        var data=GoblinVillageData.get(level);
+        return data.isAggressor(village.center(),target.getUUID(),level.getGameTime())
+                || (target instanceof Player && data.reputation(village.center(),target.getUUID())<=-15);
+    }
+
+    @Override public void die(DamageSource source) {
+        var village=villageTracker.get(this);
+        if(village!=null && level() instanceof ServerLevel level && source.getEntity() instanceof Player player) {
+            GoblinVillageData.get(level).adjust(village.center(),player.getUUID(),-5);
+        }
+        super.die(source);
     }
 
     private static boolean isThreat(LivingEntity entity) {

@@ -16,6 +16,7 @@ import com.witcheryport.item.SpectralStoneItem;
 import com.witcheryport.registry.WitcheryComponents;
 import com.witcheryport.registry.WitcheryComponents.BoundEntity;
 import com.witcheryport.registry.WitcheryEffects;
+import com.witcheryport.registry.WitcheryDimensions;
 import com.witcheryport.ritual.ActiveRitual;
 import com.witcheryport.ritual.Rite;
 import com.witcheryport.ritual.RitualStep;
@@ -104,15 +105,14 @@ public final class MiscRites {
                             break;
                         }
                     }
-                    if (destinationLevel == null || destination == null) {
+                    if (destinationLevel == null || destination == null || WitcheryDimensions.blocksWaystone(level, destinationLevel)) {
                         return Result.ABORTED_REFUND;
                     }
                     boolean sent = false;
                     AABB area = new AABB(pos).inflate(radius);
                     for (Entity entity : level.getEntitiesOfClass(Entity.class, area, e -> e.position().distanceTo(Vec3.atCenterOf(pos)) < radius)) {
                         if (!isInhibited(entity)) {
-                            teleport(entity, destinationLevel, destination);
-                            sent = true;
+                            sent |= teleport(entity, destinationLevel, destination);
                         }
                     }
                     return sent ? Result.COMPLETED : Result.ABORTED_REFUND;
@@ -143,7 +143,8 @@ public final class MiscRites {
                             continue;
                         }
                         LivingEntity victim = com.witcheryport.item.Taglocks.find(level.getServer(), bound.id());
-                        if (victim == null) {
+                        if (victim == null || level.dimension() == WitcheryDimensions.SPIRIT_WORLD
+                                || victim.level().dimension() == WitcheryDimensions.SPIRIT_WORLD) {
                             ritual.sendMessage(level, "witchery.rite.victimnotfound");
                             return Result.ABORTED_REFUND;
                         }

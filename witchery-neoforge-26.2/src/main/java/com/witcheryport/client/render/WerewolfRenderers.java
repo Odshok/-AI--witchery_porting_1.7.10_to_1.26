@@ -27,7 +27,7 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
  */
 public final class WerewolfRenderers {
     public static final ModelLayerLocation WOLFMAN = new ModelLayerLocation(Identifier.fromNamespaceAndPath(Witchery.MODID, "wolfman"), "main");
-    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(Witchery.MODID, "textures/entity/wolfman.png");
+    static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(Witchery.MODID, "textures/entity/wolfman.png");
     private static final float LEAN = 0.4098033F;
 
     private WerewolfRenderers() {

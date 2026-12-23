@@ -1,3 +1,10 @@
 {
-   "parent" : "witchery:block/statuegoddess"
+  "parent": "witchery:block/statuegoddess",
+  "display": {
+    "gui": {
+      "rotation": [20, 200, 0],
+      "translation": [0, -3, 0],
+      "scale": [0.42, 0.42, 0.42]
+    }
+  }
 }

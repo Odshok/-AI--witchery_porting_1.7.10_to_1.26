@@ -1,0 +1,30 @@
+{
+  "ambient_light": 0.0,
+  "attributes": {
+    "minecraft:gameplay/bed_rule": {
+      "can_set_spawn": "never",
+      "can_sleep": "never",
+      "error_message": { "translate": "block.minecraft.bed.no_sleep" }
+    },
+    "minecraft:gameplay/respawn_anchor_works": false,
+    "minecraft:visual/sky_color": "#ff0000",
+    "minecraft:visual/fog_color": "#ff0000",
+    "minecraft:visual/cloud_color": "#00000000",
+    "minecraft:visual/star_brightness": 0.0,
+    "minecraft:visual/sun_angle": 0.0,
+    "minecraft:visual/moon_angle": 180.0
+  },
+  "coordinate_scale": 1.0,
+  "default_clock": "minecraft:overworld",
+  "has_ceiling": false,
+  "has_fixed_time": true,
+  "has_ender_dragon_fight": false,
+  "has_skylight": true,
+  "height": 256,
+  "infiniburn": "#minecraft:infiniburn_overworld",
+  "logical_height": 256,
+  "min_y": 0,
+  "monster_spawn_block_light_limit": 0,
+  "monster_spawn_light_level": 0,
+  "timelines": []
+}

@@ -116,6 +116,10 @@ public final class RubySlippers {
     }
 
     private static boolean travel(ServerPlayer player, Destination destination, int cost, boolean usingWaystone) {
+        if (WitcheryDimensions.blocksWaystone(player.level(), destination.level)) {
+            player.sendSystemMessage(Component.translatable("witchery.ruby_slippers.blocked").withStyle(ChatFormatting.RED));
+            return false;
+        }
         var previous = Infusions.get(player);
         if (!Infusions.acquire(player, previous.id(), cost, true)) {
             return false;

@@ -29,8 +29,11 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.wolf.Wolf;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
@@ -39,6 +42,7 @@ import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.level.BlockDropsEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
@@ -51,6 +55,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 @EventBusSubscriber(modid = Witchery.MODID)
 public final class WerewolfEvents {
     private static final long HOWL_COOLDOWN = 20L * 60;
+    private static final long BONE_FIND_COOLDOWN_MILLIS = 60_000L;
 
     private WerewolfEvents() {
     }
@@ -75,6 +80,46 @@ public final class WerewolfEvents {
         if (event.getEntity() instanceof ServerPlayer player && player.tickCount % 40 == 1 && WerewolfPlayer.isWerewolf(player)) {
             update(player);
         }
+    }
+
+    @SubscribeEvent
+    static void onPlayerPreTick(PlayerTickEvent.Pre event) {
+        Player player = event.getEntity();
+        if (player.hasData(WerewolfPlayer.STATE)) {
+            WerewolfPlayer.refreshFormDimensions(player);
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    static void onBlockDrops(BlockDropsEvent event) {
+        findBones(event, System.currentTimeMillis());
+    }
+
+    static void findBones(BlockDropsEvent event, long now) {
+        if (!(event.getBreaker() instanceof ServerPlayer player)
+                || WerewolfPlayer.form(player) != WerewolfPlayer.FORM_WOLF || WerewolfPlayer.level(player) < 3) {
+            return;
+        }
+        var drops = event.getDrops();
+        if (drops.size() != 1 || !drops.getFirst().getItem().is(Items.DIRT)) {
+            return;
+        }
+
+        Long lastFind = player.getExistingDataOrNull(WerewolfPlayer.LAST_BONE_FIND);
+        if (lastFind != null && now - lastFind <= BONE_FIND_COOLDOWN_MILLIS) {
+            return;
+        }
+        var random = player.getRandom();
+        if (random.nextInt(20) != 0) {
+            return;
+        }
+
+        ItemEntity dirt = drops.getFirst();
+        ItemStack bones = new ItemStack(Items.BONE, random.nextInt(5) == 0 ? 2 : 1);
+        ItemEntity find = new ItemEntity(event.getLevel(), dirt.getX(), dirt.getY(), dirt.getZ(), bones);
+        find.setDefaultPickUpDelay();
+        drops.add(find);
+        player.setData(WerewolfPlayer.LAST_BONE_FIND, now);
     }
 
     /** One cycle of a werewolf's life; public for the self test. */

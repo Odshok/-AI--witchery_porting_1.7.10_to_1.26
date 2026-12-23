@@ -494,10 +494,10 @@ public final class PoppetSelfTest {
 
             // black magic marks the player for the witch hunters one time in ten
             net.neoforged.neoforge.common.util.FakePlayer marked = vulnerable(level, VICTIM);
-            for (int i = 0; i < 200 && marked.getData(com.witcheryport.entity.WitchHunter.HUNTER_TRIGGER) <= 0L; i++) {
+            for (int i = 0; i < 200 && !marked.getData(com.witcheryport.entity.WitchHunter.HUNTER_TRIGGER).isPending(); i++) {
                 com.witcheryport.entity.WitchHunter.blackMagicPerformed(marked);
             }
-            check(failures, marked.getData(com.witcheryport.entity.WitchHunter.HUNTER_TRIGGER) > 0L, "black magic never marks the player");
+            check(failures, marked.getData(com.witcheryport.entity.WitchHunter.HUNTER_TRIGGER).isPending(), "black magic never marks the player");
         } finally {
             level.setBlockAndUpdate(lava, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
             for (var stray : level.getEntitiesOfClass(net.minecraft.world.entity.Entity.class, new net.minecraft.world.phys.AABB(pos).inflate(48),
