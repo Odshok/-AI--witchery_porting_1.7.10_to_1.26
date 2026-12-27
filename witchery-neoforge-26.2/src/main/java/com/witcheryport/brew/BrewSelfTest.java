@@ -24,6 +24,7 @@ import com.witcheryport.familiar.Familiar;
 import com.witcheryport.item.BrewBagItem;
 import com.witcheryport.item.BrewFuelItem;
 import com.witcheryport.registry.WitcheryBlocks;
+import com.witcheryport.registry.WitcheryCreativeTabs;
 import com.witcheryport.registry.WitcheryEffects;
 import com.witcheryport.registry.WitcheryEntities;
 import com.witcheryport.registry.WitcheryItems;
@@ -48,13 +49,17 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.LayeredCauldronBlock;
+import net.minecraft.world.level.block.LeverBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -96,6 +101,7 @@ public final class BrewSelfTest {
             actions(level, failures, spawned);
             clouds(level, failures, spawned);
             cursed(level, failures, player);
+            cursedLever(level, failures);
             rituals(level, failures, spawned, player);
             items(level, failures, spawned, player);
             cauldronGuide(level, failures);
@@ -532,6 +538,82 @@ public final class BrewSelfTest {
         level.getBlockState(button).useWithoutItem(level, player, hit);
         check(failures, "with no charges left the button is plain again", level.getBlockState(button).is(Blocks.STONE_BUTTON));
         player.removeAllEffects();
+    }
+
+    private static void cursedLever(ServerLevel level, List<String> failures) {
+        BlockPos pos = spot(96);
+        List<Integer> signalAtEffect = new ArrayList<>();
+        FakePlayer player = new FakePlayer(level, new GameProfile(UUID.randomUUID(), "WitcheryLever")) {
+            @Override
+            protected void onEffectAdded(MobEffectInstance effect, Entity source) {
+                super.onEffectAdded(effect, source);
+                if (effect.getEffect().equals(MobEffects.SPEED)) {
+                    signalAtEffect.add(level.getSignal(pos, Direction.EAST));
+                }
+            }
+        };
+        BlockState plain = Blocks.LEVER.defaultBlockState().setValue(LeverBlock.FACE, AttachFace.WALL)
+                .setValue(LeverBlock.FACING, Direction.EAST).setValue(LeverBlock.POWERED, true);
+        level.setBlockAndUpdate(pos.west(), Blocks.STONE.defaultBlockState());
+        level.setBlockAndUpdate(pos, plain);
+        BrewData brew = new BrewData(withCapacity("minecraft:zombie_head", "minecraft:sugar"), 0);
+        throwAtLever(level, pos, brew);
+        throwAtLever(level, pos, brew);
+        BlockState cursed = level.getBlockState(pos);
+        if (!(level.getBlockEntity(pos) instanceof CursedBlocks.Curse curse) || !cursed.is(block("clever"))) {
+            failures.add("triggered brew projectile did not curse a wall lever");
+            return;
+        }
+        check(failures, "cursing preserves the powered wall lever and adds two charges",
+                curse.getCount() == 2 && cursed.getValue(LeverBlock.FACE) == AttachFace.WALL
+                        && cursed.getValue(LeverBlock.FACING) == Direction.EAST && cursed.getDirectSignal(level, pos, Direction.EAST) == 15);
+        var tab = WitcheryCreativeTabs.MAIN.get();
+        tab.buildContents(new CreativeModeTab.ItemDisplayParameters(level.enabledFeatures(), true, level.registryAccess()));
+        check(failures, "picking the cursed lever yields a vanilla lever", cursed.getCloneItemStack(level, pos, false).is(Items.LEVER));
+        check(failures, "the cursed lever is absent from the creative tab",
+                tab.getSearchTabDisplayItems().stream().noneMatch(stack -> stack.is(block("clever").asItem())));
+        player.snapTo(Vec3.atBottomCenterOf(pos.east()));
+        var hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.EAST, pos, false);
+        cursed.useWithoutItem(level, player, hit);
+        BlockState off = level.getBlockState(pos);
+        check(failures, "first click applies the brew and leaves an off cursed lever",
+                player.hasEffect(MobEffects.SPEED) && off.is(block("clever"))
+                        && off.getSignal(level, pos, Direction.EAST) == 0 && curse.getCount() == 1);
+        player.removeAllEffects();
+        var saved = curse.saveWithFullMetadata(level.registryAccess());
+        level.removeBlockEntity(pos);
+        var restored = BlockEntity.loadStatic(pos, off, saved, level.registryAccess());
+        if (!(restored instanceof CursedBlocks.Curse remaining)) {
+            failures.add("cursed lever did not reload its charge");
+            return;
+        }
+        level.setBlockEntity(remaining);
+        off.useWithoutItem(level, player, hit);
+        check(failures, "last saved charge applies the effect and returns the original powered lever",
+                player.hasEffect(MobEffects.SPEED) && level.getBlockState(pos).equals(plain)
+                        && level.getBlockState(pos).getDirectSignal(level, pos, Direction.EAST) == 15 && level.getBlockEntity(pos) == null);
+        check(failures, "redstone switches before each charge applies its effect", signalAtEffect.equals(List.of(0, 15)));
+        player.removeAllEffects();
+        level.getBlockState(pos).useWithoutItem(level, player, hit);
+        check(failures, "the plain lever toggles without another effect", !player.hasEffect(MobEffects.SPEED)
+                && level.getBlockState(pos).equals(plain.setValue(LeverBlock.POWERED, false)));
+
+        throwAtLever(level, pos, brew);
+        level.destroyBlock(pos, true, player);
+        var drops = level.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(1.0));
+        check(failures, "breaking a charged lever drops only one vanilla lever",
+                level.isEmptyBlock(pos) && drops.size() == 1 && ItemStack.matches(drops.getFirst().getItem(), new ItemStack(Items.LEVER))
+                        && !player.hasEffect(MobEffects.SPEED));
+        drops.forEach(Entity::discard);
+    }
+
+    private static void throwAtLever(ServerLevel level, BlockPos pos, BrewData brew) {
+        ItemStack bottle = Brewing.bottle(brew, item("brewbottle"));
+        var projectile = new ThrownBrew(level, Vec3.atCenterOf(pos.east(2)), bottle);
+        projectile.setDeltaMovement(-0.75, 0, 0);
+        if (!level.addFreshEntity(projectile)) throw new IllegalStateException("triggered brew projectile did not spawn");
+        for (int tick = 0; tick < 8 && projectile.isAlive(); tick++) level.tickNonPassenger(projectile);
+        if (!projectile.isRemoved()) projectile.discard();
     }
 
     // ---------------------------------------------------------------- ritual brews

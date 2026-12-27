@@ -1,0 +1,79 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "witchery:block/leechchest",
+    "all": "witchery:block/leechchest"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0,
+        1
+      ],
+      "to": [
+        15,
+        9,
+        15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3.5,
+            3.5,
+            7,
+            5.75
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            0,
+            3.5,
+            3.5,
+            5.75
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            10.5,
+            3.5,
+            14,
+            5.75
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            7,
+            3.5,
+            10.5,
+            5.75
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            3.5,
+            0,
+            7,
+            3.5
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            7,
+            3.5,
+            10.5,
+            0
+          ],
+          "texture": "#all"
+        }
+      }
+    }
+  ]
+}

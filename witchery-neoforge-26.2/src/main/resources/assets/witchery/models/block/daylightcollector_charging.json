@@ -1,0 +1,6 @@
+{
+  "textures": {
+    "cross": "witchery:block/daylightcollector1"
+  },
+  "parent": "witchery:block/daylightcollector"
+}

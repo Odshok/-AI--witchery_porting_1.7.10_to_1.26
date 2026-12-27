@@ -88,8 +88,16 @@ public class SlurpBlock extends BaseEntityBlock {
         }
 
         static void serverTick(Level level, BlockPos pos, BlockState state, Entity slurp) {
+            if (slurp.isRemoved()) {
+                return;
+            }
             if (++slurp.ticks >= slurp.timeout) {
-                level.setBlock(pos, slurp.saved, 3);
+                if (level.getBlockEntity(pos) == slurp) {
+                    level.setBlock(pos, slurp.saved, 3);
+                }
+            } else {
+                // Persist elapsed loaded time even if nothing else in the chunk changes.
+                level.blockEntityChanged(pos);
             }
         }
 

@@ -29,6 +29,9 @@ public final class WitcheryStructures {
     public static final DeferredHolder<StructurePlacementType<?>, StructurePlacementType<IndependentPlacement>> INDEPENDENT_PLACEMENT =
             PLACEMENTS.register("independent_grid", () -> () -> IndependentPlacement.CODEC);
 
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> WALL_GENERATOR_PIECE =
+            PIECES.register("wallgen", () -> (StructurePieceType.ContextlessType) VillageWallSelection.Piece::new);
+
     private WitcheryStructures() {}
 
     public static void register(IEventBus bus) {

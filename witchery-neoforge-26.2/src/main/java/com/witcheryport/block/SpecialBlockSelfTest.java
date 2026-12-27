@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.UUID;
 
 import com.mojang.authlib.GameProfile;
+import com.witcheryport.block.entity.BarrierBlockEntity;
 import com.witcheryport.block.entity.GrassperBlockEntity;
 import com.witcheryport.block.entity.OwnedBlockEntity;
 import com.witcheryport.power.PowerSources;
@@ -90,6 +91,7 @@ public final class SpecialBlockSelfTest {
             iceFenceConnections(level, failures);
             woodFenceConnections(level, failures);
             ritualBlockOcclusion(level, failures);
+            barrier(level, failures);
         } catch (RuntimeException e) {
             failures.add("exception " + e);
             com.witcheryport.Witchery.LOGGER.error("Block self-test", e);
@@ -112,6 +114,29 @@ public final class SpecialBlockSelfTest {
 
     private static Block block(String name) {
         return WitcheryBlocks.ALL.get(name).get();
+    }
+
+    private static void barrier(ServerLevel level, List<String> failures) {
+        BlockPos pos = spot(59).above(10);
+        BlockPos wall = pos.east();
+        level.setBlockAndUpdate(wall, block("force").defaultBlockState());
+        var owner = new FakePlayer(level, OWNER);
+        var stranger = new FakePlayer(level, STRANGER);
+        BarrierBlock.place(level, pos, 3, true, owner.getUUID(), false);
+        var state = level.getBlockState(pos);
+        var entity = (BarrierBlockEntity) level.getBlockEntity(pos);
+        check(failures, "barrier passes its owner and blocks a stranger",
+                state.getCollisionShape(level, pos, CollisionContext.of(owner)).isEmpty()
+                        && !state.getCollisionShape(level, pos, CollisionContext.of(stranger)).isEmpty());
+        BarrierBlockEntity.serverTick(level, pos, state, entity);
+        BarrierBlock.place(level, pos, 2, false, owner.getUUID(), true);
+        check(failures, "renewed mob barrier lets a stranger through",
+                state.getCollisionShape(level, pos, CollisionContext.of(stranger)).isEmpty()
+                        && !state.getCollisionShape(level, pos).isEmpty());
+        BarrierBlockEntity.serverTick(level, pos, state, entity);
+        check(failures, "renewed barrier survives until the last tick", level.getBlockState(pos).is(block("barrier")));
+        BarrierBlockEntity.serverTick(level, pos, state, entity);
+        check(failures, "only the expiring barrier disappears", level.isEmptyBlock(pos) && level.getBlockState(wall).is(block("force")));
     }
 
     private static BlockPos spot(int x) {

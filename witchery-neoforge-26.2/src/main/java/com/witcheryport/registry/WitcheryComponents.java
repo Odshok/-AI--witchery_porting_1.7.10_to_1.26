@@ -63,6 +63,11 @@ public final class WitcheryComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<BoundEntity>> BOUND_ENTITY = COMPONENTS.register("bound_entity",
             () -> DataComponentType.<BoundEntity>builder().persistent(BoundEntity.CODEC).networkSynchronized(BoundEntity.STREAM_CODEC.cast()).build());
 
+    public static final Codec<List<BoundEntity>> LEECH_VISITORS_CODEC = BoundEntity.CODEC.listOf(0, 3);
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<List<BoundEntity>>> LEECH_VISITORS =
+            COMPONENTS.register("leech_visitors", () -> DataComponentType.<List<BoundEntity>>builder()
+                    .persistent(LEECH_VISITORS_CODEC).build());
+
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Identifier>> TAGLOCK_CREATURE_TYPE = COMPONENTS.register("taglock_creature_type",
             () -> DataComponentType.<Identifier>builder().persistent(Identifier.CODEC).networkSynchronized(Identifier.STREAM_CODEC).build());
 

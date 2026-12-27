@@ -26,8 +26,7 @@ import net.minecraft.world.entity.npc.villager.Villager;
  * The curse of the wolf and its cure, on the creature whose hair is in the sacrificed taglock kit. Both need a full moon,
  * a six-witch coven and a cat familiar that masters curses. The curse turns a villager into an infectious werevillager;
  * the cure turns a werevillager or a wolfman back into the plain villager. The curse alerts witch
- * hunters; three anti-voodoo protections of the victim turn it away (the rite is refunded). TODO: protection by hunter
- * clothes and area markers.
+ * hunters; hunter clothes or three anti-voodoo protections of the victim turn it away (the rite is refunded).
  */
 public class WolfCurseRite implements Rite {
     /** Anti-voodoo protections a victim needs to turn the curse away (legacy 3). */
@@ -88,7 +87,9 @@ public class WolfCurseRite implements Rite {
         if (curse) {
             net.minecraft.server.level.ServerPlayer master = ritual.getInitiatingPlayer(level);
             com.witcheryport.entity.WitchHunter.blackMagicPerformed(master);
+            // The directed-marker rule is specific to CurseCreatureRite.
             if (com.witcheryport.poppet.Poppets.hunterCurseProtection(victim)) {
+                ritual.sendMessage(level, "witchery.rite.blackmagicdampening");
                 return false;
             }
             if (com.witcheryport.poppet.Poppets.voodooProtection(master, null, victim, VOODOO_STRENGTH)) {

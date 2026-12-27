@@ -10,6 +10,8 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
+import com.witcheryport.block.entity.LeechChestBlockEntity;
 
 /** Collects a hair of a creature (right-click it); curse rituals use the bound kit to find their victim. */
 public class TaglockKitItem extends ScryingItem {
@@ -30,6 +32,26 @@ public class TaglockKitItem extends ScryingItem {
         }
         if (!player.level().isClientSide()) {
             bind(stack, player, hand, target);
+        }
+        return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    public InteractionResult onItemUseFirst(ItemStack stack, UseOnContext context) {
+        Player player = context.getPlayer();
+        if (player == null || !context.getLevel().getBlockState(context.getClickedPos())
+                .is(com.witcheryport.registry.WitcheryBlocks.ALL.get("leechchest").get())) {
+            return InteractionResult.PASS;
+        }
+        if (context.getLevel() instanceof net.minecraft.server.level.ServerLevel level) {
+            LivingEntity victim = level.getBlockEntity(context.getClickedPos()) instanceof LeechChestBlockEntity chest
+                    ? chest.takeTaglock(level, player) : null;
+            if (victim != null) {
+                bind(stack, player, context.getHand(), victim);
+            } else {
+                level.playSound(null, player.blockPosition(), net.minecraft.sounds.SoundEvents.NOTE_BLOCK_SNARE.value(),
+                        net.minecraft.sounds.SoundSource.PLAYERS, 1.0F, 1.0F);
+            }
         }
         return InteractionResult.SUCCESS;
     }
@@ -58,6 +80,7 @@ public class TaglockKitItem extends ScryingItem {
     private static void bind(ItemStack stack, Player player, InteractionHand hand, LivingEntity target) {
         ItemStack bound = stack.split(1);
         bound.set(WitcheryComponents.BOUND_ENTITY.get(), new BoundEntity(target.getUUID(), target.getName().getString()));
+        bound.remove(WitcheryComponents.TAGLOCK_CREATURE_TYPE.get());
         if (!(target instanceof Player) && !target.hasCustomName()) {
             bound.set(WitcheryComponents.TAGLOCK_CREATURE_TYPE.get(), EntityType.getKey(target.getType()));
         }

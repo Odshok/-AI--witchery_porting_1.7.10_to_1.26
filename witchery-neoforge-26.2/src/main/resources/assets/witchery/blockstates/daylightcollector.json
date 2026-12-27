@@ -1,7 +1,52 @@
 {
-   "variants" : {
-      "" : {
-         "model" : "witchery:block/daylightcollector"
-      }
-   }
+  "variants": {
+    "charge=0": {
+      "model": "witchery:block/daylightcollector"
+    },
+    "charge=1": {
+      "model": "witchery:block/daylightcollector_charging"
+    },
+    "charge=2": {
+      "model": "witchery:block/daylightcollector_charging"
+    },
+    "charge=3": {
+      "model": "witchery:block/daylightcollector_charging"
+    },
+    "charge=4": {
+      "model": "witchery:block/daylightcollector_charging"
+    },
+    "charge=5": {
+      "model": "witchery:block/daylightcollector_charging"
+    },
+    "charge=6": {
+      "model": "witchery:block/daylightcollector_charging"
+    },
+    "charge=7": {
+      "model": "witchery:block/daylightcollector_charging"
+    },
+    "charge=8": {
+      "model": "witchery:block/daylightcollector_charging"
+    },
+    "charge=9": {
+      "model": "witchery:block/daylightcollector_charging"
+    },
+    "charge=10": {
+      "model": "witchery:block/daylightcollector_charging"
+    },
+    "charge=11": {
+      "model": "witchery:block/daylightcollector_charging"
+    },
+    "charge=12": {
+      "model": "witchery:block/daylightcollector_charging"
+    },
+    "charge=13": {
+      "model": "witchery:block/daylightcollector_charging"
+    },
+    "charge=14": {
+      "model": "witchery:block/daylightcollector_charging"
+    },
+    "charge=15": {
+      "model": "witchery:block/daylightcollector_ready"
+    }
+  }
 }

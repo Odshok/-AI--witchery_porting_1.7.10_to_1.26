@@ -105,6 +105,8 @@ public final class WitcheryBlocks {
         FACTORIES.put("kettle", KettleBlock::new);
         FACTORIES.put("cauldron", CauldronBlock::new);
         FACTORIES.put("brazier", com.witcheryport.block.BrazierBlock::new);
+        FACTORIES.put("wallgen", com.witcheryport.block.WallGeneratorBlock::new);
+        PROPERTIES.put("wallgen", p -> p.strength(-1, 9999).noCollision().noOcclusion().noLootTable().pushReaction(PushReaction.BLOCK));
         FACTORIES.put("slurp", com.witcheryport.block.SlurpBlock::new);
         FACTORIES.put("brewgas", p -> new com.witcheryport.block.BrewCloudBlock(p, true));
         FACTORIES.put("brewliquid", p -> new com.witcheryport.block.BrewCloudBlock(p, false));
@@ -143,7 +145,7 @@ public final class WitcheryBlocks {
         PROPERTIES.put("wolftrap", p -> trapProperties.apply(p).noLootTable());
         FACTORIES.put("bloodcrucible", com.witcheryport.block.BloodCrucibleBlock::new);
         PROPERTIES.put("bloodcrucible", p -> p.strength(2.5F).noOcclusion().sound(SoundType.STONE));
-        FACTORIES.put("daylightcollector", com.witcheryport.block.ShapedBlock.shaped(3.2, 0, 3.2, 12.8, 12.8, 12.8));
+        FACTORIES.put("daylightcollector", com.witcheryport.block.DaylightCollectorBlock::new);
         PROPERTIES.put("daylightcollector", p -> p.strength(3.5F).noOcclusion().sound(SoundType.METAL));
         FACTORIES.put("garlicgarland", com.witcheryport.block.GarlicGarlandBlock::new);
         PROPERTIES.put("garlicgarland", p -> p.strength(0.2F).noCollision().noOcclusion().sound(SoundType.GRASS));
@@ -156,7 +158,7 @@ public final class WitcheryBlocks {
                 return fetish.equals("witchsladder") ? p.noCollision() : p;
             });
         }
-        FACTORIES.put("leechchest", com.witcheryport.block.ShapedBlock.shapedFacing(1, 0, 1, 15, 14, 15));
+        FACTORIES.put("leechchest", com.witcheryport.block.LeechChestBlock::new);
         PROPERTIES.put("leechchest", p -> p.strength(25.0F).noOcclusion().sound(SoundType.STONE));
         FACTORIES.put("mirrorblock", p -> new com.witcheryport.block.MirrorBlock(p, false));
         FACTORIES.put("mirrorblock2", p -> new com.witcheryport.block.MirrorBlock(p, true));
@@ -298,8 +300,10 @@ public final class WitcheryBlocks {
         PROPERTIES.put("dreamcatcher", p -> p.strength(1.0F).noCollision().noOcclusion().noLootTable().sound(SoundType.WOOD).pushReaction(PushReaction.DESTROY));
         for (String statue : new String[] {"decursedirected", "decurseteleport"}) {
             FACTORIES.put(statue, com.witcheryport.block.DecurseStatueBlock::new);
-            PROPERTIES.put(statue, p -> p.strength(1.5F).noOcclusion());
+            PROPERTIES.put(statue, p -> p.strength(2.5F, 9999).requiresCorrectToolForDrops().noOcclusion());
         }
+        FACTORIES.put("statuegoddess", com.witcheryport.block.GoddessStatueBlock::new);
+        PROPERTIES.put("statuegoddess", p -> p.strength(2.5F, 1000).requiresCorrectToolForDrops().noOcclusion());
 
         FACTORIES.put("spiritportal", com.witcheryport.block.SpiritPortalBlock::new);
         PROPERTIES.put("spiritportal", p -> p.noCollision().noOcclusion().noLootTable().strength(-1.0F)

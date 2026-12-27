@@ -41,6 +41,11 @@ public class Config {
                     "witchery:ingredient_bookburning", "witchery:bookbiomes2", "witchery:cauldronbook",
                     "Thaumcraft:ItemThaumonomicon", "TConstruct:manualBook", "TConstruct:manualBook,1",
                     "TConstruct:manualBook,2", "TConstruct:manualBook,3"), () -> "", o -> o instanceof String);
+    public static final ModConfigSpec.IntValue TOWN_WALL_MODE = BUILDER
+            .comment("Village wall allowance: 0 disabled, 1 random (0-1), 2 always eligible (one per village).")
+            .worldRestart().defineInRange("townWallMode", 1, 0, 2);
+    public static final ModConfigSpec.IntValue TOWN_WALL_WEIGHT = BUILDER
+            .worldRestart().defineInRange("townWallWeight", 100, 0, 1000);
     public static final ModConfigSpec.IntValue TOWN_KEEP_MODE = BUILDER
             .comment("Village keep allowance: 0 disabled, 1 random (0–1), 2 always eligible (one per village).")
             .worldRestart().defineInRange("townKeepMode", 1, 0, 2);
@@ -67,6 +72,17 @@ public class Config {
 
     public static final ModConfigSpec.BooleanValue ALLOW_DEATH_ITEM_RECOVERY_RITE = BUILDER
             .define("allowDeathItemRecoveryRite", true);
+    public static final ModConfigSpec.BooleanValue ALLOW_STATUE_GODDESS_RECIPE = BUILDER
+            .comment("Enable crafting the Statue of the Goddess. Restart the world to apply.")
+            .worldRestart().define("allowStatueGoddessRecipe", false);
+    public static final ModConfigSpec.BooleanValue DECURSE_DIRECTED_ENABLED = BUILDER
+            .define("decurseDirectedEnabled", false);
+    public static final ModConfigSpec.BooleanValue DECURSE_TELEPORT_PULL_ENABLED = BUILDER
+            .define("decurseTeleportPullEnabled", false);
+    public static final ModConfigSpec.IntValue DECURSE_DIRECTED_PROTECT_RADIUS = BUILDER
+            .defineInRange("decurseDirectedProtectRadius", 32, 0, 128);
+    public static final ModConfigSpec.IntValue DECURSE_TELEPORT_PULL_PROTECT_RADIUS = BUILDER
+            .defineInRange("decurseTeleportPullProtectRadius", 32, 0, 128);
 
     public static final ModConfigSpec.BooleanValue RESPECT_OTHER_DEATH_CHEST_MODS = BUILDER
             .define("respectOtherDeathChestMods", true);

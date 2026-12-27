@@ -10,6 +10,7 @@ import com.witcheryport.block.entity.AltarBlockEntity;
 import com.witcheryport.block.entity.CircleBlockEntity;
 import com.witcheryport.brew.BrewData;
 import com.witcheryport.brew.Brewing;
+import com.witcheryport.brew.EffectModifiers;
 import com.witcheryport.item.Taglocks;
 import com.witcheryport.registry.WitcheryBlocks;
 import com.witcheryport.registry.WitcheryBlockEntities;
@@ -40,7 +41,10 @@ import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DispenserBlock;
+import net.minecraft.world.level.block.LiquidBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.DispenserBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.AABB;
@@ -165,6 +169,54 @@ public final class BlockEightSelfTest {
         check(level.getBlockEntity(water) == hole, "water remains held for the full ten-second block effect");
         ticker.tick(level, water, state, hole);
         check(level.getBlockState(water).is(Blocks.WATER), "water returns after 200 ticks");
+        liquidHold(at.offset(8, 3, -9), Blocks.WATER.defaultBlockState(), "minecraft:sand");
+        liquidHold(at.offset(8, 3, 7), Blocks.LAVA.defaultBlockState(), "minecraft:cobblestone");
+    }
+
+    private void liquidHold(BlockPos source, BlockState liquid, String ingredient) {
+        BlockPos flow = source.east();
+        BlockPos replaced = source.west();
+        BlockState flowing = liquid.setValue(LiquidBlock.LEVEL, 4);
+        level.setBlockAndUpdate(source, liquid);
+        level.setBlockAndUpdate(flow, flowing);
+        level.setBlockAndUpdate(replaced, liquid);
+        List<String> brew = List.of("minecraft:nether_wart", ingredient);
+        var modifiers = new EffectModifiers(1.0, 1.0, false, Vec3.atCenterOf(source), null);
+        Brewing.applyToBlock(level, source, Direction.UP, 1, brew, modifiers);
+        BlockState cavity = level.getBlockState(source);
+        var type = WitcheryBlockEntities.SLURP.get();
+        var ticker = cavity.getTicker(level, type);
+        check(ticker != null && level.getFluidState(source).isEmpty() && level.getFluidState(flow).isEmpty()
+                && cavity.getCollisionShape(level, source).isEmpty(), "source and flow become passable dry holes for " + liquid);
+        var first = level.getBlockEntity(source, type).orElseThrow();
+        var stream = level.getBlockEntity(flow, type).orElseThrow();
+        var obsolete = level.getBlockEntity(replaced, type).orElseThrow();
+        for (int i = 0; i < 70; i++) {
+            ticker.tick(level, source, cavity, first);
+            ticker.tick(level, flow, cavity, stream);
+            ticker.tick(level, replaced, cavity, obsolete);
+        }
+        Brewing.applyToBlock(level, source, Direction.UP, 1, brew, modifiers);
+        var saved = stream.saveWithFullMetadata(level.registryAccess());
+        level.removeBlockEntity(flow);
+        var restored = (SlurpBlock.Entity) BlockEntity.loadStatic(flow, cavity, saved, level.registryAccess());
+        check(restored != null, "reload flowing liquid hole for " + liquid);
+        level.setBlockEntity(restored);
+
+        for (int i = 70; i < 199; i++) {
+            ticker.tick(level, source, cavity, first);
+            ticker.tick(level, flow, cavity, restored);
+            ticker.tick(level, replaced, cavity, obsolete);
+        }
+        check(level.getBlockState(source).equals(cavity) && level.getBlockState(flow).equals(cavity),
+                "repeated brew and reload preserve the original duration for " + liquid);
+        level.setBlockAndUpdate(replaced, Blocks.STONE.defaultBlockState());
+        ticker.tick(level, replaced, cavity, obsolete);
+        ticker.tick(level, source, cavity, first);
+        ticker.tick(level, flow, cavity, restored);
+        check(level.getBlockState(source).equals(liquid) && level.getBlockState(flow).equals(flowing),
+                "timeout restores the exact source and flow states for " + liquid);
+        check(level.getBlockState(replaced).is(Blocks.STONE), "expired slurp leaves the replacement in place for " + liquid);
     }
 
     private void binding(BlockPos at) {

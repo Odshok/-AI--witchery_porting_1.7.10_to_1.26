@@ -45,8 +45,13 @@ $statueState = Get-Content (Join-Path $assets 'blockstates/statuegoddess.json') 
 $statueItem = Get-Content (Join-Path $assets 'items/statuegoddess.json') -Raw | ConvertFrom-Json
 $itemModelPath = $statueItem.model.model.Replace('witchery:', '')
 $itemModel = Get-Content (Join-Path $assets "models/$itemModelPath.json") -Raw | ConvertFrom-Json
-if ($itemModel.parent -ne $statueState.variants[''].model) {
-    throw 'The goddess statue item must show the same statue as the placed block.'
+$rotation = 0
+foreach ($direction in 'north', 'east', 'south', 'west') {
+    $variant = $statueState.variants["facing=$direction"]
+    if ($itemModel.parent -ne $variant.model -or [int]$variant.y -ne $rotation) {
+        throw "The goddess statue facing $direction must show the item model's statue with the correct rotation."
+    }
+    $rotation += 90
 }
 $statueModelPath = $itemModel.parent.Replace('witchery:', '')
 $statue = Get-Content (Join-Path $assets "models/$statueModelPath.json") -Raw | ConvertFrom-Json

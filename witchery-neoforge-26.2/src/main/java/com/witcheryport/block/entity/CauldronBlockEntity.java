@@ -225,7 +225,12 @@ public class CauldronBlockEntity extends BlockEntity {
             }
             default -> {
                 // the ritual ingredient comes back out and the brew waits
-                fail(level, pos, status == BrewRitual.Status.FAILED_DISTANCE ? 0x00A800 : 0x880088);
+                int color = switch (status) {
+                    case FAILED_DISTANCE -> 0x00A800;
+                    case FAILED_INVALID_CIRCLES -> 0x880000;
+                    default -> 0x880088;
+                };
+                fail(level, pos, color);
                 List<String> items = new ArrayList<>(brew.items());
                 items.remove(items.size() - 1);
                 brew = new BrewData(items, brew.color());

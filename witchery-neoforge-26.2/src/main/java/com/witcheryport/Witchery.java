@@ -36,6 +36,7 @@ public class Witchery {
         com.witcheryport.worldgen.WitcheryStructures.register(modEventBus);
         com.witcheryport.registry.WitcheryVillagers.register(modEventBus);
         com.witcheryport.registry.WitcheryRecipes.SERIALIZERS.register(modEventBus);
+        com.witcheryport.registry.WitcheryRecipes.CONDITIONS.register(modEventBus);
         com.witcheryport.curse.Curses.ATTACHMENTS.register(modEventBus);
         com.witcheryport.coven.Coven.ATTACHMENTS.register(modEventBus);
         com.witcheryport.brew.BrewSkill.ATTACHMENTS.register(modEventBus);

@@ -10,6 +10,7 @@ import com.witcheryport.infusion.Infusions;
 import com.witcheryport.infusion.OtherwherePowers;
 import com.witcheryport.registry.WitcheryBlockEntities;
 import com.witcheryport.registry.WitcheryBlocks;
+import com.witcheryport.registry.WitcheryCreativeTabs;
 import com.witcheryport.registry.WitcheryDimensions;
 
 import net.minecraft.commands.CommandSourceStack;
@@ -25,6 +26,7 @@ import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEnderpearl;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
@@ -59,6 +61,7 @@ public final class TormentSelfTest {
         try {
             check(!maze.isBrightOutside(), "fixed time");
             testChest(maze);
+            mazeMaterials(maze);
             int hash = 1;
             for (int y = 10; y <= 85; y += 15) hash = hash * 31 + floor(maze, y);
             home.setBlockAndUpdate(HOME.below(), Blocks.STONE.defaultBlockState());
@@ -168,6 +171,19 @@ public final class TormentSelfTest {
         } finally {
             if (maze.getBlockEntity(pos) instanceof ChestBlockEntity chest) chest.clearContent();
             maze.removeBlock(pos, false);
+        }
+    }
+
+    private static void mazeMaterials(ServerLevel level) {
+        var tab = WitcheryCreativeTabs.MAIN.get();
+        tab.buildContents(new CreativeModeTab.ItemDisplayParameters(level.enabledFeatures(), true, level.registryAccess()));
+        for (BlockPos pos : new BlockPos[]{new BlockPos(-23, 10, 6), new BlockPos(8, 9, 8)}) {
+            var state = level.getBlockState(pos);
+            var block = state.getBlock();
+            check(!state.getCollisionShape(level, pos).isEmpty(), "maze block collision " + block);
+            check(state.getDestroySpeed(level, pos) < 0 && Block.getDrops(state, level, pos, null).isEmpty(), "unbreakable without loot " + block);
+            check(state.getCloneItemStack(level, pos, true).isEmpty()
+                    && tab.getSearchTabDisplayItems().stream().noneMatch(stack -> stack.is(block.asItem())), "pick and creative exclusion " + block);
         }
     }
 

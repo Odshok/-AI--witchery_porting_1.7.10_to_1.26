@@ -44,7 +44,7 @@ for (const [key, original] of Object.entries(english)) {
 for (const file of readdirSync(java, { recursive: true }).filter(name => name.endsWith('.java'))) {
     const source = readFileSync(new URL(file.replaceAll('\\', '/'), java), 'utf8');
     for (const [, key] of source.matchAll(/\btranslatable\(\s*"([^"]+)"\s*[,)]/g)) {
-        if ((key.startsWith('witchery.') || key.includes('.witchery.')) && !Object.hasOwn(english, key)) {
+        if ((key.startsWith('witchery.') || key.includes('.witchery.') || key.startsWith('tile.witcheryStatusGoddess.')) && !Object.hasOwn(english, key)) {
             failures.push(`${file}: undefined translation key ${key}`);
         }
     }

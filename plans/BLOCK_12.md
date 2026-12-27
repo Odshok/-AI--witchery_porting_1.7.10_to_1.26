@@ -27,7 +27,7 @@ if ($step) { $parts[0], $step } else { 'Все шаги отмечены вып�
 
 ## 12.1. Дневной коллектор
 
-- [ ] Зарядить кварцевую сферу и получить солнечную гранату. **К61**.
+- [x] Зарядить кварцевую сферу и получить солнечную гранату. **К61**. 2026-12-23: `blocks daylight`, `blocks selftest`, `block8 selftest`, выгрузка/загрузка и сборка прошли; ручная проверка открыта. Следующий шаг — 12.2.
 
 **Где смотреть.** О/blocks/BlockDaylightCollector, О/WitcheryRecipes, П/registry/WitcheryBlocks, П/entity/ThrownBrew, П/vampire/VampireEvents.sunBurst. Уже есть оба рецепта в Д/recipe/`craft_daylightcollector_1.json` и `craft_ingredient_quartzsphere_1.json`, предмет `sungrenade` и три текстуры А/textures/block/`daylightcollector{,1,2}.png`.
 
@@ -39,7 +39,7 @@ if ($step) { $parts[0], $step } else { 'Все шаги отмечены вып�
 
 ## 12.2. Сундук-пиявка и инвентарь
 
-- [ ] Открыть самостоятельный сундук на 27 слотов, сохранить вещи и обе мутации. **К62**.
+- [x] Открыть самостоятельный сундук на 27 слотов, сохранить вещи и обе мутации. **К62**. 2026-12-23: `blocks leech inventory`, `mutation selftest`, `blocks selftest`, выгрузка/загрузка и сборка прошли; ручная проверка открыта. Следующий шаг - 12.3.
 
 **Где смотреть.** О/blocks/BlockLeechChest (`getInventory`, `func_149727_a`, `func_70302_i_`, сохранение), О/item/ItemMutator.isMutatableLeechChest, П/block/RefillingChestBlock, П/item/MutatorItem и MutationSelfTest. В порте `leechchest` пока только направленная форма.
 
@@ -51,7 +51,7 @@ if ($step) { $parts[0], $step } else { 'Все шаги отмечены вып�
 
 ## 12.3. Посетители сундука и таглок
 
-- [ ] Получить образец другого игрока и перенести историю вместе с сундуком. **К63**.
+- [x] Получить образец другого игрока и перенести историю вместе с сундуком. **К63**. 2026-12-23: `blocks leech taglock`, `blocks leech save` / `resume`, `poppet selftest`, `divination selftest`, `mutation selftest` и сборка прошли; ручная проверка открыта. Следующий шаг — 12.4.
 
 **Где смотреть.** О/blocks/BlockLeechChest (`storePlayer`, `popUserExcept`, `WITCPlayers`, добыча и установка), О/item/ItemTaglockKit.onItemUseFirst, П/item/TaglockKitItem.useOn и `bind`, П/block/BloodRoseBlock.takeBlood, П/item/Taglocks, Д/loot_table/blocks/leechchest.json. Использовать контейнер и тест 12.2.
 
@@ -63,7 +63,7 @@ if ($step) { $parts[0], $step } else { 'Все шаги отмечены вып�
 
 ## 12.4. Сигнал и крышка сундука
 
-- [ ] Синхронизировать зрителей, красный камень и анимацию. **К64**.
+- [x] Синхронизировать зрителей, красный камень и анимацию. **К64**. 2026-12-23: `blocks leech signal`, `blocks leech inventory`, `blocks leech taglock`, `torment selftest` и сборка прошли. Четыре секции крышки по исходной модели, отдельного замка в ней нет. Ручная проверка открыта. Следующий шаг — 12.5.
 
 **Где смотреть.** О/blocks/BlockLeechChest (`numUsingPlayers`, `lidAngle`, `func_149709_b`, `func_149748_c`, `func_149736_g`), О/client/renderer/RenderLeechChest, О/client/model/ModelLeechChest. В порте — классы 12.2, П/WitcheryClient, А/models/block/leechchest.json. В исходниках 26.2 посмотреть `ContainerOpenersCounter` и рендер обычного сундука.
 
@@ -74,7 +74,7 @@ if ($step) { $parts[0], $step } else { 'Все шаги отмечены вып�
 
 ## 12.5. Установка статуй и права владельца
 
-- [ ] Сохранить владельца, направление и правила снятия трёх статуй. **К65**.
+- [x] Сохранить владельца, направление и правила снятия трёх статуй. **К65**. 2026-12-23: `blocks statues`, `blocks statues save` / `resume`, `blocks selftest`, `goblin statue` и сборка прошли. Ручная проверка открыта. Следующий шаг — 12.6.
 
 **Где смотреть.** О/blocks/BlockAreaMarker и BlockStatueGoddess, методы `func_149689_a`, `func_149699_a`, ключ `WITCPlacer`. П/block/DecurseStatueBlock, FacingBlock, WorshipStatueBlock, П/block/SpecialBlockSelfTest. Сверить А/blockstates и А/models/block для `decursedirected`, `decurseteleport`, `statuegoddess`. Сценарии внешнего вида 4.3в.1 и К33 оставить отдельными.
 
@@ -86,7 +86,7 @@ if ($step) { $parts[0], $step } else { 'Все шаги отмечены вып�
 
 ## 12.6. Статуя богини и лечение
 
-- [ ] Снимать пять проклятий по ПКМ и учитывать настройку рецепта. **К66**.
+- [x] Снимать пять проклятий по ПКМ и учитывать настройку рецепта. **К66**. 2026-12-23: `blocks goddess` (оба значения флага), `save` / `resume`, `blocks statues`, `werewolf forms`, `clothes selftest`, генерация рецепта и сборка прошли; ручная проверка открыта. Следующий шаг — 12.7.
 
 **Где смотреть.** О/blocks/BlockStatueGoddess.func_149727_a, О/util/Config.`allowStatueGoddessRecipe`, О/WitcheryRecipes около строки 155. П/curse/Curses, CurseEvents, П/ritual/rite/CurseCreatureRite.remove, П/Config, П/registry/WitcheryRecipes, Д/recipe/craft_statuegoddess_1.json, `tools/gen_recipes.pl`. Использовать статую 12.5.
 
@@ -98,7 +98,7 @@ if ($step) { $parts[0], $step } else { 'Все шаги отмечены вып�
 
 ## 12.7. Область защиты и убийства игроков
 
-- [ ] Определять защиту в нужном измерении и хранить исключения каждого маркера. **К67**.
+- [x] Определять защиту в нужном измерении и хранить исключения каждого маркера. **К67**. 2026-12-23: `blocks markers`, `save` / `unloaded` / `reload` / `resume`, `check`, `blocks statues` (включая перезапуск), `blocks goddess` и сборка прошли; ручная проверка открыта. Следующий шаг — 12.8.
 
 **Где смотреть.** О/blocks/BlockAreaMarker (`TileEntityAreaMarker`, обе специализации, `AreaMarkerRegistry`, `AreaMarkerEventHooks`), О/common/CommonProxy, О/util/Config. П/Config, П/block/DecurseStatueBlock и данные 12.5, П/poppet/PoppetEvents. Точки применения защиты — 12.8 и 12.9.
 
@@ -111,7 +111,7 @@ if ($step) { $parts[0], $step } else { 'Все шаги отмечены вып�
 
 ## 12.8. Направленные проклятия
 
-- [ ] Подключить защиту к пяти проклятиям и проверить исключения. **К68**.
+- [x] Подключить защиту к пяти проклятиям и проверить исключения. **К68**. 2026-12-23: `blocks markers curse` проверил настоящие ритуалы, подношения, одежду, маркеры, антивуду, снятие и волчье проклятие; `poppet selftest`, `protection selftest`, `hunter selftest` и сборка прошли. Ручная проверка открыта. Следующий шаг — 12.9.
 
 **Где смотреть.** О/ritual/rites/RiteCurseCreature и RiteCurseOfTheWolf, О/blocks/BlockAreaMarker.TileEntityAreaCurseProtect.isProtected. П/ritual/RiteRegistry, П/ritual/rite/CurseCreatureRite.process и WolfCurseRite.apply, П/poppet/Poppets, П/item/PoppetSelfTest. Использовать поиск маркеров 12.7.
 
@@ -123,7 +123,7 @@ if ($step) { $parts[0], $step } else { 'Все шаги отмечены вып�
 
 ## 12.9. Притягивание и направленное варево
 
-- [ ] Развести отказ телепортации и завершение варева без эффекта. **К69**.
+- [x] Развести отказ телепортации и завершение варева без эффекта. **К69**. 2026-12-23: `blocks markers pull`, `blocks markers brew`, `spiritworld linktest`, `brew selftest`, `brew ritualrain`, `poppet selftest` и сборка прошли; ручная проверка открыта. Следующий шаг — 12.10.
 
 **Где смотреть.** О/ritual/rites/RiteTeleportEntity, О/brewing/action/BrewActionRitualEntityTarget, П/ritual/rite/MiscRites.TeleportEntity, П/brew/BrewRitual (`ENTITY_TARGET`), П/brew/BrewSelfTest, П/dimension/SpiritLinksSelfTest. Использовать защиту 12.7 в двух местах.
 
@@ -135,7 +135,7 @@ if ($step) { $parts[0], $step } else { 'Все шаги отмечены вып�
 
 ## 12.10. Силовое поле, проклятый рычаг и слурп
 
-- [ ] Подтвердить готовые механики и закрыть только найденные пробелы. **К70**.
+- [x] Подтвердить готовые механики и закрыть только найденные пробелы. **К70**. 2026-12-24: `torment selftest`, `brew selftest`, `block8 selftest`, `blocks selftest`, выгрузка слурпа и сборка прошли. Ручная проверка открыта. Следующий шаг — 12.11.
 
 **Где смотреть.** О/blocks/BlockForce, О/dimension/WorldChunkManagerTorment, О/blocks/BlockBarrier. Для рычага и временной полости искать в О по `CLEVER`, `SLURP` и ID из О/WitcheryBlocks. П/block/ForceBlock, BarrierBlock, CursedBlocks, SlurpBlock, П/dimension/TormentSelfTest, П/brew/BrewSelfTest, П/entity/BlockEightSelfTest. Все три ID уже имеют реализацию.
 
@@ -147,7 +147,7 @@ if ($step) { $parts[0], $step } else { 'Все шаги отмечены вып�
 
 ## 12.11. Контур деревенской стены и ворота
 
-- [ ] Получить воспроизводимый план стены из границ улиц. **К71**.
+- [x] Получить воспроизводимый план стены из границ улиц. **К71**. 2026-12-25: `structures village wall plan`, `structures village tower` и сборка прошли. Ручная проверка отложена до размещения стен (12.13). Следующий шаг — 12.12.
 
 **Где смотреть.** О/worldgen/WorldHandlerVillageDistrict.Wall, вложенные `StructureBounds`, `TileEntityVillageWallGen.setStructure` и начало `placeWalls` до выбора материалов. В декомпиляции переменные X/Z перекрываются, один сосед в условии повторяется. Перед переносом сверить байткод из корня проекта.
 
@@ -163,7 +163,7 @@ javap -classpath witchery-1.7.10-0.24.1.jar -c -p 'com.emoniph.witchery.worldgen
 
 ## 12.12. Выбор деревни и запуск генератора
 
-- [ ] Связать `wallgen` с планом обычной деревни и настройками. **К72**.
+- [x] Связать `wallgen` с планом обычной деревни и настройками. **К72**. 2026-12-25: `structures village wall select`, `select save` / `resume`, `wall plan`, `village keep`, `tower`, `hut` и сборка прошли. Служебная часть добавляется после завершения jigsaw без изменения домов; строительство ещё отключено. Ручная проверка открыта. Следующий шаг — 12.13.
 
 **Где смотреть.** О/worldgen/WorldHandlerVillageDistrict.preInit, `Wall.func_74921_a`, `func_74875_a`, `setStructure`, О/util/Config. П/worldgen/VillageBuilding, VillageFortificationSelfTest, П/mixin/VillageJigsawMixin, VillagePoolSizeMixin, VillageBuildingFoundationMixin, П/Config. В 26.2 проверить `JigsawPlacement`, `PoolElementStructurePiece` и шаблоны деревенских улиц.
 
@@ -176,7 +176,7 @@ javap -classpath witchery-1.7.10-0.24.1.jar -c -p 'com.emoniph.witchery.worldgen
 
 ## 12.13. Строительство стены и стража
 
-- [ ] Построить стену на рельефе, оставить проезды, разместить стражей. **К73**.
+- [x] Построить стену на рельефе, оставить проезды, разместить стражей. **К73**. 2026-12-27: `structures village wall build`, `wall plan`, `wall select` и сборка прошли. К73 открыта. Следующий шаг — 12.14.
 
 **Где смотреть.** О/worldgen/WorldHandlerVillageDistrict.Wall.`placeWalls` от выбора материалов до конца, `setBlock`, `spawnGuard`, `TileEntityVillageWallGen.func_145845_h`, `EventHooks`. П/worldgen/VillageWallPlan из 12.11, генератор 12.12, П/worldgen/VillageFortificationSelfTest и существующая регистрация деревенского стража.
 
@@ -190,7 +190,7 @@ javap -classpath witchery-1.7.10-0.24.1.jar -c -p 'com.emoniph.witchery.worldgen
 
 ## 12.14. Стены в новых и старых мирах
 
-- [ ] Подтвердить естественную генерацию и безопасное возобновление строительства. **К74**.
+- [x] Подтвердить естественную генерацию и безопасное возобновление строительства. **К74**. 2026-12-27: `wall inspect/verify/save/resume`, два порядка загрузки, два перезапуска, копия старого мира и сборка прошли. К74 открыта. Следующий шаг — 12.15.
 
 **Где смотреть.** П/worldgen/VillageWallSelfTest, VillageFortificationSelfTest, WorldgenSelfTest, сохранение генератора 12.13. Для проверки использовать новые обычные миры с включёнными структурами и отдельную копию мира до блока 12.
 
@@ -203,7 +203,7 @@ javap -classpath witchery-1.7.10-0.24.1.jar -c -p 'com.emoniph.witchery.worldgen
 
 ## 12.15. Сквозная проверка и закрытие
 
-- [ ] Проверить весь блок на выделенном сервере, подготовить ручной проход и сводку. **К75**.
+- [x] Проверить весь блок на выделенном сервере, подготовить ручной проход и сводку. **К75**. 2026-12-27: серверная матрица, сохранения, независимость настроек, копия старого мира и сборка прошли. К61–К75 открыты. Следующий блок — 13.
 
 **Где смотреть.** П/command/WitcheryCommands, последние записи по 12.1–12.14 в памяти и конкретный шаг при ошибке. Проверить фактические имена команд в коде. В таблице каждая команда указана без `/witchery`. Запускать по отдельности, полностью дожидаясь предыдущего результата.
 

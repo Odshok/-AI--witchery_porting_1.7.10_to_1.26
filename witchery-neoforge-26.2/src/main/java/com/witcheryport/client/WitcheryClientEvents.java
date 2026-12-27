@@ -69,6 +69,7 @@ public final class WitcheryClientEvents {
         event.registerBlockEntityRenderer(WitcheryBlockEntities.FETISH.get(), SpectralFetishRenderer::new);
         event.registerBlockEntityRenderer(WitcheryBlockEntities.WORSHIP_STATUE.get(), com.witcheryport.client.render.WorshipStatueRenderer::new);
         event.registerBlockEntityRenderer(WitcheryBlockEntities.REFILLING_CHEST.get(), net.minecraft.client.renderer.blockentity.ChestRenderer::new);
+        event.registerBlockEntityRenderer(WitcheryBlockEntities.LEECH_CHEST.get(), com.witcheryport.client.render.LeechChestRenderer::new);
         event.registerBlockEntityRenderer(WitcheryBlockEntities.PLACED_ITEM.get(), PlacedItemRenderer::new);
         event.registerBlockEntityRenderer(WitcheryBlockEntities.KETTLE.get(), KettleRenderer::new);
         event.registerBlockEntityRenderer(WitcheryBlockEntities.CAULDRON.get(), com.witcheryport.client.render.CauldronRenderer::new);

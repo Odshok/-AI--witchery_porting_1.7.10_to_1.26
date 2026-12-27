@@ -7,8 +7,10 @@ import java.util.function.Supplier;
 
 import org.jspecify.annotations.Nullable;
 
+import com.witcheryport.block.AreaMarkers;
 import com.witcheryport.entity.BrewDroplet;
 import com.witcheryport.registry.WitcheryItems;
+import com.witcheryport.ritual.CircleConfig;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -42,7 +44,7 @@ import net.minecraft.world.phys.Vec3;
 public final class BrewRitual {
     public enum Kind { TRIGGER, ENTITY_TARGET, RECIPE, SUMMON }
 
-    public enum Status { ONGOING, COMPLETE, FAILED, FAILED_DISTANCE }
+    public enum Status { ONGOING, COMPLETE, FAILED, FAILED_DISTANCE, FAILED_INVALID_CIRCLES }
 
     /** What a recipe makes: an item, or (for SUMMON) a creature. */
     public record Recipe(@Nullable Supplier<ItemStack> result, @Nullable Supplier<EntityType<? extends Mob>> creature, List<String> needed) {
@@ -193,7 +195,7 @@ public final class BrewRitual {
         }
         List<String> rest = items.subList(0, items.size() - 1);
         BlockPos at = target != null && target.dimension() == level.dimension() ? target.pos() : cauldron;
-        if (target != null && target.dimension() != level.dimension()) {
+        if (action.kind != Kind.ENTITY_TARGET && target != null && target.dimension() != level.dimension()) {
             return Status.FAILED_DISTANCE;
         }
         switch (action.kind) {
@@ -228,12 +230,17 @@ public final class BrewRitual {
                 if (victim == null) {
                     return Status.FAILED;
                 }
-                if (victim.level() != level || !isDistanceAllowed(cauldron, victim.blockPosition(), covenSize)) {
+                if (victim.level() != level || !isDistanceAllowed(cauldron, victim.blockPosition(), covenSize)
+                        || target != null && target.dimension() != level.dimension()) {
                     return Status.FAILED_DISTANCE;
                 }
-                // Hunter clothes and anti-voodoo poppets turn the brew away; it still counts as done (legacy).
-                boolean protectedByClothes = com.witcheryport.poppet.Poppets.hunterCurseProtection(victim);
-                if (!protectedByClothes && !com.witcheryport.poppet.Poppets.voodooProtection(null, null, victim, 1)) {
+                if (!validEntityTargetCircles(level, cauldron, at, rest, covenSize)) {
+                    return Status.FAILED_INVALID_CIRCLES;
+                }
+                // Immunity completes the ritual and consumes the brew, without wearing an anti-voodoo poppet.
+                boolean immune = com.witcheryport.poppet.Poppets.hunterCurseProtection(victim)
+                        || AreaMarkers.isProtected(victim, AreaMarkers.Cause.DIRECTED_BREW);
+                if (!immune && !com.witcheryport.poppet.Poppets.voodooProtection(null, null, victim, 1)) {
                     Brewing.applyToEntity((ServerLevel) victim.level(), victim, rest, ritualModifiers(victim.position(), covenSize));
                 }
                 return Status.COMPLETE;
@@ -245,6 +252,18 @@ public final class BrewRitual {
                 return disperse(level, cauldron, at, rest, brew.color(), covenSize, pulses);
             }
         }
+    }
+
+    /** Transposition and hellgate require their respective medium glyph rings at the ritual's target location. */
+    private static boolean validEntityTargetCircles(ServerLevel level, BlockPos cauldron, BlockPos target, List<String> items, int covenSize) {
+        boolean transpose = items.stream().anyMatch(item -> Brewing.baseKey(item).equals("minecraft:ender_pearl"));
+        boolean hellgate = items.stream().anyMatch(item -> Brewing.baseKey(item).equals("witchery:ingredient_refinedevil"));
+        if (!transpose && !hellgate) {
+            return true;
+        }
+        int medium = CircleConfig.ringKind(CircleConfig.read(level, target), 2);
+        return (!transpose || medium == 2 && isDistanceAllowed(cauldron, target, covenSize))
+                && (!hellgate || medium == 3);
     }
 
     private static EffectModifiers ritualModifiers(Vec3 at, int covenSize) {

@@ -9,6 +9,8 @@ import com.witcheryport.block.entity.FetishBlockEntity;
 import com.witcheryport.block.entity.KettleBlockEntity;
 import com.witcheryport.block.entity.PlacedItemBlockEntity;
 import com.witcheryport.block.entity.SpinningWheelBlockEntity;
+import com.witcheryport.block.entity.StatueBlockEntity;
+import com.witcheryport.block.entity.AreaMarkerBlockEntity;
 import com.witcheryport.block.entity.TrapBlockEntity;
 import com.witcheryport.block.entity.WitchesOvenBlockEntity;
 
@@ -24,6 +26,13 @@ import net.neoforged.neoforge.transfer.item.WorldlyContainerWrapper;
 
 public final class WitcheryBlockEntities {
     public static final DeferredRegister<BlockEntityType<?>> TYPES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, Witchery.MODID);
+
+    static {
+        for (String id : java.util.List.of("decursedirected", "decurseteleport")) {
+            TYPES.register(id, () -> new BlockEntityType<>(AreaMarkerBlockEntity::new, WitcheryBlocks.ALL.get(id).get()));
+        }
+        TYPES.register("statuegoddess", () -> new BlockEntityType<>(StatueBlockEntity::new, WitcheryBlocks.ALL.get("statuegoddess").get()));
+    }
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AltarBlockEntity>> ALTAR = TYPES.register("altar",
             () -> new BlockEntityType<>(AltarBlockEntity::new, WitcheryBlocks.ALL.get("altar").get()));
@@ -70,6 +79,9 @@ public final class WitcheryBlockEntities {
             TYPES.register("refillingchest", () -> new BlockEntityType<>(com.witcheryport.block.RefillingChestBlock.Chest::new,
                     WitcheryBlocks.ALL.get("refillingchest").get()));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.witcheryport.block.entity.LeechChestBlockEntity>> LEECH_CHEST =
+            TYPES.register("leechchest", () -> new BlockEntityType<>(com.witcheryport.block.entity.LeechChestBlockEntity::new, WitcheryBlocks.ALL.get("leechchest").get()));
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FetishBlockEntity>> FETISH = TYPES.register("fetish",
             () -> new BlockEntityType<>(FetishBlockEntity::new, WitcheryBlocks.ALL.get("scarecrow").get(),
                     WitcheryBlocks.ALL.get("trent").get(), WitcheryBlocks.ALL.get("witchsladder").get()));
@@ -102,7 +114,11 @@ public final class WitcheryBlockEntities {
             TYPES.register("statueofworship", () -> new BlockEntityType<>(com.witcheryport.block.entity.WorshipStatueBlockEntity::new,
                     WitcheryBlocks.ALL.get("statueofworship").get()));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.witcheryport.block.entity.WallGeneratorBlockEntity>> WALL_GENERATOR =
+            TYPES.register("wallgen", () -> new BlockEntityType<>(com.witcheryport.block.entity.WallGeneratorBlockEntity::new, WitcheryBlocks.ALL.get("wallgen").get()));
+
     public static void registerAutomation(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(Capabilities.Item.BLOCK, LEECH_CHEST.get(), WitcheryBlockEntities::machineInventory);
         event.registerBlockEntity(Capabilities.Item.BLOCK, WITCHES_OVEN.get(), WitcheryBlockEntities::machineInventory);
         event.registerBlockEntity(Capabilities.Item.BLOCK, SPINNING_WHEEL.get(), WitcheryBlockEntities::machineInventory);
         event.registerBlockEntity(Capabilities.Item.BLOCK, DISTILLERY.get(), WitcheryBlockEntities::machineInventory);

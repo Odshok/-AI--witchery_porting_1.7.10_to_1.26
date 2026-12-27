@@ -6,6 +6,7 @@ import java.util.Set;
 
 import org.jspecify.annotations.Nullable;
 
+import com.witcheryport.block.AreaMarkers;
 import com.witcheryport.entity.Death;
 import com.witcheryport.entity.Demon;
 import com.witcheryport.entity.Imp;
@@ -43,7 +44,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * The smaller rites: teleporting to a bound waystone (or to a player the waystone is bound to) and teleporting a creature to
  * the circle, banishing demons, transposing ores to the surface, calling animals from far away, and capturing summoned undead
- * in a spectral stone. TODO: area markers against the teleport of a creature.
+ * in a spectral stone.
  */
 public final class MiscRites {
     private MiscRites() {
@@ -148,7 +149,9 @@ public final class MiscRites {
                             ritual.sendMessage(level, "witchery.rite.victimnotfound");
                             return Result.ABORTED_REFUND;
                         }
-                        if (com.witcheryport.poppet.Poppets.hunterCurseProtection(victim)) {
+                        if (com.witcheryport.poppet.Poppets.hunterCurseProtection(victim)
+                                || AreaMarkers.isProtected(victim, AreaMarkers.Cause.TELEPORT_PULL)) {
+                            ritual.sendMessage(level, "witchery.rite.blackmagicdampening");
                             return Result.ABORTED_REFUND;
                         }
                         if (com.witcheryport.poppet.Poppets.voodooProtection(ritual.getInitiatingPlayer(level), null, victim, true, true)) {

@@ -6,12 +6,17 @@ import java.util.function.Supplier;
 
 import com.mojang.serialization.Codec;
 import com.witcheryport.Witchery;
+import com.witcheryport.registry.WitcheryEffects;
 
+import net.minecraft.core.Holder;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import org.jspecify.annotations.Nullable;
 
 /** Curse levels on creatures (legacy NBT keys kept as ids). A missing entry means the creature is not cursed. */
 public final class Curses {
@@ -38,6 +43,17 @@ public final class Curses {
     /** The curse level: what the curse rite set, or the level (amplifier + 1) of the matching potion effect, whichever is higher. */
     public static int level(LivingEntity entity, String curse) {
         int level = entity.getData(LEVELS.get()).getOrDefault(curse, 0);
+        Holder<MobEffect> effect = effectFor(curse);
+        if (effect != null) {
+            var instance = entity.getEffect(effect);
+            if (instance != null) {
+                level = Math.max(level, instance.getAmplifier() + 1);
+            }
+        }
+        return level;
+    }
+
+    private static @Nullable Holder<MobEffect> effectFor(String curse) {
         String effect = switch (curse) {
             case INSANITY -> "insane";
             case SINKING -> "sinking";
@@ -45,13 +61,7 @@ public final class Curses {
             case WAKING_NIGHTMARE -> "wakingnightmare";
             default -> null;
         };
-        if (effect != null) {
-            var instance = entity.getEffect(com.witcheryport.registry.WitcheryEffects.ALL.get(effect));
-            if (instance != null) {
-                level = Math.max(level, instance.getAmplifier() + 1);
-            }
-        }
-        return level;
+        return effect == null ? null : WitcheryEffects.ALL.get(effect);
     }
 
     public static boolean has(LivingEntity entity, String curse) {
@@ -62,10 +72,23 @@ public final class Curses {
         Map<String, Integer> levels = new HashMap<>(entity.getData(LEVELS.get()));
         if (level <= 0) {
             levels.remove(curse);
+            var effect = effectFor(curse);
+            if (effect != null) {
+                entity.removeEffect(effect);
+            }
         } else {
             levels.put(curse, level);
         }
         entity.setData(LEVELS.get(), levels);
+    }
+
+    /** Symptoms cleared by both a successful curse-lifting rite and the goddess. */
+    public static void clearSymptoms(LivingEntity entity) {
+        entity.removeEffect(MobEffects.POISON);
+        entity.removeEffect(MobEffects.WEAKNESS);
+        entity.removeEffect(MobEffects.BLINDNESS);
+        entity.removeEffect(MobEffects.MINING_FATIGUE);
+        entity.removeEffect(MobEffects.SLOWNESS);
     }
 
     public static boolean hasAny(LivingEntity entity) {

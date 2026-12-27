@@ -242,7 +242,7 @@ public final class MutatorItem extends Item {
             var blockEntity = level.getBlockEntity(center);
             if (blockEntity instanceof BaseContainerBlockEntity container && container.isLocked()) return false;
             if (blockEntity instanceof RandomizableContainerBlockEntity chest && chest.getLootTable() != null) return false;
-            return blockEntity == null || blockEntity instanceof Container container && container.isEmpty();
+            return blockEntity instanceof Container container && container.isEmpty();
         }
 
         private Mutation replaceSides(String id) {

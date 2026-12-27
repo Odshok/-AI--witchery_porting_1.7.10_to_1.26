@@ -6,8 +6,13 @@
   "mixins": [
     "DreamSkyMixin",
     "DeathDropMergeMixin",
+    "ClipContextAccessor",
+    "GoddessStatueClipMixin",
+    "ServerGamePacketListenerGoddessMixin",
+    "PlayerDeathAreaMarkerMixin",
     "SpiritWorldGeneratorMixin",
     "VillageJigsawMixin",
+    "VillageWallSelectionMixin",
     "VillagePoolSizeMixin",
     "VillageBuildingFoundationMixin",
     "LivingEntityFluidCollisionMixin",

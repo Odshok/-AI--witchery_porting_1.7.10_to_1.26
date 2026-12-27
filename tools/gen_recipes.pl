@@ -6,7 +6,7 @@ use strict;
 use warnings;
 
 my $ref  = 'refs/auram-witchery-1.20.1/old-1.7.10/com/emoniph/witchery';
-my $out  = 'witchery-neoforge-26.2/src/main/resources/data/witchery/recipe';
+my $out  = $ARGV[0] // 'witchery-neoforge-26.2/src/main/resources/data/witchery/recipe';
 my $legacyContent = 'witchery-neoforge-26.2/src/main/java/com/witcheryport/registry/LegacyContent.java';
 
 sub slurp { open my $f, '<:encoding(UTF-8)', $_[0] or die "$_[0]: $!"; local $/; my $s = <$f>; close $f; return $s; }
@@ -171,6 +171,8 @@ while ($recipes =~ /GameRegistry\.(addShapedRecipe|addShapelessRecipe|addRecipe)
     my ($rid, $rcount) = stack($resultTok);
     unless ($rid) { push @skipped, "line $line: result $resultTok"; next; }
     $rcount = 1 unless $rcount;
+    my $conditions = $rid eq 'witchery:statuegoddess'
+        ? "  \"neoforge:conditions\": [{ \"type\": \"witchery:allow_statue_goddess_recipe\" }],\n" : '';
     my %json;
     if ($kind eq 'addShapelessRecipe') {
         my @ing;
@@ -182,7 +184,7 @@ while ($recipes =~ /GameRegistry\.(addShapedRecipe|addShapelessRecipe|addRecipe)
         my $n = ++$used_names{$path};
         my $file = "$out/craft_${path}_$n.json";
         open my $f, '>:encoding(UTF-8)', $file or die;
-        print $f "{\n  \"type\": \"minecraft:crafting_shapeless\",\n  \"category\": \"misc\",\n  \"ingredients\": [" . join(', ', map { "\"$_\"" } @ing) . "],\n  \"result\": { \"id\": \"$rid\", \"count\": $rcount }\n}\n";
+        print $f "{\n$conditions  \"type\": \"minecraft:crafting_shapeless\",\n  \"category\": \"misc\",\n  \"ingredients\": [" . join(', ', map { "\"$_\"" } @ing) . "],\n  \"result\": { \"id\": \"$rid\", \"count\": $rcount }\n}\n";
         close $f;
         $made++;
     } else {
@@ -207,7 +209,7 @@ while ($recipes =~ /GameRegistry\.(addShapedRecipe|addShapelessRecipe|addRecipe)
         my $file = "$out/craft_${path}_$n.json";
         open my $f, '>:encoding(UTF-8)', $file or die;
         my @keylines = map { "    \"$_\": \"$key{$_}\"" } grep { $inpattern{$_} } sort keys %key;
-        print $f "{\n  \"type\": \"minecraft:crafting_shaped\",\n  \"category\": \"misc\",\n  \"pattern\": [" . join(', ', map { "\"$_\"" } @rows) . "],\n  \"key\": {\n" . join(",\n", @keylines) . "\n  },\n  \"result\": { \"id\": \"$rid\", \"count\": $rcount }\n}\n";
+        print $f "{\n$conditions  \"type\": \"minecraft:crafting_shaped\",\n  \"category\": \"misc\",\n  \"pattern\": [" . join(', ', map { "\"$_\"" } @rows) . "],\n  \"key\": {\n" . join(",\n", @keylines) . "\n  },\n  \"result\": { \"id\": \"$rid\", \"count\": $rcount }\n}\n";
         close $f;
         $made++;
     }

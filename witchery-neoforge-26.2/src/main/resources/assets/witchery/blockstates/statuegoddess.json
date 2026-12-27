@@ -1,7 +1,8 @@
 {
    "variants" : {
-      "" : {
-         "model" : "witchery:block/statuegoddess"
-      }
+      "facing=north": { "model": "witchery:block/statuegoddess" },
+      "facing=east": { "model": "witchery:block/statuegoddess", "y": 90 },
+      "facing=south": { "model": "witchery:block/statuegoddess", "y": 180 },
+      "facing=west": { "model": "witchery:block/statuegoddess", "y": 270 }
    }
 }

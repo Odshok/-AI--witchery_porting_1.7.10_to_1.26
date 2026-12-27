@@ -1,4 +1,5 @@
 {
+  "neoforge:conditions": [{ "type": "witchery:allow_statue_goddess_recipe" }],
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": ["s#s", "shs", "###"],

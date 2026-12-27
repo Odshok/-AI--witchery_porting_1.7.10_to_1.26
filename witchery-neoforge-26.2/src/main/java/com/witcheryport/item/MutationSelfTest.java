@@ -145,18 +145,29 @@ public final class MutationSelfTest {
             check(level.isEmptyBlock(pos) && all(pos, block("grassper")) && sprig.getDamageValue() == 1,
                     "an empty chest with grass and water creates four grasspers");
 
-            set(pos, Blocks.TRAPPED_CHEST);
+            set(pos, Blocks.TRAPPED_CHEST.defaultBlockState().setValue(net.minecraft.world.level.block.ChestBlock.FACING, Direction.WEST));
             for (BlockPos side : sides(pos)) {
                 set(side.below(), Blocks.WATER);
                 set(side, Blocks.VINE);
             }
+            var trapped = (ChestBlockEntity) level.getBlockEntity(pos);
+            trapped.setItem(26, new ItemStack(Items.DIAMOND));
+            click(pos);
+            check(is(pos, Blocks.TRAPPED_CHEST) && all(pos, Blocks.VINE) && trapped.getItem(26).is(Items.DIAMOND) && sprig.getDamageValue() == 1, "occupied trapped chest refuses mutation");
+            trapped.clearContent();
             click(pos);
             check(is(pos, block("leechchest")) && all(pos, Blocks.AIR) && sprig.getDamageValue() == 2,
                     "an empty trapped chest with vines creates a leech chest");
+            check(level.getBlockState(pos).getValue(BlockStateProperties.HORIZONTAL_FACING) == Direction.WEST, "mutation preserves facing");
+            var leech = (net.minecraft.world.Container) level.getBlockEntity(pos);
             for (BlockPos side : sides(pos)) {
                 set(side.below(), Blocks.DIRT);
                 set(side, Blocks.POPPY);
             }
+            leech.setItem(26, new ItemStack(Items.DIAMOND, 2));
+            click(pos);
+            check(is(pos, block("leechchest")) && all(pos, Blocks.POPPY) && leech.getItem(26).getCount() == 2 && sprig.getDamageValue() == 2, "occupied leech chest rejects mutation without damage");
+            leech.clearContent();
             click(pos);
             check(level.isEmptyBlock(pos) && all(pos, block("bloodrose")) && sprig.getDamageValue() == 3,
                     "an empty leech chest with poppies creates four blood roses");
