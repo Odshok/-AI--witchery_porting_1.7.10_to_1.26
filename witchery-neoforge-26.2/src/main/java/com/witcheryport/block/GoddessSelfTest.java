@@ -21,6 +21,7 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
+import net.minecraft.network.protocol.game.ClientboundRecipeBookAddPacket;
 import net.minecraft.network.protocol.game.ServerboundUseItemOnPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -36,12 +37,13 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.inventory.CraftingMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.CraftingInput;
-import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.phys.BlockHitResult;
@@ -177,7 +179,7 @@ public final class GoddessSelfTest {
                 case "disabled" -> false;
                 default -> Config.ALLOW_STATUE_GODDESS_RECIPE.get();
             };
-            recipe(level, statue.asItem(), recipeEnabled);
+            recipe(level, at, statue.asItem(), recipeEnabled);
             if (mode.equals("save")) {
                 storage.save(visitor);
                 check(Files.isRegularFile(file), "saved cured player");
@@ -221,24 +223,38 @@ public final class GoddessSelfTest {
                 new BlockHitResult(hit, Direction.SOUTH, pos, false), ++player.sequence));
     }
 
-    private static void recipe(ServerLevel level, Item statue, boolean enabled) {
+    private static void recipe(ServerLevel level, BlockPos at, Item statue, boolean enabled) {
         var star = new ItemStack(Items.NETHER_STAR);
         var stone = new ItemStack(Items.STONE);
         var heart = new ItemStack(WitcheryItems.ALL.get("ingredient_demonheart").get());
-        var input = CraftingInput.of(3, 3, List.of(star, stone, star, star, heart, star, stone, stone, stone));
-        var manager = level.recipeAccess();
-        var result = manager.getRecipeFor(RecipeType.CRAFTING, input, level);
-        check(result.isPresent() == enabled, "crafting availability is " + enabled);
-        if (enabled) {
-            var stack = result.orElseThrow().value().assemble(input);
-            check(stack.is(statue) && stack.getCount() == 1, "correct single crafting output");
+        var bench = at.east();
+        var original = level.getBlockState(bench);
+        check(original.isAir(), "crafting table test needs an empty block next to the statue");
+        level.setBlockAndUpdate(bench, Blocks.CRAFTING_TABLE.defaultBlockState());
+        try {
+            var crafter = new Visitor(level, UUID.randomUUID(), "GoddessCrafter");
+            crafter.snapTo(Vec3.atBottomCenterOf(at.south(2)));
+            var key = ResourceKey.create(Registries.RECIPE, Identifier.fromNamespaceAndPath(Witchery.MODID, "craft_statuegoddess_1"));
+            var recipe = level.getServer().getRecipeManager().byKey(key);
+            check(recipe.isPresent() == enabled, "crafting availability is " + enabled);
+            recipe.ifPresent(holder -> crafter.awardRecipes(List.of(holder)));
+            check(crafter.getRecipeBook().contains(key) == enabled && crafter.recipeBookEntries == (enabled ? 1 : 0),
+                    "vanilla recipe book unlock and display packet follow configuration");
+
+            var menu = new CraftingMenu(1, crafter.getInventory(), ContainerLevelAccess.create(level, bench));
+            check(menu.stillValid(crafter), "crafting table is reachable");
+            var slots = menu.getInputGridSlots();
+            var ingredients = List.of(star, stone, star, star, heart, star, stone, stone, stone);
+            for (int i = 0; i < ingredients.size(); i++) slots.get(i).set(ingredients.get(i).copy());
+
+            var stack = menu.getSlot(CraftingMenu.RESULT_SLOT).getItem();
+            check(enabled ? stack.is(statue) && stack.getCount() == 1 : stack.isEmpty(),
+                    "crafting table result follows configuration");
+            slots.get(4).set(ItemStack.EMPTY);
+            check(menu.getSlot(CraftingMenu.RESULT_SLOT).getItem().isEmpty(), "requires demon heart");
+        } finally {
+            level.setBlockAndUpdate(bench, original);
         }
-        var key = ResourceKey.create(Registries.RECIPE, Identifier.fromNamespaceAndPath(Witchery.MODID, "craft_statuegoddess_1"));
-        List<Object> displays = new ArrayList<>();
-        manager.listDisplaysForRecipe(key, displays::add);
-        check(displays.isEmpty() != enabled, "recipe book display follows configuration");
-        var missing = CraftingInput.of(3, 3, List.of(star, stone, star, star, ItemStack.EMPTY, star, stone, stone, stone));
-        check(manager.getRecipeFor(RecipeType.CRAFTING, missing, level).isEmpty(), "requires demon heart");
     }
 
     private static void check(boolean passed, String label) {
@@ -250,6 +266,7 @@ public final class GoddessSelfTest {
         private final FakePlayer clientMirror;
         private int sequence;
         private int spellParticles;
+        private int recipeBookEntries;
 
         Visitor(ServerLevel level, UUID id, String name) {
             super(level, new GameProfile(id, name));
@@ -258,6 +275,9 @@ public final class GoddessSelfTest {
             connection = new ServerGamePacketListenerImpl(level.getServer(), new net.minecraft.network.Connection(PacketFlow.SERVERBOUND), this,
                     CommonListenerCookie.createInitial(getGameProfile(), false)) {
                 @Override public void send(Packet<?> packet) {
+                    if (packet instanceof ClientboundRecipeBookAddPacket recipes && !recipes.replace()) {
+                        recipeBookEntries += recipes.entries().size();
+                    }
                     if (packet instanceof ClientboundLevelParticlesPacket particles
                             && particles.getParticle().getType() == ParticleTypes.INSTANT_EFFECT) {
                         spellParticles += particles.getCount();

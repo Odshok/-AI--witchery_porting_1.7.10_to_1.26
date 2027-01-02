@@ -1,5 +1,5 @@
 {
-  "textures": { "blood": "minecraft:block/red_concrete" },
+  "textures": { "blood": "minecraft:block/red_concrete", "particle": "#blood" },
   "elements": [
     {
       "from": [5, 4, 5],

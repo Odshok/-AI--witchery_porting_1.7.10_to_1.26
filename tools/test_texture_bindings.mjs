@@ -81,6 +81,14 @@ function modelReferences(value, visit) {
 
 for (const [id, model] of models) {
     checkModel(`witchery:${id}`, `models/${id}.json`, id === 'item/taglockkit' || id === 'item/taglockkit_full');
+    if (/^block\/(?:silvervat_(?:dust_\d+|liquid|spout)|bloodcrucible_fill_\d+)$/.test(id)) {
+        const textures = effectiveTextures(`witchery:${id}`, id);
+        const usedMaterial = textures.all ?? textures.liquid ?? textures.blood;
+        const particle = textures.particle?.startsWith('#') ? textures[textures.particle.slice(1)] : textures.particle;
+        if (!usedMaterial || particle !== usedMaterial) {
+            failures.add(`${id}: the overlay needs its material as a particle texture`);
+        }
+    }
     for (const [index, element] of (model.elements ?? []).entries()) {
         for (const endpoint of ['from', 'to']) {
             const vector = element[endpoint];
@@ -128,9 +136,66 @@ for (const [family, count] of [['covenwitch', 5], ['witchhunter', 3]]) {
     for (let i = 1; i <= count; i++) checkPng(`textures/entity/${family}${i}.png`, `${family} skins`);
 }
 
+// The generator's table preserves the original setEgg values, independently of the generated resources.
+const eggSource = readFileSync(new URL('./gen_spawn_eggs.pl', import.meta.url), 'utf8');
+const expectedEggs = [...eggSource.matchAll(/^\s*\['([a-z]+)', (\d+), (\d+), '([^']+)'\],/gm)];
+const eggFiles = files(path.join(assets, 'items'), '_spawn_egg.json');
+const expectedEggFiles = new Set(expectedEggs.map(([, mob]) => `${mob}_spawn_egg.json`));
+if (expectedEggs.length !== 32 || expectedEggFiles.size !== 32 ||
+    eggFiles.length !== 32 || eggFiles.some(file => !expectedEggFiles.has(file))) {
+    failures.add('spawn eggs: expected exactly the original 32 item definitions');
+}
+const eggModel = models.get('item/template_spawn_egg');
+const eggLayers = ['witchery:item/spawn_egg', 'witchery:item/spawn_egg_overlay'];
+if (eggModel?.parent !== 'minecraft:item/generated' || Object.keys(eggModel.textures ?? {}).length !== eggLayers.length ||
+    eggLayers.some((texture, index) => eggModel.textures[`layer${index}`] !== texture)) {
+    failures.add('spawn eggs: the generated model must render the egg base below the spot overlay');
+}
+const eggImages = eggLayers.map(texture => {
+    const file = `textures/${ownPath(texture)}.png`;
+    checkPng(file, 'spawn eggs');
+    return pngs.has(file) ? readFileSync(path.join(assets, file)) : Buffer.alloc(0);
+});
+if (eggImages.some(png => png.length < 26 || png.readUInt32BE(16) !== 16 || png.readUInt32BE(20) !== 16) ||
+    eggImages[0].equals(eggImages[1])) {
+    failures.add('spawn eggs: expected two distinct 16 × 16 PNG layers');
+}
+const english = readJson('lang/en_us.json');
+const russian = readJson('lang/ru_ru.json');
+for (const [, mob, base, spots, russianName] of expectedEggs) {
+    const file = `items/${mob}_spawn_egg.json`;
+    if (!eggFiles.includes(`${mob}_spawn_egg.json`)) continue;
+    const model = readJson(file).model;
+    const colors = [base, spots].map(rgb => 0xff000000 | (Number(rgb) & 0x00ffffff));
+    if (model?.type !== 'minecraft:model' || model.model !== 'witchery:item/template_spawn_egg' ||
+        model.tints?.length !== colors.length || colors.some((color, i) =>
+            model.tints[i]?.type !== 'minecraft:constant' || model.tints[i]?.value !== color)) {
+        failures.add(`${file}: expected opaque original base and spot colors in that order`);
+    }
+    const key = `item.witchery.${mob}_spawn_egg`;
+    if (!english[`entity.witchery.${mob}`] || english[key] !== `${english[`entity.witchery.${mob}`]} Spawn Egg` ||
+        russian[key] !== `Яйцо призыва: ${russianName}`) {
+        failures.add(`${file}: expected the existing English and Russian egg names`);
+    }
+}
+
 const fluids = readFileSync(path.join(java, 'registry/WitcheryFluids.java'), 'utf8');
 for (const match of fluids.matchAll(/new Def\("[^"\n]+", "[^"\n]+", (?:"[^"\n]+"|null), "([a-z_]+)"\)/g)) {
     for (const suffix of ['still', 'flow']) checkPng(`textures/block/${match[1]}_${suffix}.png`, 'WitcheryFluidModels');
+}
+
+const legacyEffects = readFileSync(path.join(java, 'registry/LegacyContent.java'), 'utf8');
+const effectIcons = ['soaring', ...Array.from(legacyEffects.matchAll(/"potion\.([a-z]+)"/g), match => match[1])];
+for (const effect of effectIcons) {
+    const file = `textures/mob_effect/${effect}.png`;
+    checkPng(file, 'status effects');
+    if (pngs.has(file)) {
+        const png = readFileSync(path.join(assets, file));
+        const size = effect === 'soaring' ? 16 : 18;
+        if (png.length < 24 || png.readUInt32BE(16) !== size || png.readUInt32BE(20) !== size) {
+            failures.add(`status effects: expected a ${size} × ${size} icon for ${effect}`);
+        }
+    }
 }
 
 const gasImage = readFileSync(path.join(assets, 'textures/block/brewgas.png'));
@@ -219,4 +284,4 @@ if (distilleryBottle.textures.all !== 'witchery:block/distillery' || distilleryB
 }
 
 assert.equal(failures.size, 0, [...failures].sort().join('\n'));
-console.log(`Witchery: checked ${models.size} models plus item, blockstate, equipment, fluid and client texture references`);
+console.log(`Witchery: checked ${models.size} models, ${expectedEggs.length} spawn eggs, and item, blockstate, equipment, fluid and client texture references`);

@@ -1,0 +1,20 @@
+gradle.beforeProject { project ->
+    project.pluginManager.withPlugin('net.neoforged.moddev') {
+        def withJei = project.providers.gradleProperty('withJei').getOrElse('false') == 'true'
+        def profile = withJei ? 'jei' : 'plain'
+        def outputCheck = project.providers.gradleProperty('distilleryOutputCheck').getOrElse('false')
+        def step = outputCheck == 'true' ? '14.3.2' : '14.3.1'
+        project.sourceSets.main.java.srcDir(withJei ? '../tools/fixtures/jei-distillery' : '../tools/fixtures/jei-profile')
+        project.neoForge.runs.configureEach {
+            if (name == 'server') gameDirectory = project.file("build/step${step}/server")
+            if (name == 'client') {
+                gameDirectory = project.file("build/step${step}/client-${profile}")
+                systemProperty 'witchery.profileCheck', 'return'
+                systemProperty 'witchery.distilleryOutputCheck', outputCheck
+                environment.put('ALSOFT_DRIVERS', 'null')
+                programArguments.addAll '--quickPlayMultiplayer', '127.0.0.1:25581',
+                        '--username', withJei ? 'JeiDistillery' : 'OvenProfile', '--width', '960', '--height', '720'
+            }
+        }
+    }
+}

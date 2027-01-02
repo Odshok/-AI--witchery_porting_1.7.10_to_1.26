@@ -77,6 +77,7 @@ public final class BlockEightSelfTest {
         BlockEightSelfTest test = new BlockEightSelfTest(level, area);
         try {
             test.brew(at);
+            test.spectreAppearance();
             test.binding(at.east(14));
             test.spirits(at.east(22));
             test.standardRites(at.east(58));
@@ -100,6 +101,28 @@ public final class BlockEightSelfTest {
             fail(source, error);
             return 0;
         }
+    }
+
+    private void spectreAppearance() {
+        var type = WitcheryEntities.SPECTRE.get();
+        Spectre ghost = type.create(level, EntitySpawnReason.NATURAL);
+        ghost.finalizeSpawn(level, level.getCurrentDifficultyAt(BlockPos.ZERO), EntitySpawnReason.NATURAL, null);
+        check(ghost.isObscured(), "a naturally spawned spectre starts obscured");
+
+        var observer = type.create(level, EntitySpawnReason.LOAD);
+        observer.getEntityData().assignValues(ghost.getEntityData().getNonDefaultValues());
+        check(observer.isObscured(), "a new tracker sees an obscured spectre");
+        ghost.getEntityData().packDirty();
+        Brewing.actionFor("witchery:ingredient_odourofpurity").applyToEntity(level, ghost,
+                new EffectModifiers(1, 1, true, ghost.position(), player));
+        observer.getEntityData().assignValues(ghost.getEntityData().packDirty());
+        check(!ghost.isObscured() && !observer.isObscured(), "revealing changes the existing client's spectre opacity");
+
+        ghost.setObscured(true);
+        var saved = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+        ghost.saveWithoutId(saved);
+        observer.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), saved.buildResult()));
+        check(observer.isObscured(), "an obscured spectre remains obscured after reload");
     }
 
     private void brew(BlockPos at) {

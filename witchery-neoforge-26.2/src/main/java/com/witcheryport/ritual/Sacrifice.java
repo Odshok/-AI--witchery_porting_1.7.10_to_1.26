@@ -46,6 +46,8 @@ public abstract class Sacrifice {
     public static class Living extends Sacrifice {
         final net.minecraft.world.entity.EntityType<?> type;
 
+        public net.minecraft.world.entity.EntityType<?> type() { return type; }
+
         public Living(net.minecraft.world.entity.EntityType<?> type) {
             this.type = type;
         }
@@ -84,6 +86,8 @@ public abstract class Sacrifice {
     public static class Items extends Sacrifice {
         final List<Item> items;
 
+        public List<Item> items() { return List.copyOf(items); }
+
         public Items(List<Item> items) {
             this.items = items;
         }
@@ -120,6 +124,8 @@ public abstract class Sacrifice {
     public static class OptionalItem extends Sacrifice {
         final Item item;
 
+        public Item item() { return item; }
+
         public OptionalItem(Item item) {
             this.item = item;
         }
@@ -146,6 +152,8 @@ public abstract class Sacrifice {
         final float power;
         final int frequency;
 
+        public float amount() { return power; }
+
         public Power(float power, int frequency) {
             this.power = power;
             this.frequency = frequency;
@@ -165,6 +173,8 @@ public abstract class Sacrifice {
     /** Every part must match. */
     public static class All extends Sacrifice {
         final List<Sacrifice> parts;
+
+        public List<Sacrifice> parts() { return List.copyOf(parts); }
 
         public All(List<Sacrifice> parts) {
             this.parts = parts;

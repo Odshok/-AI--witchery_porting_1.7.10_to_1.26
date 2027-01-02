@@ -3,6 +3,8 @@ package com.witcheryport.brewing;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
+import java.util.stream.Stream;
 
 import com.witcheryport.Witchery;
 
@@ -21,6 +23,12 @@ public final class DistilleryRecipes {
 
     /** An ingredient slot may be empty ({@code null} item) for recipes that use only one ingredient. */
     public record Recipe(Item input1, Item input2, int jars, List<ItemStack> outputs) {
+        public Identifier key() {
+            var inputs = Stream.of(input1, input2).filter(Objects::nonNull)
+                    .map(BuiltInRegistries.ITEM::getKey).map(id -> id.toString().replace(':', '/'))
+                    .sorted().toList();
+            return Identifier.fromNamespaceAndPath(Witchery.MODID, "distilling/batch/" + String.join("/with/", inputs));
+        }
 
         private static boolean matches(ItemStack stack, Item wanted) {
             return wanted == null ? stack.isEmpty() : stack.is(wanted);

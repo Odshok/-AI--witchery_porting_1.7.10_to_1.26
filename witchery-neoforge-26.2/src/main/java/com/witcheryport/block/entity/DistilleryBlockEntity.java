@@ -30,6 +30,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
@@ -45,14 +46,12 @@ public class DistilleryBlockEntity extends BlockEntity implements WorldlyContain
     public static final int SLOT_COUNT = 7;
     public static final int COOK_TIME = 800;
     public static final float POWER_PER_TICK = 0.6F;
-    private static final int STATE_THROTTLE = 20;
 
     private NonNullList<ItemStack> items = NonNullList.withSize(SLOT_COUNT, ItemStack.EMPTY);
     private int cookTime;
     /** 1 when an altar in range supplies power, else 0. Shown by the red marker in the screen. */
     private int powerLevel;
     private long ticks;
-    private long lastStateChange;
     private int lastDisplayedJarCount;
 
     private final ContainerData data = new ContainerData() {
@@ -132,6 +131,7 @@ public class DistilleryBlockEntity extends BlockEntity implements WorldlyContain
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, DistilleryBlockEntity distillery) {
         distillery.ticks++;
+        int previousCookTime = distillery.cookTime;
         boolean inventoryChanged = false;
 
         DistilleryRecipes.Recipe recipe = distillery.getActiveRecipe();
@@ -156,16 +156,18 @@ public class DistilleryBlockEntity extends BlockEntity implements WorldlyContain
         }
 
         boolean lit = distillery.cookTime > 0 && distillery.powerLevel > 0;
-        if (state.getValue(DistilleryBlock.LIT) != lit && distillery.ticks - distillery.lastStateChange > STATE_THROTTLE) {
-            // the lit flag lives in the block state; throttled so a flickering power supply does not spam block updates
-            level.setBlock(pos, state.setValue(DistilleryBlock.LIT, lit), 3);
-            distillery.lastStateChange = distillery.ticks;
+        if (state.getValue(DistilleryBlock.LIT) != lit) {
+            level.setBlock(pos, state.setValue(DistilleryBlock.LIT, lit), Block.UPDATE_ALL);
         }
         int displayedJars = distillery.displayedJarCount();
-        if (inventoryChanged || displayedJars != distillery.lastDisplayedJarCount) {
+        boolean syncInventory = inventoryChanged || displayedJars != distillery.lastDisplayedJarCount;
+        if (syncInventory) {
             distillery.lastDisplayedJarCount = displayedJars;
             distillery.setChanged();
-            level.sendBlockUpdated(pos, state, state, 3);
+            BlockState current = distillery.getBlockState();
+            level.sendBlockUpdated(pos, current, current, Block.UPDATE_CLIENTS);
+        } else if (previousCookTime != distillery.cookTime) {
+            level.blockEntityChanged(pos);
         }
     }
 

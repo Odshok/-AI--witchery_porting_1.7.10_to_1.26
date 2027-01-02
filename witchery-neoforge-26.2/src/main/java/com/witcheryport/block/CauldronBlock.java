@@ -1,5 +1,7 @@
 package com.witcheryport.block;
 
+import com.witcheryport.registry.WitcherySounds;
+import net.minecraft.sounds.SoundEvent;
 import org.jspecify.annotations.Nullable;
 
 import com.mojang.serialization.MapCodec;
@@ -45,6 +47,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** The Witch's Cauldron, where brews are made from whatever is thrown in. See {@link CauldronBlockEntity}. */
 public class CauldronBlock extends BaseEntityBlock {
+    private static final SoundEvent BUBBLE = WitcherySounds.event("random.blop");
     public static final MapCodec<CauldronBlock> CODEC = simpleCodec(CauldronBlock::new);
     private static final VoxelShape SHAPE = Block.box(1.0, 0.0, 1.0, 15.0, 14.0, 15.0);
     /** What one bottle takes from a full pot at each yield level (the legacy table). */
@@ -223,6 +226,10 @@ public class CauldronBlock extends BaseEntityBlock {
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         if (level.getBlockEntity(pos) instanceof CauldronBlockEntity cauldron && cauldron.isBoiling()) {
             double y = pos.getY() + 0.3 + cauldron.fillFraction() * 0.5;
+            if (cauldron.hasBrew() && random.nextInt(5) == 0) {
+                level.playLocalSound(pos.getX() + 0.5, y, pos.getZ() + 0.5, BUBBLE, SoundSource.BLOCKS,
+                        0.8F + random.nextFloat() * 0.2F, 0.8F + random.nextFloat() * 0.2F, false);
+            }
             level.addParticle(ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, cauldron.getColor()), pos.getX() + 0.2 + random.nextDouble() * 0.6, y,
                     pos.getZ() + 0.2 + random.nextDouble() * 0.6, 0.0, 0.0, 0.0);
             if (cauldron.isPowered()) {

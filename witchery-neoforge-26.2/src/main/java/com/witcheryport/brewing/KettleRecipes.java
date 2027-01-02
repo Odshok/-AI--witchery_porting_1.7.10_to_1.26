@@ -16,6 +16,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.component.BlockItemStateProperties;
+import com.witcheryport.block.BrambleBlock;
 import net.minecraft.world.level.Level;
 
 /**
@@ -67,9 +69,18 @@ public final class KettleRecipes {
     }
 
     /** One ingredient: an item, optionally restricted to a particular potion (for the vanilla potion item). */
-    public record Input(Item item, Holder<Potion> potion) {
+    public record Input(Item item, Holder<Potion> potion, boolean wildBramble) {
+        public ItemStack displayStack() {
+            if (potion != null) return PotionContents.createItemStack(item, potion);
+            var stack = new ItemStack(item);
+            if (wildBramble) stack.set(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY.with(BrambleBlock.WILD, true));
+            return stack;
+        }
         public boolean matches(ItemStack stack) {
             if (!stack.is(item)) {
+                return false;
+            }
+            if (wildBramble && Boolean.FALSE.equals(stack.getOrDefault(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY).get(BrambleBlock.WILD))) {
                 return false;
             }
             if (potion == null) {
@@ -127,10 +138,10 @@ public final class KettleRecipes {
         for (String id : inputIds) {
             int hash = id.indexOf('#');
             if (hash < 0) {
-                inputs.add(new Input(item(id), null));
+                inputs.add(new Input(item(id), null, id.equals("witchery:bramble")));
             } else {
                 // "minecraft:potion#long_swiftness": the item plus which potion it must contain
-                inputs.add(new Input(item(id.substring(0, hash)), POTIONS.get(id.substring(hash + 1))));
+                inputs.add(new Input(item(id.substring(0, hash)), POTIONS.get(id.substring(hash + 1)), false));
             }
         }
         recipes.add(new Recipe(item(output), count, hatBonus, familiarType, power, color, dimension, inBook, List.copyOf(inputs)));
@@ -158,7 +169,7 @@ public final class KettleRecipes {
         add("witchery:ingredient_brewdepths", 3, 1, 0, 0.0F, -15260093, "", true, "witchery:ingredient_mandrakeroot", "witchery:ingredient_artichoke", "witchery:ingredient_odourofpurity", "witchery:ingredient_tearofthegoddess", "minecraft:lily_pad", "minecraft:ink_sac");
         add("witchery:ingredient_brewinfection", 3, 0, 0, 0.0F, -11112850, "", true, "witchery:ingredient_toeoffrog", "witchery:ingredient_creeperheart", "witchery:ingredient_applewormy", "witchery:ingredient_belladonna", "minecraft:rotten_flesh", "witchery:ingredient_mutandis");
         add("witchery:ingredient_brewsleep", 3, 1, 0, 0.0F, -7710856, "", true, "witchery:ingredient_purifiedmilk", "minecraft:cookie", "witchery:ingredient_brewlove", "witchery:ingredient_whiffofmagic", "witchery:ingredient_icyneedle", "witchery:ingredient_artichoke");
-        add("witchery:ingredient_brewflowingspirit", 3, 0, 0, 0.0F, -16711834, "witchery:dream", true, "witchery:ingredient_fancifulthread", "witchery:ingredient_artichoke", "witchery:ingredient_mandrakeroot", "witchery:spanishmoss", "witchery:glintweed", "witchery:ingredient_batwool");
+        add("witchery:ingredient_brewflowingspirit", 3, 0, 0, 0.0F, -16711834, com.witcheryport.registry.WitcheryDimensions.SPIRIT_WORLD.identifier().toString(), true, "witchery:ingredient_fancifulthread", "witchery:ingredient_artichoke", "witchery:ingredient_mandrakeroot", "witchery:spanishmoss", "witchery:glintweed", "witchery:ingredient_batwool");
         add("witchery:ingredient_brewwasting", 3, 1, 0, 0.0F, -12440546, "", true, "witchery:ingredient_mellifluoushunger", "minecraft:rotten_flesh", "witchery:ingredient_belladonna", "witchery:embermoss", "minecraft:poisonous_potato", "minecraft:spider_eye");
         add("witchery:ingredient_brewbats", 3, 1, 0, 0.0F, -9809858, "", true, "witchery:ingredient_batball", "witchery:ingredient_batwool", "minecraft:apple", "minecraft:sugar", "minecraft:fermented_spider_eye", "minecraft:gunpowder");
         add("witchery:ingredient_brewsubstitution", 3, 1, 0, 0.0F, -7010720, "", true, "witchery:ingredient_enderdew", "witchery:ingredient_enderdew", "witchery:ingredient_mutandisextremis", "minecraft:egg", "minecraft:magma_cream", "witchery:ingredient_entbranch");

@@ -47,6 +47,11 @@ public class Circle {
         return false;
     }
 
+    public int size() { return requiredGlyphs; }
+    public int white() { return ritualGlyphs; }
+    public int blue() { return otherwhereGlyphs; }
+    public int red() { return infernalGlyphs; }
+
     public boolean isComplete() {
         return requiredGlyphs == glyphCount();
     }

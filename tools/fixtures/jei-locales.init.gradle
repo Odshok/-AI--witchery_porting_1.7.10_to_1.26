@@ -1,0 +1,32 @@
+gradle.beforeProject { project ->
+    project.pluginManager.withPlugin('net.neoforged.moddev') {
+        def profile = project.providers.gradleProperty('localesProfile').getOrElse('server')
+        def cachePath = ".gradle/step14.7.3/${profile}"
+        if (gradle.startParameter.projectCacheDir?.canonicalFile != project.file(cachePath).canonicalFile) {
+            throw new GradleException("The locale fixture requires --project-cache-dir ${cachePath}")
+        }
+        project.layout.buildDirectory.set(project.layout.projectDirectory.dir("build/step14.7.3/gradle-${profile}"))
+        if (profile == 'jei') {
+            project.sourceSets.main.java.srcDir('../tools/fixtures/jei-locales/jei')
+            def dependency = project.dependencies.create("mezz.jei:jei-26.2-neoforge:${project.property('jei_version')}") {
+                transitive = false
+            }
+            def jeiRuntimeJar = project.configurations.detachedConfiguration(dependency)
+            jeiRuntimeJar.attributes.attribute(Usage.USAGE_ATTRIBUTE, project.objects.named(Usage, Usage.JAVA_RUNTIME))
+            project.dependencies.add('compileOnly', project.files(jeiRuntimeJar))
+        }
+        if (profile == 'plain') {
+            project.sourceSets.main.java.srcDir('../tools/fixtures/jei-navigation/plain')
+            project.sourceSets.main.java.srcDir('../tools/fixtures/jei-locales/plain')
+        }
+        project.neoForge.runs.configureEach {
+            if (name == 'server') gameDirectory = project.file('build/step14.7.3/server')
+            if (name == 'client') {
+                gameDirectory = project.file("build/step14.7.3/client-${profile}")
+                environment.put('ALSOFT_DRIVERS', 'null')
+                programArguments.addAll '--quickPlayMultiplayer', '127.0.0.1:25791',
+                        '--username', profile == 'jei' ? 'JeiLocales' : 'PlainLocales', '--width', '854', '--height', '480'
+            }
+        }
+    }
+}

@@ -1,5 +1,7 @@
 package com.witcheryport.werewolf;
 
+import com.witcheryport.registry.WitcherySounds;
+import net.minecraft.sounds.SoundEvent;
 import com.witcheryport.Witchery;
 import com.witcheryport.entity.WerewolfVillager;
 import com.witcheryport.entity.Werewolves;
@@ -54,6 +56,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  */
 @EventBusSubscriber(modid = Witchery.MODID)
 public final class WerewolfEvents {
+    private static final SoundEvent FEED = WitcherySounds.event("mob.wolfman.eat");
     private static final long HOWL_COOLDOWN = 20L * 60;
     private static final long BONE_FIND_COOLDOWN_MILLIS = 60_000L;
 
@@ -335,6 +338,10 @@ public final class WerewolfEvents {
         WolfTrials.onKill(player, event.getEntity(), event.getSource().getDirectEntity() == player);
         if (WerewolfPlayer.isBeast(player) && WerewolfPlayer.level(player) >= 4 && !event.getEntity().is(EntityTypeTags.UNDEAD)) {
             player.getFoodData().eat(8, 0.8F);
+            if (player.getRandom().nextInt(3) == 0) {
+                var victim = event.getEntity();
+                player.level().playSound(null, victim.getX(), victim.getY(), victim.getZ(), FEED, SoundSource.PLAYERS, 0.5F, 1.0F);
+            }
         }
     }
 

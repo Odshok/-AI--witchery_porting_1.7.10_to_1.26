@@ -130,7 +130,7 @@ public final class ClothesModels implements IClientItemExtensions {
                 box(head, "brim", 0, 85, -5, -7, -5, 10, 1, 10, 0.7F);
                 box(head, "crown", 0, 67, -4, -15, -4, 8, 8, 8, 0.6F);
             }
-            case "vampirehelmet" -> box(head, "helm", 0, 0, -4, -8, -4, 8, 8, 8, 0.5F);
+            case "vampirehelmet" -> box(head, "helm", 32, 0, -4, -8, -4, 8, 8, 8, 0.5F);
             case "vampirecoat", "vampirecoat_female", "vampirechaincoat", "vampirechaincoat_female" -> {
                 jacket(root, 0, 0.35F, 12);
                 part(body, "cape", 0, 33, -6, 0, 2.5F, 12, 22, 1, 0, PartPose.offsetAndRotation(0, 1, 0, 0.046F, 0, 0));

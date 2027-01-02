@@ -1,11 +1,16 @@
 package com.witcheryport.client.render;
 
+import java.util.Set;
+
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.witcheryport.Witchery;
 import com.witcheryport.entity.Demon;
 import com.witcheryport.entity.Imp;
 import com.witcheryport.entity.Toad;
 import com.witcheryport.registry.WitcheryEntities;
 
+import net.minecraft.client.model.AdultAndBabyModelPair;
+import net.minecraft.client.model.BabyModelTransform;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
@@ -14,12 +19,14 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.CreeperRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.SpiderRenderer;
 import net.minecraft.client.renderer.entity.ZombieRenderer;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
@@ -30,6 +37,7 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
  */
 public final class WitcheryMobRenderers {
     public static final ModelLayerLocation TOAD = layer("toad");
+    private static final ModelLayerLocation TOAD_BABY = layer("toad_baby");
     public static final ModelLayerLocation IMP = layer("imp");
     public static final ModelLayerLocation DEMON = layer("demon");
 
@@ -46,6 +54,8 @@ public final class WitcheryMobRenderers {
 
     public static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(TOAD, ToadModel::createLayer);
+        event.registerLayerDefinition(TOAD_BABY, () -> ToadModel.createLayer()
+                .apply(new BabyModelTransform(true, 10, 0, Set.of("head"))));
         event.registerLayerDefinition(IMP, ImpModel::createLayer);
         event.registerLayerDefinition(DEMON, DemonModel::createLayer);
         UndeadMobRenderers.registerLayers(event);
@@ -142,19 +152,43 @@ public final class WitcheryMobRenderers {
         }
     }
 
-    public static class ToadRenderer extends MobRenderer<Toad, LivingEntityRenderState, ToadModel> {
+    public static final class ToadState extends LivingEntityRenderState {
+        int skinTint;
+    }
+
+    public static class ToadRenderer extends MobRenderer<Toad, ToadState, ToadModel> {
+        private final AdultAndBabyModelPair<ToadModel> models;
+
         public ToadRenderer(EntityRendererProvider.Context context) {
             super(context, new ToadModel(context.bakeLayer(TOAD)), 0.3F);
+            models = new AdultAndBabyModelPair<>(model, new ToadModel(context.bakeLayer(TOAD_BABY)));
         }
 
         @Override
-        public Identifier getTextureLocation(LivingEntityRenderState state) {
+        public Identifier getTextureLocation(ToadState state) {
             return texture("toad");
         }
 
         @Override
-        public LivingEntityRenderState createRenderState() {
-            return new LivingEntityRenderState();
+        public ToadState createRenderState() {
+            return new ToadState();
+        }
+
+        @Override
+        public void submit(ToadState state, PoseStack pose, SubmitNodeCollector nodes, CameraRenderState camera) {
+            model = models.getModel(state.isBaby);
+            super.submit(state, pose, nodes, camera);
+        }
+
+        @Override
+        protected int getModelTint(ToadState state) {
+            return state.skinTint;
+        }
+
+        @Override
+        public void extractRenderState(Toad entity, ToadState state, float partialTicks) {
+            super.extractRenderState(entity, state, partialTicks);
+            state.skinTint = FamiliarAnimalTint.toad(entity.familiarColor());
         }
     }
 

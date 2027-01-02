@@ -1,5 +1,8 @@
 package com.witcheryport.entity;
 
+import com.witcheryport.registry.WitcherySounds;
+import net.minecraft.sounds.SoundEvent;
+
 import java.util.UUID;
 
 import org.jspecify.annotations.Nullable;
@@ -47,6 +50,25 @@ import net.minecraft.world.level.storage.ValueOutput;
  * dreaming or cursed. Each hit can rip off armour unless the victim carries a charm of disrupted dreams.
  */
 public class Nightmare extends Monster {
+    private static final SoundEvent AMBIENT = WitcherySounds.event("mob.nightmare.nightmare_live");
+    private static final SoundEvent HURT = WitcherySounds.event("mob.nightmare.nightmare_hit");
+    private static final SoundEvent DEATH = WitcherySounds.event("mob.nightmare.nightmare_dead");
+
+    @Override
+    protected SoundEvent getAmbientSound() {
+        return AMBIENT;
+    }
+
+    @Override
+    protected SoundEvent getHurtSound(DamageSource source) {
+        return HURT;
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return DEATH;
+    }
+
     private static final EntityDataAccessor<Boolean> DEFENDED = SynchedEntityData.defineId(Nightmare.class, EntityDataSerializers.BOOLEAN);
 
     private @Nullable UUID victim;

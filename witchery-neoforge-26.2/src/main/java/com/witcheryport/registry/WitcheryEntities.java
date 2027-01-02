@@ -171,8 +171,8 @@ public final class WitcheryEntities {
             com.witcheryport.entity.WingedMonkey::new, MobCategory.CREATURE, b -> b.sized(0.6F, 0.8F));
     public static final DeferredHolder<EntityType<?>, EntityType<com.witcheryport.entity.Reflection>> REFLECTION = ENTITIES.registerEntityType("reflection",
             com.witcheryport.entity.Reflection::new, MobCategory.MONSTER, b -> b.sized(0.6F, 1.8F).fireImmune());
-    public static final DeferredHolder<EntityType<?>, EntityType<com.witcheryport.entity.WitchCat>> WITCHCAT = ENTITIES.registerEntityType("witchcat",
-            com.witcheryport.entity.WitchCat::new, MobCategory.CREATURE, b -> b.sized(0.6F, 0.7F).eyeHeight(0.35F).clientTrackingRange(8));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.witcheryport.entity.WitchCat>> WITCHCAT = registerWitchCat("witchcat");
+    public static final DeferredHolder<EntityType<?>, EntityType<com.witcheryport.entity.WitchCat>> LEGACY_CAT = registerWitchCat("cat");
 
     public static final DeferredHolder<EntityType<?>, EntityType<CovenWitch>> COVEN_WITCH = ENTITIES.registerEntityType("covenwitch", CovenWitch::new,
             MobCategory.CREATURE, b -> b.sized(0.6F, 1.95F));
@@ -213,6 +213,7 @@ public final class WitcheryEntities {
         REAL_ATTRIBUTES.put("wingedmonkey", () -> com.witcheryport.entity.WingedMonkey.createAttributes().build());
         REAL_ATTRIBUTES.put("reflection", () -> com.witcheryport.entity.Reflection.createAttributes().build());
         REAL_ATTRIBUTES.put("witchcat", () -> net.minecraft.world.entity.animal.feline.Cat.createAttributes().build());
+        REAL_ATTRIBUTES.put("cat", REAL_ATTRIBUTES.get("witchcat"));
         REAL_ATTRIBUTES.put("covenwitch", () -> CovenWitch.createAttributes().build());
         REAL_ATTRIBUTES.put("spectre", () -> Spectre.createAttributes().build());
         REAL_ATTRIBUTES.put("banshee", () -> Banshee.createAttributes().build());
@@ -234,6 +235,11 @@ public final class WitcheryEntities {
             }
             LIVING.put(name, ENTITIES.registerEntityType(name, PlaceholderMob::new, MobCategory.CREATURE, b -> b.sized(0.6F, 1.8F)));
         }
+    }
+
+    private static DeferredHolder<EntityType<?>, EntityType<com.witcheryport.entity.WitchCat>> registerWitchCat(String name) {
+        return ENTITIES.registerEntityType(name, com.witcheryport.entity.WitchCat::new, MobCategory.CREATURE,
+                builder -> builder.sized(0.6F, 0.7F).eyeHeight(0.35F).clientTrackingRange(8));
     }
 
     private WitcheryEntities() {

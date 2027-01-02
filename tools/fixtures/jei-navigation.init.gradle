@@ -1,0 +1,28 @@
+gradle.beforeProject { project ->
+    project.pluginManager.withPlugin('net.neoforged.moddev') {
+        def profile = project.providers.gradleProperty('navigationProfile').getOrElse('server')
+        def cachePath = ".gradle/step14.7.2/${profile}"
+        if (gradle.startParameter.projectCacheDir?.canonicalFile != project.file(cachePath).canonicalFile) {
+            throw new GradleException("The navigation fixture requires --project-cache-dir ${cachePath}")
+        }
+        project.layout.buildDirectory.set(project.layout.projectDirectory.dir("build/step14.7.2/gradle-${profile}"))
+        if (profile != 'server') project.sourceSets.main.java.srcDir("../tools/fixtures/jei-navigation/${profile}")
+        if (profile == 'jei') {
+            def dependency = project.dependencies.create("mezz.jei:jei-26.2-neoforge:${project.property('jei_version')}") {
+                transitive = false
+            }
+            def jeiRuntimeJar = project.configurations.detachedConfiguration(dependency)
+            jeiRuntimeJar.attributes.attribute(Usage.USAGE_ATTRIBUTE, project.objects.named(Usage, Usage.JAVA_RUNTIME))
+            project.dependencies.add('compileOnly', project.files(jeiRuntimeJar))
+        }
+        project.neoForge.runs.configureEach {
+            if (name == 'server') gameDirectory = project.file('build/step14.7.2/server')
+            if (name == 'client') {
+                gameDirectory = project.file("build/step14.7.2/client-${profile}")
+                environment.put('ALSOFT_DRIVERS', 'null')
+                programArguments.addAll '--quickPlayMultiplayer', '127.0.0.1:25781',
+                        '--username', profile == 'jei' ? 'JeiNavigation' : 'PlainNavigation', '--width', '960', '--height', '720'
+            }
+        }
+    }
+}

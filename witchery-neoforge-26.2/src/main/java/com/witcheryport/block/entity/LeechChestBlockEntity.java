@@ -165,6 +165,7 @@ public final class LeechChestBlockEntity extends BaseContainerBlockEntity implem
             if (visitor.id().equals(user.getUUID())) continue;
             ServerPlayer target = level.getPlayerByUUID(visitor.id()) instanceof ServerPlayer player ? player : null;
             if (target != null && !target.isRemoved()) {
+                if (!com.witcheryport.item.Taglocks.allowCollection(level, user, target)) return null;
                 visitors.remove(i);
                 setChanged();
                 return target;

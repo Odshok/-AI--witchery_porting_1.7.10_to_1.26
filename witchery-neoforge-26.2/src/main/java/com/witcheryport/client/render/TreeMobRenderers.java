@@ -25,7 +25,7 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 /**
  * The treefyd (a stalk with leaves, petals and four feet), the ent (a huge trunk with arms, eight root legs, a leaf crown
  * and a face that shows while it hunts) and the Horned Huntsman (a hunched horned giant with a spear), drawn with the
- * legacy boxes. TODO: the inner leaf layers of the ent (they used a second texture size), the glint over the huntsman.
+ * legacy boxes. TODO: the inner leaf layers of the ent (they used a second texture size).
  */
 public final class TreeMobRenderers {
     public static final ModelLayerLocation TREEFYD = layer("treefyd");
@@ -270,6 +270,7 @@ public final class TreeMobRenderers {
                 java.util.function.Function<ModelPart, EntityModel<TreeState>> model) {
             super(context, model.apply(context.bakeLayer(layer)), shadow);
             this.texture = texture(texture);
+            if (layer.equals(HUNTSMAN)) addLayer(new MagicalGlintLayer<>(this, MagicalGlint.Style.GREEN));
         }
 
         @Override

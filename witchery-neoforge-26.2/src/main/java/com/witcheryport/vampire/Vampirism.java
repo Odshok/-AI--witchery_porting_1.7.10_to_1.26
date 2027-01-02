@@ -185,7 +185,7 @@ public final class Vampirism {
         State s = get(player);
         if (s.blood() < maxBlood(s.level())) {
             setBlood(player, s.blood() + amount);
-            if (s.level() == 1 && blood(player) == maxBlood(1)) {
+            if (com.witcheryport.Config.ALLOW_VAMPIRE_QUESTS.get() && s.level() == 1 && blood(player) == maxBlood(1)) {
                 levelUp(player);
             }
         }
@@ -266,7 +266,7 @@ public final class Vampirism {
     /** Whether a quest may raise the level now: below the level the book allows. */
     public static boolean canLevelUp(Player player) {
         State s = get(player);
-        return s.level() < s.cap();
+        return com.witcheryport.Config.ALLOW_VAMPIRE_QUESTS.get() && s.level() < s.cap();
     }
 
     public static boolean isBat(Player player) {

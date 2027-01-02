@@ -39,6 +39,25 @@ public final class WitcheryCommands {
             return 0;
         })));
         dispatcher.register(Commands.literal("witchery").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .then(Commands.literal("ui")
+                        .then(Commands.literal("sounds").executes(context -> com.witcheryport.SoundSelfTest.run(context.getSource())))
+                        .then(Commands.literal("config").executes(context -> com.witcheryport.ConfigSelfTest.run(context.getSource()))
+                                .then(Commands.literal("rules").executes(context -> com.witcheryport.ConfigRulesSelfTest.run(context.getSource()))))
+                        .then(Commands.literal("eggs").executes(context -> com.witcheryport.item.SpawnEggSelfTest.run(context.getSource())))
+                        .then(Commands.literal("creative").executes(context -> com.witcheryport.registry.CreativeTabSelfTest.run(context.getSource()))))
+                .then(Commands.literal("books")
+                        .then(Commands.literal("open").executes(context -> com.witcheryport.book.BookOpenSelfTest.run(context.getSource())))
+                        .then(Commands.literal("craft").executes(context -> com.witcheryport.book.BookCraftSelfTest.run(context.getSource())))
+                        .then(Commands.literal("kettle").executes(context -> com.witcheryport.book.BookKettleSelfTest.run(context.getSource())))
+                        .then(Commands.literal("cauldron").executes(context -> com.witcheryport.book.BookCauldronSelfTest.run(context.getSource())))
+                        .then(Commands.literal("recipes").executes(context -> com.witcheryport.book.BookRecipesSelfTest.run(context.getSource())))
+                        .then(Commands.literal("vampire").executes(context -> com.witcheryport.book.BookVampireSelfTest.run(context.getSource())))
+                        .then(Commands.literal("biomes").executes(context -> com.witcheryport.book.BookBiomesSelfTest.run(context.getSource())))
+                        .then(Commands.literal("symbols").executes(context -> com.witcheryport.book.BookSymbolsSelfTest.run(context.getSource())))
+                        .then(Commands.literal("rites").executes(context -> com.witcheryport.book.BookRitesSelfTest.run(context.getSource())))
+                        .then(Commands.literal("burning").executes(context -> com.witcheryport.book.BookBurningSelfTest.run(context.getSource())))
+                        .then(Commands.literal("herbs").executes(context -> com.witcheryport.book.BookHerbSelfTest.run(context.getSource())))
+                        .then(Commands.literal("machines").executes(context -> com.witcheryport.block.entity.BookMachineSelfTest.run(context.getSource()))))
                 .then(Commands.literal("ritual").then(Commands.argument("pos", BlockPosArgument.blockPos())
                         .then(Commands.literal("coven").then(Commands.argument("size", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 6)).executes(context -> {
                             ServerLevel level = context.getSource().getLevel();
@@ -365,6 +384,11 @@ public final class WitcheryCommands {
                         .then(Commands.literal("save").executes(context -> com.witcheryport.dimension.TormentSelfTest.run(context.getSource(), "save")))
                         .then(Commands.literal("resume").executes(context -> com.witcheryport.dimension.TormentSelfTest.run(context.getSource(), "resume")))))
                 .then(Commands.literal("spiritworld")
+                        .then(Commands.literal("cottonworldgen").then(Commands.argument("radius", IntegerArgumentType.integer(0, 7))
+                                .then(Commands.argument("expected", com.mojang.brigadier.arguments.BoolArgumentType.bool())
+                                        .executes(context -> com.witcheryport.worldgen.CottonWorldgenSelfTest.run(context.getSource(),
+                                                IntegerArgumentType.getInteger(context, "radius"),
+                                                com.mojang.brigadier.arguments.BoolArgumentType.getBool(context, "expected"))))))
                         .then(Commands.literal("linktest").executes(context -> com.witcheryport.dimension.SpiritLinksSelfTest.run(context.getSource())))
                         .then(Commands.literal("nightmaretest").executes(context -> com.witcheryport.dimension.NightmareSelfTest.run(context.getSource())))
                         .then(Commands.literal("dreamtest")

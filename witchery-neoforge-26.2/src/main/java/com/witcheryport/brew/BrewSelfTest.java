@@ -8,7 +8,9 @@ import com.mojang.authlib.GameProfile;
 import com.witcheryport.block.BrazierBlock;
 import com.witcheryport.block.BrewCloudBlock;
 import com.witcheryport.block.CursedBlocks;
+import com.witcheryport.block.DistilleryBlock;
 import com.witcheryport.block.KettleBlock;
+import com.witcheryport.block.WitchesOvenBlock;
 import com.witcheryport.block.entity.AltarBlockEntity;
 import com.witcheryport.block.entity.BrazierBlockEntity;
 import com.witcheryport.block.entity.CauldronBlockEntity;
@@ -17,6 +19,7 @@ import com.witcheryport.block.entity.DistilleryBlockEntity;
 import com.witcheryport.block.entity.SpinningWheelBlockEntity;
 import com.witcheryport.block.entity.WitchesOvenBlockEntity;
 import com.witcheryport.brewing.BrazierRecipes;
+import com.witcheryport.brewing.DistilleryRecipes;
 import com.witcheryport.effect.WitchEffectEvents;
 import com.witcheryport.entity.Owl;
 import com.witcheryport.entity.ThrownBrew;
@@ -34,7 +37,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.Container;
 import net.minecraft.world.WorldlyContainer;
@@ -60,6 +65,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
+import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -153,26 +159,11 @@ public final class BrewSelfTest {
     }
 
     private static void cauldronGuide(ServerLevel level, List<String> failures) {
-        var bookContent = net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT;
-        var opened = new ArrayList<InteractionHand>();
-        FakePlayer reader = new FakePlayer(level, new GameProfile(UUID.randomUUID(), "WitcheryBookTest")) {
-            @Override
-            public void openItemGui(ItemStack book, InteractionHand hand) {
-                var content = book.get(bookContent);
-                if (content != null && content.getPages(false).size() > 1 && book == getItemInHand(hand)) {
-                    opened.add(hand);
-                }
-            }
-        };
-        for (InteractionHand hand : InteractionHand.values()) {
-            ItemStack guide = item("cauldronbook");
-            if (hand == InteractionHand.OFF_HAND) {
-                guide.remove(bookContent);
-            }
-            reader.setItemInHand(hand, guide);
-            check(failures, "the cauldron guide opens from " + hand + " without consuming the item",
-                    guide.getItem().use(level, reader, hand).consumesAction() && opened.contains(hand)
-                            && reader.getItemInHand(hand) == guide && guide.getCount() == 1);
+        try {
+            com.witcheryport.book.BookCauldronSelfTest.exercise(level, spot(140));
+        } catch (RuntimeException error) {
+            failures.add("cauldron guide: " + error.getMessage());
+            com.witcheryport.Witchery.LOGGER.error("Cauldron guide test", error);
         }
     }
 
@@ -862,6 +853,10 @@ public final class BrewSelfTest {
         kettle.fillWater();
         kettle.setItem(KettleBlockEntity.BOTTLE_SLOT, new ItemStack(Items.GLASS_BOTTLE));
         kettle.setItem(KettleBlockEntity.RESULT_SLOT, out.copy());
+        var observer = new KettleBlockEntity(pos, kettle.getBlockState());
+        receiveMachineState(level, kettle, observer, true);
+        check(failures, "kettle: a new observer sees the finished liquid and its bottle",
+                observer.isReady() && observer.isFilled() && observer.bottleCount() == 1);
         var pipe = level.getCapability(Capabilities.Item.BLOCK, pos, Direction.EAST);
         if (pipe == null) {
             failures.add("kettle: a pipe can access the side above the fire");
@@ -879,6 +874,9 @@ public final class BrewSelfTest {
         }
         check(failures, "kettle: a committed pipe transfer consumes one bottle and empties the last batch",
                 !kettle.isReady() && kettle.bottleCount() == 0 && !kettle.isFilled());
+        receiveMachineState(level, kettle, observer, false);
+        check(failures, "kettle: an existing observer sees the last portion leave the pot",
+                !observer.isReady() && observer.bottleCount() == 0 && !observer.isFilled());
     }
 
     private static void machines(ServerLevel level, List<String> failures) {
@@ -897,29 +895,51 @@ public final class BrewSelfTest {
         var oven = (WitchesOvenBlockEntity) level.getBlockEntity(ovenPos);
         var brazier = (BrazierBlockEntity) level.getBlockEntity(brazierPos);
         var altar = (AltarBlockEntity) level.getBlockEntity(altarPos);
-        wheel.setItem(SpinningWheelBlockEntity.SLOT_FIBRE, new ItemStack(Items.STRING, 8));
+        var trackedRack = new DistilleryBlockEntity(distilleryPos, distillery.getBlockState());
+        spinningBatches(level, failures, wheel, altar);
+        for (int jars : new int[]{0, 1, 2, 3, 4, 7, 2, 0}) {
+            distillery.setItem(DistilleryBlockEntity.SLOT_JARS, item("ingredient_clayjar").copyWithCount(jars));
+            DistilleryBlockEntity.serverTick(level, distilleryPos, distillery.getBlockState(), distillery);
+            receiveMachineState(level, distillery, trackedRack, false);
+            check(failures, "distillery: visible rack count with " + jars + " inserted jars",
+                    trackedRack.displayedJarCount() == Math.min(jars, 4));
+        }
+        var recipe = DistilleryRecipes.all().stream().filter(entry -> entry.jars() > 0).findFirst().orElseThrow();
+        distillery.setItem(0, new ItemStack(recipe.input1()));
+        if (recipe.input2() != null) {
+            distillery.setItem(1, new ItemStack(recipe.input2()));
+        }
+        distillery.setItem(DistilleryBlockEntity.SLOT_JARS, item("ingredient_clayjar").copyWithCount(recipe.jars()));
+        DistilleryBlockEntity.serverTick(level, distilleryPos, distillery.getBlockState(), distillery);
+        check(failures, "distillery: the working model lights on the first powered tick",
+                level.getBlockState(distilleryPos).getValue(DistilleryBlock.LIT));
+        for (int tick = 0; tick < 24; tick++) {
+            DistilleryBlockEntity.serverTick(level, distilleryPos, distillery.getBlockState(), distillery);
+        }
         altar.chargeForTest(0);
-        SpinningWheelBlockEntity.serverTick(level, wheelPos, wheel.getBlockState(), wheel);
-        check(failures, "spinning wheel: an unpowered batch is still", !wheel.isSpinning());
-        altar.chargeForTest(4);
-        SpinningWheelBlockEntity.serverTick(level, wheelPos, wheel.getBlockState(), wheel);
-        var tracked = new SpinningWheelBlockEntity(wheelPos, wheel.getBlockState());
-        tracked.loadWithComponents(net.minecraft.world.level.storage.TagValueInput.create(
-                net.minecraft.util.ProblemReporter.DISCARDING, level.registryAccess(), wheel.getUpdateTag(level.registryAccess())));
-        check(failures, "spinning wheel: a newly tracking client sees work already in progress", tracked.isSpinning());
-        altar.chargeForTest(0);
-        SpinningWheelBlockEntity.serverTick(level, wheelPos, wheel.getBlockState(), wheel);
-        check(failures, "spinning wheel: losing power stops visible rotation", !wheel.isSpinning());
-        altar.chargeForTest(4);
-        wheel.setItem(SpinningWheelBlockEntity.SLOT_FIBRE, ItemStack.EMPTY);
-        SpinningWheelBlockEntity.serverTick(level, wheelPos, wheel.getBlockState(), wheel);
-        check(failures, "spinning wheel: no ingredient means no rotation with power available", !wheel.isSpinning());
-        distillery.setItem(DistilleryBlockEntity.SLOT_JARS, item("ingredient_clayjar").copyWithCount(7));
-        check(failures, "distillery: a stack of jars shows four on its rack", distillery.displayedJarCount() == 4);
-        distillery.removeItem(DistilleryBlockEntity.SLOT_JARS, 5);
-        check(failures, "distillery: removing jars reduces the visible count", distillery.displayedJarCount() == 2);
-        distillery.removeItem(DistilleryBlockEntity.SLOT_JARS, 2);
-        check(failures, "distillery: its empty jar slot clears the rack", distillery.displayedJarCount() == 0);
+        DistilleryBlockEntity.serverTick(level, distilleryPos, distillery.getBlockState(), distillery);
+        check(failures, "distillery: the model goes dark on the first tick without power",
+                !level.getBlockState(distilleryPos).getValue(DistilleryBlock.LIT));
+        altar.chargeForTest(5000);
+        for (int tick = 25; tick < DistilleryBlockEntity.COOK_TIME; tick++) {
+            DistilleryBlockEntity.serverTick(level, distilleryPos, distillery.getBlockState(), distillery);
+        }
+        receiveMachineState(level, distillery, trackedRack, false);
+        check(failures, "distillery: the completed batch clears the rack and turns off",
+                trackedRack.displayedJarCount() == 0 && !level.getBlockState(distilleryPos).getValue(DistilleryBlock.LIT)
+                        && !distillery.getItem(DistilleryBlockEntity.FIRST_OUTPUT).isEmpty());
+        level.setBlockAndUpdate(ovenPos, oven.getBlockState().setValue(WitchesOvenBlock.LIT, true));
+        WitchesOvenBlockEntity.serverTick(level, ovenPos, oven.getBlockState(), oven);
+        check(failures, "oven: a saved lit state without burning fuel resets to cold",
+                !level.getBlockState(ovenPos).getValue(WitchesOvenBlock.LIT));
+        for (int count = 1; count <= 3; count++) {
+            brazier.addIngredient(new ItemStack(Items.BONE));
+            check(failures, "brazier: visible ash stage with " + count + " ingredients",
+                    level.getBlockState(brazierPos).getValue(BrazierBlock.ASH) == count);
+        }
+        brazier.reset();
+        check(failures, "brazier: resetting clears the ash model", level.getBlockState(brazierPos).getValue(BrazierBlock.ASH) == 0);
+        cauldronView(level, failures);
 
         checkOutput(level, wheelPos, wheel, SpinningWheelBlockEntity.SLOT_PRODUCT, new ItemStack(Items.COBWEB), true, failures);
         checkOutput(level, distilleryPos, distillery, DistilleryBlockEntity.FIRST_OUTPUT, item("ingredient_foulfume"), true, failures);
@@ -930,6 +950,187 @@ public final class BrewSelfTest {
         var ovenHopper = (HopperBlockEntity) level.getBlockEntity(ovenPos.below());
         check(failures, "oven: the hopper below recovers an empty fuel bucket", HopperBlockEntity.suckInItems(level, ovenHopper)
                 && ovenHopper.countItem(Items.BUCKET) == 1);
+    }
+
+    private static void spinningBatches(ServerLevel level, List<String> failures, SpinningWheelBlockEntity wheel,
+                                        AltarBlockEntity altar) {
+        int fibre = SpinningWheelBlockEntity.SLOT_FIBRE;
+        int output = SpinningWheelBlockEntity.SLOT_PRODUCT;
+        int work = SpinningWheelBlockEntity.TOTAL_COOK_TIME;
+        var tracked = new SpinningWheelBlockEntity(wheel.getBlockPos(), wheel.getBlockState());
+        wheel.setItem(fibre, new ItemStack(Items.STRING, 7));
+        altar.chargeForTest(800);
+        tickSpinning(level, wheel, work);
+        check(failures, "spinning wheel: seven strings preserve the fibre and altar power",
+                ItemStack.matches(wheel.getItem(fibre), new ItemStack(Items.STRING, 7))
+                        && wheel.getItem(output).isEmpty() && altar.getPower() == 800);
+
+        wheel.setItem(fibre, new ItemStack(Items.STRING, 8));
+        altar.chargeForTest(0);
+        tickSpinning(level, wheel, work);
+        receiveMachineState(level, wheel, tracked, true);
+        check(failures, "spinning wheel: an unpowered batch is still and preserves all eight strings",
+                !tracked.isSpinning() && ItemStack.matches(wheel.getItem(fibre), new ItemStack(Items.STRING, 8))
+                        && wheel.getItem(output).isEmpty());
+
+        var full = new ItemStack(Items.COBWEB);
+        full.setCount(full.getMaxStackSize());
+        wheel.setItem(output, full.copy());
+        altar.chargeForTest(800);
+        tickSpinning(level, wheel, work);
+        check(failures, "spinning wheel: a full output blocks fibre and altar consumption",
+                ItemStack.matches(wheel.getItem(fibre), new ItemStack(Items.STRING, 8))
+                        && ItemStack.matches(wheel.getItem(output), full) && altar.getPower() == 800);
+
+        wheel.setItem(output, ItemStack.EMPTY);
+        wheel.setItem(fibre, new ItemStack(Items.STRING, 9));
+        tickSpinning(level, wheel, 150);
+        float remaining = altar.getPower();
+        receiveMachineState(level, wheel, tracked, false);
+        var late = new SpinningWheelBlockEntity(wheel.getBlockPos(), wheel.getBlockState());
+        receiveMachineState(level, wheel, late, true);
+        check(failures, "spinning wheel: both observers see work already in progress", tracked.isSpinning() && late.isSpinning());
+        check(failures, "spinning wheel: 150 working ticks use 90 altar power", Math.abs(remaining - 710) < 0.1);
+        altar.chargeForTest(0);
+        tickSpinning(level, wheel, 20);
+        receiveMachineState(level, wheel, tracked, false);
+        check(failures, "spinning wheel: losing power stops visible rotation and preserves the batch",
+                !tracked.isSpinning() && ItemStack.matches(wheel.getItem(fibre), new ItemStack(Items.STRING, 9))
+                        && wheel.getItem(output).isEmpty());
+        altar.chargeForTest(remaining);
+        tickSpinning(level, wheel, 149);
+        check(failures, "spinning wheel: the resumed batch has no early output", wheel.getItem(output).isEmpty());
+        tickSpinning(level, wheel, 1);
+        check(failures, "spinning wheel: 300 powered ticks make one cobweb from eight strings for 180 altar power",
+                ItemStack.matches(wheel.getItem(output), new ItemStack(Items.COBWEB))
+                        && ItemStack.matches(wheel.getItem(fibre), new ItemStack(Items.STRING))
+                        && Math.abs(altar.getPower() - 620) < 0.1);
+        tickSpinning(level, wheel, 1);
+        receiveMachineState(level, wheel, tracked, false);
+        check(failures, "spinning wheel: the completed batch stays still with power available",
+                !tracked.isSpinning() && wheel.removeItem(output, 1).is(Items.COBWEB));
+        wheel.setItem(fibre, new ItemStack(Items.STRING, 8));
+        tickSpinning(level, wheel, work);
+        check(failures, "spinning wheel: a stack of exactly eight strings makes one cobweb",
+                wheel.getItem(fibre).isEmpty() && ItemStack.matches(wheel.getItem(output), new ItemStack(Items.COBWEB)));
+        wheel.setItem(output, ItemStack.EMPTY);
+
+        int modifier = SpinningWheelBlockEntity.MODIFIER_SLOTS[0];
+        wheel.setItem(fibre, new ItemStack(Items.HAY_BLOCK));
+        altar.chargeForTest(800);
+        tickSpinning(level, wheel, work);
+        check(failures, "spinning wheel: the hay recipe waits for Whiff of Magic",
+                ItemStack.matches(wheel.getItem(fibre), new ItemStack(Items.HAY_BLOCK))
+                        && wheel.getItem(output).isEmpty() && altar.getPower() == 800);
+        wheel.setItem(modifier, item("ingredient_whiffofmagic"));
+        tickSpinning(level, wheel, work - 1);
+        check(failures, "spinning wheel: golden thread has no early output", wheel.getItem(output).isEmpty());
+        tickSpinning(level, wheel, 1);
+        check(failures, "spinning wheel: one hay bale and one Whiff of Magic make three golden threads",
+                ItemStack.matches(wheel.getItem(output), item("ingredient_goldenthread").copyWithCount(3))
+                        && wheel.getItem(fibre).isEmpty() && wheel.getItem(modifier).isEmpty()
+                        && Math.abs(altar.getPower() - 620) < 0.1);
+        wheel.clearContent();
+        spinningModifiers(level, failures, wheel, altar, new ItemStack(block("somniancotton").asItem(), 4),
+                item("ingredient_odourofpurity"), item("ingredient_reekofmisfortune"), item("ingredient_fancifulthread"));
+        spinningModifiers(level, failures, wheel, altar, item("ingredient_disturbedcotton").copyWithCount(4),
+                item("ingredient_reekofmisfortune"), item("ingredient_odourofpurity"), item("ingredient_tormentedtwine"));
+    }
+
+    private static void spinningModifiers(ServerLevel level, List<String> failures, SpinningWheelBlockEntity wheel,
+                                           AltarBlockEntity altar, ItemStack fibre, ItemStack fume, ItemStack wrongFume,
+                                           ItemStack result) {
+        int[] slots = SpinningWheelBlockEntity.MODIFIER_SLOTS;
+        int fibreSlot = SpinningWheelBlockEntity.SLOT_FIBRE;
+        int productSlot = SpinningWheelBlockEntity.SLOT_PRODUCT;
+        int work = SpinningWheelBlockEntity.TOTAL_COOK_TIME;
+        var thread = new ItemStack(Items.STRING);
+        var extra = new ItemStack(Items.COBBLESTONE);
+        wheel.setItem(fibreSlot, fibre.copy());
+        wheel.setItem(slots[2], thread.copy());
+        altar.chargeForTest(800);
+        tickSpinning(level, wheel, work);
+        check(failures, "spinning wheel: missing fume blocks " + result,
+                ItemStack.matches(wheel.getItem(fibreSlot), fibre) && ItemStack.matches(wheel.getItem(slots[2]), thread)
+                        && wheel.getItem(productSlot).isEmpty() && altar.getPower() == 800);
+
+        wheel.setItem(slots[0], wrongFume.copy());
+        tickSpinning(level, wheel, work);
+        check(failures, "spinning wheel: the other recipe's fume blocks " + result,
+                ItemStack.matches(wheel.getItem(fibreSlot), fibre) && ItemStack.matches(wheel.getItem(slots[2]), thread)
+                        && ItemStack.matches(wheel.getItem(slots[0]), wrongFume)
+                        && wheel.getItem(productSlot).isEmpty() && altar.getPower() == 800);
+
+        wheel.setItem(slots[0], fume.copy());
+        tickSpinning(level, wheel, work);
+        check(failures, "spinning wheel: a gap between modifiers still allows " + result,
+                wheel.getItem(fibreSlot).isEmpty() && wheel.getItem(slots[0]).isEmpty()
+                        && wheel.getItem(slots[1]).isEmpty() && wheel.getItem(slots[2]).isEmpty()
+                        && ItemStack.matches(wheel.getItem(productSlot), result) && Math.abs(altar.getPower() - 620) < 0.1);
+        wheel.clearContent();
+
+        for (int first = 0; first < slots.length; first++) {
+            for (int offset = 1; offset < slots.length; offset++) {
+                int second = (first + offset) % slots.length;
+                int threadSlot = slots[first];
+                int fumeSlot = slots[second];
+                int extraSlot = slots[3 - first - second];
+                wheel.setItem(fibreSlot, fibre.copyWithCount(fibre.getCount() + 1));
+                wheel.setItem(threadSlot, thread.copyWithCount(2));
+                wheel.setItem(fumeSlot, fume.copyWithCount(2));
+                wheel.setItem(extraSlot, extra.copy());
+                altar.chargeForTest(800);
+                tickSpinning(level, wheel, work);
+                check(failures, "spinning wheel: one modifier set consumed for " + result + " in slots "
+                                + threadSlot + " and " + fumeSlot,
+                        ItemStack.matches(wheel.getItem(productSlot), result)
+                                && ItemStack.matches(wheel.getItem(fibreSlot), fibre.copyWithCount(1))
+                                && ItemStack.matches(wheel.getItem(threadSlot), thread)
+                                && ItemStack.matches(wheel.getItem(fumeSlot), fume)
+                                && ItemStack.matches(wheel.getItem(extraSlot), extra) && Math.abs(altar.getPower() - 620) < 0.1);
+                wheel.clearContent();
+            }
+        }
+    }
+
+    private static void tickSpinning(ServerLevel level, SpinningWheelBlockEntity wheel, int ticks) {
+        for (int tick = 0; tick < ticks; tick++) {
+            SpinningWheelBlockEntity.serverTick(level, wheel.getBlockPos(), wheel.getBlockState(), wheel);
+        }
+    }
+
+    private static void receiveMachineState(ServerLevel level, BlockEntity server, BlockEntity observer, boolean initial) {
+        var data = initial ? server.getUpdateTag(level.registryAccess())
+                : ((ClientboundBlockEntityDataPacket) server.getUpdatePacket()).getTag();
+        observer.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), data));
+    }
+
+    private static void cauldronView(ServerLevel level, List<String> failures) {
+        BlockPos pos = spot(134);
+        level.setBlockAndUpdate(pos.below(2), Blocks.NETHERRACK.defaultBlockState());
+        level.setBlockAndUpdate(pos.below(), Blocks.FIRE.defaultBlockState());
+        level.setBlockAndUpdate(pos, block("cauldron").defaultBlockState());
+        var cauldron = (CauldronBlockEntity) level.getBlockEntity(pos);
+        var observer = new CauldronBlockEntity(pos, cauldron.getBlockState());
+        cauldron.fill(3000);
+        for (int tick = 0; tick < 100; tick++) {
+            CauldronBlockEntity.serverTick(level, pos, cauldron.getBlockState(), cauldron);
+        }
+        cauldron.addItem(Brewing.actionFor("witchery:ingredient_mandrakeroot"));
+        receiveMachineState(level, cauldron, observer, true);
+        check(failures, "cauldron: a new observer sees the full boiling brew and its color",
+                observer.isBoiling() && observer.hasBrew() && observer.fillFraction() == 1 && observer.getColor() == cauldron.getColor());
+        level.removeBlock(pos.below(), false);
+        CauldronBlockEntity.serverTick(level, pos, cauldron.getBlockState(), cauldron);
+        receiveMachineState(level, cauldron, observer, false);
+        check(failures, "cauldron: removing the fire cools the liquid without emptying it",
+                observer.isFilled() && !observer.isBoiling() && !observer.isPowered());
+        cauldron.drain(1000);
+        receiveMachineState(level, cauldron, observer, false);
+        check(failures, "cauldron: a partial drain lowers the visible surface", observer.getWater() == 2000);
+        cauldron.drain(2000);
+        receiveMachineState(level, cauldron, observer, false);
+        check(failures, "cauldron: the last drain removes the surface and brew", !observer.isFilled() && !observer.hasBrew());
     }
 
     private static void checkOutput(ServerLevel level, BlockPos pos, WorldlyContainer machine, int slot, ItemStack output,
@@ -965,6 +1166,10 @@ public final class BrewSelfTest {
         var biomes = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BIOME);
         var desert = biomes.getOrThrow(net.minecraft.world.level.biome.Biomes.DESERT);
         var original = cellBiome(level, BASE);
+        BlockPos near = BASE.offset(-8, 0, 0);
+        BlockPos far = BASE.offset(0, 0, -24);
+        var originalNear = cellBiome(level, near);
+        var originalFar = cellBiome(level, far);
         check(failures, "seasons: the test spot is not a desert already", !original.is(net.minecraft.world.level.biome.Biomes.DESERT));
         BrewAction action = Brewing.actionFor(SeasonsAction.KEY);
         check(failures, "seasons: the biome note is a cauldron ingredient", action instanceof SeasonsAction);
@@ -1000,21 +1205,22 @@ public final class BrewSelfTest {
             Brewing.impact(level, brew, Vec3.atCenterOf(BASE), null, BASE.below(), Direction.UP, null);
             check(failures, "seasons: no gas cloud is left", !level.getBlockState(BASE.above()).is(block("brewgas")) && !level.getBlockState(BASE).is(block("brewgas")));
             check(failures, "seasons: the struck land is a desert", cellBiome(level, BASE).is(net.minecraft.world.level.biome.Biomes.DESERT));
-            check(failures, "seasons: a thrown brew of strength 0 changes one cell", cellBiome(level, BASE.offset(-8, 0, 0)).is(original.unwrapKey().orElseThrow()));
+            check(failures, "seasons: a thrown brew of strength 0 leaves the nearby cell unchanged",
+                    cellBiome(level, near).is(originalNear.unwrapKey().orElseThrow()));
             check(failures, "seasons: the desert melts the snow", level.getBlockState(BASE).isAir());
             // a cauldron ritual reaches 15 blocks
             EffectModifiers ritual = modifiers(BASE);
             ritual.ritualised = true;
             Brewing.applyToBlock(level, BASE.below(), Direction.UP, 3, withCapacity(remembered), ritual);
-            check(failures, "seasons: a ritual brew reaches 8 blocks", cellBiome(level, BASE.offset(-8, 0, 0)).is(net.minecraft.world.level.biome.Biomes.DESERT));
-            check(failures, "seasons: a ritual brew stops before 24 blocks", !cellBiome(level, BASE.offset(0, 0, -24)).is(net.minecraft.world.level.biome.Biomes.DESERT));
+            check(failures, "seasons: a ritual brew reaches 8 blocks", cellBiome(level, near).is(desert.key()));
+            check(failures, "seasons: a ritual brew stops before 24 blocks", cellBiome(level, far).is(originalFar.unwrapKey().orElseThrow()));
             // a note without a biome does nothing
             com.witcheryport.ritual.BiomePainter.paint(level, BASE, 15, original, false);
             EffectModifiers blank = modifiers(BASE);
             blank.ritualised = true;
             Brewing.applyToBlock(level, BASE.below(), Direction.UP, 3, withCapacity(SeasonsAction.KEY), blank);
             check(failures, "seasons: a blank note changes nothing", cellBiome(level, BASE).is(original.unwrapKey().orElseThrow()));
-            check(failures, "seasons: the painter puts the land back", !cellBiome(level, BASE.offset(-8, 0, 0)).is(desert.key()));
+            check(failures, "seasons: the painter puts the test biome back", cellBiome(level, near).is(original.unwrapKey().orElseThrow()));
         } finally {
             // leave the test strip with the biome it had, even if a check above threw
             com.witcheryport.ritual.BiomePainter.paint(level, BASE, 15, original, false);

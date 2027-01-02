@@ -21,11 +21,16 @@
     "WolfFormDimensionsMixin"
   ],
   "client": [
+    "ClientRecipePayloadMixin",
+    "RecipeContentCodecMixin",
     "ManifestGhostRendererMixin",
     "SpiritWorldHorizonMixin",
     "ScryingCameraMixin",
     "ScryingFrameMixin",
-    "WolfFormRendererMixin"
+    "WolfFormRendererMixin",
+    "WitcheryItemGlintMixin",
+    "WitcheryItemGlintLayerMixin",
+    "SoundChannelAccessor"
   ],
   "injectors": { "defaultRequire": 1 }
 }

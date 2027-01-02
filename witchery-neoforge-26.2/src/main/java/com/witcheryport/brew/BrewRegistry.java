@@ -6,6 +6,7 @@ import java.util.function.Consumer;
 
 import com.witcheryport.entity.InfernoSplatter;
 import com.witcheryport.entity.Owl;
+import com.witcheryport.entity.Spectre;
 import com.witcheryport.entity.WerewolfVillager;
 import com.witcheryport.entity.Wolfman;
 import com.witcheryport.familiar.Familiar;
@@ -512,6 +513,9 @@ final class BrewRegistry {
         }, null);
         effect(w("ingredient_odourofpurity"), part("revealing"), 100, 4, (level, target, m) -> {
             target.removeEffect(MobEffects.INVISIBILITY);
+            if (target instanceof Spectre spectre) {
+                spectre.setObscured(false);
+            }
             target.addEffect(new MobEffectInstance(MobEffects.GLOWING, m.modifiedDuration(secs(30)), 0));
         }, null);
         effect("minecraft:gold_ingot", part("blast"), 500, 5, null, (level, pos, side, radius, m) ->

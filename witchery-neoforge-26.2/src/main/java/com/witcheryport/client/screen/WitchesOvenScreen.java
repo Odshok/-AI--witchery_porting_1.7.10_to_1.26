@@ -4,6 +4,7 @@ import com.witcheryport.Witchery;
 import com.witcheryport.menu.WitchesOvenMenu;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
@@ -12,6 +13,7 @@ import net.minecraft.world.entity.player.Inventory;
 
 /** The witches' oven window: a burning flame and a progress arrow, like a furnace. */
 public class WitchesOvenScreen extends AbstractContainerScreen<WitchesOvenMenu> {
+    public static final ScreenRectangle PROGRESS_AREA = new ScreenRectangle(79, 20, 25, 16);
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(Witchery.MODID, "textures/gui/witchesoven.png");
     private static final int TEXTURE_SIZE = 256;
 
@@ -33,7 +35,8 @@ public class WitchesOvenScreen extends AbstractContainerScreen<WitchesOvenMenu> 
                     TEXTURE_SIZE, TEXTURE_SIZE);
         }
         int total = Math.max(1, this.menu.getCookTotal());
-        int progress = this.menu.getCookTime() * 24 / total;
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, left + 79, top + 20, 176.0F, 14.0F, progress + 1, 16, TEXTURE_SIZE, TEXTURE_SIZE);
+        int progress = this.menu.getCookTime() * (PROGRESS_AREA.width() - 1) / total;
+        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, left + PROGRESS_AREA.left(), top + PROGRESS_AREA.top(),
+                176.0F, 14.0F, progress + 1, PROGRESS_AREA.height(), TEXTURE_SIZE, TEXTURE_SIZE);
     }
 }

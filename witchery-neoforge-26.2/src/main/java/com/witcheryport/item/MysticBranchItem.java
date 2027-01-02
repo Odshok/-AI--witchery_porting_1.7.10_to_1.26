@@ -8,6 +8,8 @@ import com.witcheryport.Witchery;
 import com.witcheryport.infusion.BranchSymbols;
 import com.witcheryport.infusion.BranchSymbols.Glyph;
 
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -33,10 +35,17 @@ public final class MysticBranchItem extends PlaceOnAltarItem {
 
     public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, Witchery.MODID);
     private static final Supplier<AttachmentType<Drawing>> DRAWING = ATTACHMENTS.register("branch_drawing",
-            () -> AttachmentType.builder(() -> new Drawing(0, 0, "", null)).build());
+            () -> AttachmentType.builder(() -> new Drawing(0, 0, "", null))
+                    .sync((holder, viewer) -> holder == viewer, ByteBufCodecs.stringUtf8(BranchSymbols.MAX_STROKES)
+                            .map(strokes -> new Drawing(0, 0, strokes, null), Drawing::strokes))
+                    .build());
+
+    public static String drawnStrokes(Player player) {
+        return player.getExistingData(DRAWING.get()).map(Drawing::strokes).orElse("");
+    }
 
     public MysticBranchItem(Properties properties) {
-        super(properties.stacksTo(1).rarity(Rarity.RARE));
+        super(properties.stacksTo(1).rarity(Rarity.RARE).component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true));
     }
 
     @Override

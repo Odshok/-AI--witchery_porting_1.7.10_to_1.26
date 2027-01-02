@@ -32,10 +32,17 @@ public final class WitcheryStructures {
     public static final DeferredHolder<StructurePieceType, StructurePieceType> WALL_GENERATOR_PIECE =
             PIECES.register("wallgen", () -> (StructurePieceType.ContextlessType) VillageWallSelection.Piece::new);
 
+    private static final DeferredRegister<net.minecraft.world.level.levelgen.feature.Feature<?>> FEATURES =
+            DeferredRegister.create(Registries.FEATURE, Witchery.MODID);
+
+    static final DeferredHolder<net.minecraft.world.level.levelgen.feature.Feature<?>, CottonFeature> COTTON =
+            FEATURES.register("spirit_cotton", CottonFeature::new);
+
     private WitcheryStructures() {}
 
     public static void register(IEventBus bus) {
         TYPES.register(bus);
+        FEATURES.register(bus);
         PIECES.register(bus);
         PLACEMENTS.register(bus);
         BookshopLoot.register(bus);

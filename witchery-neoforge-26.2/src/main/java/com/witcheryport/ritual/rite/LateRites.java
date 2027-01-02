@@ -363,6 +363,12 @@ public final class LateRites {
             Map.entry("minecraft:red_mushroom", new Focus(new String[] {"mushroom_fields", "mushroom_fields", "mushroom_fields"}, "")),
             Map.entry("minecraft:skeleton_skull", new Focus(new String[] {"cherry_grove", "flower_forest", "dark_forest"}, "")));
 
+    /** Actual outcomes of the climate rite for this focus, in glowstone order. */
+    public static List<String> climateTargets(String itemId) {
+        Focus focus = FOCI.get(itemId);
+        return focus == null ? List.of() : List.of(focus.biomes());
+    }
+
     /** Names of the biomes the foci point at that the registry does not know (for the self test). */
     public static List<String> missingBiomes(ServerLevel level) {
         List<String> missing = new ArrayList<>();
@@ -403,7 +409,8 @@ public final class LateRites {
                         activated = true;
                         level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 1.0F, 1.0F);
                     }
-                    if (level.dimension() != net.minecraft.world.level.Level.OVERWORLD) {
+                    if (!com.witcheryport.Config.ALLOW_BIOME_MODIFICATION_RITUALS.get()
+                            || level.dimension() != net.minecraft.world.level.Level.OVERWORLD) {
                         ritual.sendMessage(level, "witchery.rite.disabled");
                         return Result.ABORTED_REFUND;
                     }

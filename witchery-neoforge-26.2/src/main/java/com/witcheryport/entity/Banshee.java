@@ -1,9 +1,9 @@
 package com.witcheryport.entity;
 
+import com.witcheryport.registry.WitcherySounds;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -25,7 +25,7 @@ import net.minecraft.world.phys.AABB;
  * a tenth of the health of everyone near. Players wearing earmuffs neither hear it nor get hurt (legacy).
  */
 public class Banshee extends SummonedUndead {
-    private static final SoundEvent SCREAM = SoundEvent.createVariableRangeEvent(Identifier.parse("witchery:mob.banshee.banshee_scream"));
+    private static final SoundEvent SCREAM = WitcherySounds.event("mob.banshee.banshee_scream");
     private boolean screaming;
 
     public Banshee(EntityType<? extends Monster> type, Level level) {
@@ -49,6 +49,16 @@ public class Banshee extends SummonedUndead {
 
     public boolean isScreaming() {
         return screaming;
+    }
+
+    @Override
+    protected SoundEvent getHurtSound(DamageSource source) {
+        return WitcherySounds.SPECTRE_HIT;
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return WitcherySounds.SPECTRE_HIT;
     }
 
     @Override
@@ -81,7 +91,7 @@ public class Banshee extends SummonedUndead {
             }
         }
         if ((startedScreaming || tickCount % 60 == 0) && screaming) {
-            level.playSound(null, blockPosition(), SCREAM, SoundSource.HOSTILE, 1.0F, random.nextFloat() * 0.3F + 0.7F);
+            playSound(SCREAM, 1.0F, random.nextFloat() * 0.3F + 0.7F);
         }
     }
 }

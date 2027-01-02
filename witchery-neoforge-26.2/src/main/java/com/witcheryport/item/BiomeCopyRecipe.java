@@ -39,6 +39,7 @@ public class BiomeCopyRecipe extends CustomRecipe {
                 continue;
             }
             if (isBook(stack)) {
+                if (level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BIOME).get(BiomeBookItem.selected(stack)).isEmpty()) return false;
                 books++;
             } else if (stack.is(Items.PAPER)) {
                 paper++;

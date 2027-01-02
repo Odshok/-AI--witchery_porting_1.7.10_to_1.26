@@ -1,0 +1,31 @@
+gradle.beforeProject { project ->
+    project.pluginManager.withPlugin('net.neoforged.moddev') {
+        def profile = project.providers.gradleProperty('finalProfile').getOrElse('server')
+        def directory = project.layout.projectDirectory.dir("build/step14.8/final-client")
+        project.layout.buildDirectory.set(directory.dir("gradle-${profile}"))
+        if (profile == 'server' || profile == 'screens') {
+            project.sourceSets.main.java.srcDir('../tools/fixtures/jei-screens/common')
+            def side = profile == 'server' ? 'server' : 'client'
+            project.sourceSets.main.java.srcDir("../tools/fixtures/jei-screens/${side}")
+        }
+        if (profile == 'locales') {
+            project.sourceSets.main.java.srcDir('../tools/fixtures/jei-locales/jei')
+            def dependency = project.dependencies.create("mezz.jei:jei-26.2-neoforge:${project.property('jei_version')}") {
+                transitive = false
+            }
+            def jeiRuntimeJar = project.configurations.detachedConfiguration(dependency)
+            jeiRuntimeJar.attributes.attribute(Usage.USAGE_ATTRIBUTE, project.objects.named(Usage, Usage.JAVA_RUNTIME))
+            project.dependencies.add('compileOnly', project.files(jeiRuntimeJar))
+        }
+        project.neoForge.runs.configureEach {
+            if (name == 'server') gameDirectory = directory.dir('server')
+            if (name == 'client') {
+                gameDirectory = directory.dir(profile)
+                environment.put('ALSOFT_DRIVERS', 'null')
+                programArguments.addAll '--quickPlayMultiplayer', '127.0.0.1:25891',
+                        '--username', profile == 'screens' ? 'JeiScreens' : 'JeiLocales',
+                        '--width', '960', '--height', '720'
+            }
+        }
+    }
+}

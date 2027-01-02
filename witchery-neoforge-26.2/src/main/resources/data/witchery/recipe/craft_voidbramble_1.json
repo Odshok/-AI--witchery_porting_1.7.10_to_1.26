@@ -1,4 +1,5 @@
 {
+  "neoforge:conditions": [{ "type": "witchery:allow_void_bramble_recipe" }],
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": ["lml", "r#r", "lml"],

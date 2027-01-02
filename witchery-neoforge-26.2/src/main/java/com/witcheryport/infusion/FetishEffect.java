@@ -53,6 +53,10 @@ public enum FetishEffect {
         return Component.translatable("witchery.fetish." + name + ".name");
     }
 
+    public boolean isInBook() {
+        return this != DEATH;
+    }
+
     /** Legacy isNearTo uses a sphere around the player's position and only considers loaded fetishes in that world. */
     public boolean isNearTo(Player player) {
         if (!(player.level() instanceof ServerLevel level)) return false;

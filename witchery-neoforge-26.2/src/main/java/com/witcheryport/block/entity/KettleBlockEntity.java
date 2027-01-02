@@ -225,6 +225,7 @@ public class KettleBlockEntity extends BlockEntity implements net.minecraft.worl
                 kettle.items.set(RESULT_SLOT, ItemStack.EMPTY);
                 send = true;
             } else if (complete) {
+                send = kettle.color != recipe.color();
                 kettle.color = recipe.color();
                 boolean wasPowered = kettle.powered;
                 float needed = recipe.power();
@@ -235,7 +236,7 @@ public class KettleBlockEntity extends BlockEntity implements net.minecraft.worl
                         kettle.items.set(i, ItemStack.EMPTY);
                     }
                 }
-                send = kettle.powered || wasPowered != kettle.powered;
+                send |= kettle.powered || wasPowered != kettle.powered;
             } else {
                 if (recipe.color() != kettle.color) {
                     kettle.color = recipe.color();

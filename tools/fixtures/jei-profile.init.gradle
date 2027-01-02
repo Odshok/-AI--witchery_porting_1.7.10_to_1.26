@@ -1,0 +1,18 @@
+gradle.beforeProject { project ->
+    project.pluginManager.withPlugin('net.neoforged.moddev') {
+        def profile = project.providers.gradleProperty('profileCheck').getOrElse('plain')
+        project.sourceSets.main.java.srcDir('../tools/fixtures/jei-profile')
+        project.neoForge.runs.configureEach {
+            if (name == 'server') {
+                gameDirectory = project.file('build/step14.1.1/server')
+            }
+            if (name == 'client') {
+                gameDirectory = project.file("build/step14.1.1/client-${profile}")
+                environment.put('ALSOFT_DRIVERS', 'null')
+                systemProperty 'witchery.profileCheck', profile
+                programArguments.addAll '--quickPlayMultiplayer', '127.0.0.1:25581',
+                        '--username', 'OvenProfile', '--width', '960', '--height', '720'
+            }
+        }
+    }
+}

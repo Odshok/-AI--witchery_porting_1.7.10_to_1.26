@@ -156,8 +156,11 @@ public class CauldronBlockEntity extends BlockEntity {
     public static void serverTick(Level level, BlockPos pos, BlockState state, CauldronBlockEntity cauldron) {
         boolean sync = false;
         if (cauldron.isFilled() && level.getBlockState(pos.below()).is(BlockTags.FIRE)) {
-            if (cauldron.heated < TICKS_TO_BOIL && ++cauldron.heated == TICKS_TO_BOIL) {
-                sync = true;
+            if (cauldron.heated < TICKS_TO_BOIL) {
+                sync = ++cauldron.heated == TICKS_TO_BOIL;
+                if (!sync) {
+                    level.blockEntityChanged(pos);
+                }
             }
         } else if (cauldron.heated > 0) {
             cauldron.heated = 0;
@@ -165,10 +168,7 @@ public class CauldronBlockEntity extends BlockEntity {
             sync = true;
         }
         if (cauldron.isBoiling() && level.getGameTime() % 20 == 7) {
-            boolean was = cauldron.powered;
-            int power = cauldron.getPower();
-            cauldron.powered = power == 0 || PowerSources.currentPowerNear(level, pos) >= power;
-            sync |= was != cauldron.powered;
+            sync |= cauldron.refreshRitualPower(level, pos);
         }
         if (level.getGameTime() % 10 == 8 && level instanceof net.minecraft.server.level.ServerLevel server) {
             sync |= cauldron.ritualPulse(server, pos);
@@ -176,6 +176,14 @@ public class CauldronBlockEntity extends BlockEntity {
         if (sync) {
             cauldron.changed();
         }
+    }
+
+    /** Refreshes altar readiness for the current mixture. Returns whether the indicator changed. */
+    public boolean refreshRitualPower(Level level, BlockPos pos) {
+        boolean was = powered;
+        int power = getPower();
+        powered = power == 0 || PowerSources.currentPowerNear(level, pos) >= power;
+        return was != powered;
     }
 
     /**
@@ -202,12 +210,9 @@ public class CauldronBlockEntity extends BlockEntity {
         int config = com.witcheryport.ritual.CircleConfig.read(level, pos);
         int small = com.witcheryport.ritual.CircleConfig.ringKind(config, 1);
         int medium = com.witcheryport.ritual.CircleConfig.ringKind(config, 2);
-        double scale = 1.4;
-        scale -= small == 1 ? 0.2 : small == 3 ? 0.37 : 0.0;
-        scale -= medium == 1 ? 0.2 : medium == 3 ? 0.37 : 0.0;
         int needed = getPower();
         // legacy: paid on every pulse; the first shortfall waits a pulse, the second spoils the brew
-        if (needed != 0 && !PowerSources.consume(level, pos, (float) Math.floor(needed * scale))) {
+        if (needed != 0 && !PowerSources.consume(level, pos, BrewRitual.powerCost(needed, small, medium))) {
             if (ritualTicks > 21) {
                 fail(level, pos, 0x888800);
                 drain(water);

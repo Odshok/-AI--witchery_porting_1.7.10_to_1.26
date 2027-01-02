@@ -2,6 +2,7 @@ package com.witcheryport.item;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.LinkedHashSet;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
@@ -36,6 +37,37 @@ public final class BiomeBookPages {
             new Section("spooky", Tags.Biomes.IS_SPOOKY),
             new Section("magical", Tags.Biomes.IS_MAGICAL));
 
+    /** The ordinary edition groups biomes differently and associates each group with a rite focus. */
+    public record Topic(String name, String focus, List<TagKey<Biome>> tags) {
+        @SafeVarargs
+        private Topic(String name, String focus, TagKey<Biome>... tags) {
+            this(name, focus, List.of(tags));
+        }
+    }
+
+    public static final List<Topic> TOPICS = List.of(
+            new Topic("forest", "minecraft:oak_sapling", Tags.Biomes.IS_FOREST),
+            new Topic("plains", "minecraft:short_grass", Tags.Biomes.IS_PLAINS),
+            new Topic("mountain", "minecraft:obsidian", Tags.Biomes.IS_MOUNTAIN),
+            new Topic("hills", "minecraft:stone", Tags.Biomes.IS_HILL),
+            new Topic("swamp", "minecraft:slime_ball", Tags.Biomes.IS_SWAMP),
+            new Topic("water", "minecraft:water_bucket", Tags.Biomes.IS_AQUATIC, Tags.Biomes.IS_RIVER, Tags.Biomes.IS_OCEAN),
+            new Topic("desert", "minecraft:cactus", Tags.Biomes.IS_DESERT),
+            new Topic("frozen", "witchery:ingredient_icyneedle", Tags.Biomes.IS_SNOWY, Tags.Biomes.IS_ICY, Tags.Biomes.IS_AQUATIC_ICY),
+            new Topic("jungle", "minecraft:jungle_sapling", Tags.Biomes.IS_JUNGLE),
+            new Topic("wasteland", "minecraft:netherrack", Tags.Biomes.IS_WASTELAND),
+            new Topic("beach", "minecraft:sand", Tags.Biomes.IS_BEACH),
+            new Topic("mushroom", "minecraft:red_mushroom", Tags.Biomes.IS_MUSHROOM),
+            new Topic("magical", "minecraft:skeleton_skull", Tags.Biomes.IS_MAGICAL));
+
+    public static List<ResourceKey<Biome>> members(HolderGetter<Biome> biomes, List<TagKey<Biome>> tags) {
+        var keys = new LinkedHashSet<ResourceKey<Biome>>();
+        for (var tag : tags) biomes.get(tag).ifPresent(set -> {
+            for (Holder<Biome> holder : set) holder.unwrapKey().ifPresent(keys::add);
+        });
+        return List.copyOf(keys);
+    }
+
     /** A humid biome in the legacy sense (BiomeGenBase.isHighHumidity: rainfall above 0.85). */
     public static final float HUMID_DOWNFALL = 0.85F;
     /** Below this base temperature a biome with precipitation snows (vanilla coldEnoughToSnow at sea level). */
@@ -52,8 +84,34 @@ public final class BiomeBookPages {
             return biomes.get(page);
         }
 
+        public boolean emptySection(int section) {
+            return sectionStarts[section] == (section + 1 == sectionStarts.length ? size() : sectionStarts[section + 1]);
+        }
+
         public int size() {
             return biomes.size();
+        }
+    }
+
+    /** Display fallback is not a selection. Only a deliberate navigation can replace an absent key. */
+    public static final class Cursor {
+        private final Pages pages;
+        private final ResourceKey<Biome> opened;
+        private int page;
+        private boolean chosen;
+
+        public Cursor(Pages pages, ResourceKey<Biome> opened) {
+            this.pages = pages;
+            this.opened = opened;
+            this.page = pages.indexOf(opened);
+        }
+        public int page() { return page; }
+        public boolean missing() { return !chosen && !pages.biomes().contains(opened); }
+        public void turn(int index) {
+            if (index >= 0 && index < pages.size()) { page = index; chosen = true; }
+        }
+        public ResourceKey<Biome> changedTo() {
+            return chosen && !pages.get(page).equals(opened) ? pages.get(page) : null;
         }
     }
 

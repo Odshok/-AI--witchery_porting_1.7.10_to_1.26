@@ -51,6 +51,7 @@ public final class MonkeyRenderers {
         event.registerEntityRenderer(WitcheryEntities.REFLECTION.get(),
                 context -> new WitchRenderers.SimpleRenderer<Reflection>(context, new BipedModel(context.bakeLayer(REFLECTION)), "reflection", 0.5F));
         event.registerEntityRenderer(WitcheryEntities.WITCHCAT.get(), CatRenderer::new);
+        event.registerEntityRenderer(WitcheryEntities.LEGACY_CAT.get(), CatRenderer::new);
     }
 
     private static LayerDefinition monkeyLayer() {

@@ -1,0 +1,17 @@
+gradle.beforeProject { project ->
+    project.pluginManager.withPlugin('net.neoforged.moddev') {
+        def edition = project.providers.gradleProperty('guideEdition').getOrElse('RU')
+        project.sourceSets.main.java.srcDir('../tools/fixtures/acceptance')
+        project.neoForge.runs.configureEach {
+            if (name == 'server') {
+                gameDirectory = project.file('build/accept')
+            }
+            if (name == 'client') {
+                environment.put('ALSOFT_DRIVERS', 'null')
+                gameDirectory = project.file("build/accept-client-${edition}")
+                programArguments.addAll '--quickPlayMultiplayer', '127.0.0.1:25581', '--username', "Reader${edition}",
+                        '--width', '1280', '--height', '960'
+            }
+        }
+    }
+}

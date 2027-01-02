@@ -8,6 +8,7 @@ import com.witcheryport.entity.Mindrake;
 import com.witcheryport.entity.Nightmare;
 import com.witcheryport.entity.Poltergeist;
 import com.witcheryport.entity.Spectre;
+import com.witcheryport.entity.SummonedUndead;
 import com.witcheryport.registry.WitcheryEntities;
 
 import net.minecraft.client.model.EntityModel;
@@ -30,7 +31,7 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
 /**
  * Models and renderers of the ghosts, the nightmare, the hellhound and the mandrakes: the legacy boxes with their
- * texture offsets and pivots, and the legacy limb animations. TODO: the ghosts were drawn translucent in the original.
+ * texture offsets and pivots, and their limb animations.
  */
 public final class UndeadMobRenderers {
     public static final ModelLayerLocation SPECTRE = layer("spectre");
@@ -61,8 +62,8 @@ public final class UndeadMobRenderers {
     }
 
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(WitcheryEntities.SPECTRE.get(), context -> new SimpleRenderer<Spectre, SpectreModel>(context, new SpectreModel(context.bakeLayer(SPECTRE)), "spectre", 0.0F));
-        event.registerEntityRenderer(WitcheryEntities.BANSHEE.get(), context -> new SimpleRenderer<Banshee, SpectreModel>(context, new SpectreModel(context.bakeLayer(SPECTRE)), "banshee", 0.0F));
+        event.registerEntityRenderer(WitcheryEntities.SPECTRE.get(), context -> new GhostRenderer<Spectre>(context, "spectre", 0.6F));
+        event.registerEntityRenderer(WitcheryEntities.BANSHEE.get(), context -> new GhostRenderer<Banshee>(context, "banshee", 0.7F));
         event.registerEntityRenderer(WitcheryEntities.POLTERGEIST.get(), PoltergeistRenderer::new);
         event.registerEntityRenderer(WitcheryEntities.NIGHTMARE.get(), NightmareRenderer::new);
         event.registerEntityRenderer(WitcheryEntities.HELLHOUND.get(), context -> new SimpleRenderer<Hellhound, HellhoundModel>(context, new HellhoundModel(context.bakeLayer(HELLHOUND)), "hellhound", 0.5F));
@@ -105,11 +106,47 @@ public final class UndeadMobRenderers {
 
     // --- spectre and banshee ---
 
-    public static class SpectreModel extends EntityModel<LivingEntityRenderState> {
+    public static final class GhostState extends LivingEntityRenderState {
+        float opacity;
+    }
+
+    public static class GhostRenderer<T extends SummonedUndead> extends MobRenderer<T, GhostState, SpectreModel> {
+        private final Identifier texture;
+        private final float opacity;
+
+        GhostRenderer(EntityRendererProvider.Context context, String texture, float opacity) {
+            super(context, new SpectreModel(context.bakeLayer(SPECTRE)), 0);
+            this.texture = texture(texture);
+            this.opacity = opacity;
+        }
+
+        @Override
+        public GhostState createRenderState() {
+            return new GhostState();
+        }
+
+        @Override
+        public Identifier getTextureLocation(GhostState state) {
+            return texture;
+        }
+
+        @Override
+        public void extractRenderState(T entity, GhostState state, float partialTicks) {
+            super.extractRenderState(entity, state, partialTicks);
+            state.opacity = entity instanceof Spectre spectre && spectre.isObscured() ? 0.15F : opacity;
+        }
+
+        @Override
+        protected int getModelTint(GhostState state) {
+            return ARGB.white(state.opacity);
+        }
+    }
+
+    public static class SpectreModel extends EntityModel<GhostState> {
         private final ModelPart head;
 
         public SpectreModel(ModelPart root) {
-            super(root);
+            super(root, RenderTypes::entityTranslucentCullItemTarget);
             head = root.getChild("head");
         }
 
@@ -129,7 +166,7 @@ public final class UndeadMobRenderers {
         }
 
         @Override
-        public void setupAnim(LivingEntityRenderState state) {
+        public void setupAnim(GhostState state) {
             super.setupAnim(state);
             head.yRot = state.yRot * Mth.DEG_TO_RAD;
             head.xRot = state.xRot * Mth.DEG_TO_RAD;
@@ -148,7 +185,7 @@ public final class UndeadMobRenderers {
         private final ModelPart leftLeg;
 
         public PoltergeistModel(ModelPart root) {
-            super(root);
+            super(root, RenderTypes::entityTranslucentCullItemTarget);
             head = root.getChild("head");
             rightArm = root.getChild("right_arm");
             rightArm2 = root.getChild("right_arm2");
@@ -222,6 +259,11 @@ public final class UndeadMobRenderers {
         @Override
         public TimerState createRenderState() {
             return new TimerState();
+        }
+
+        @Override
+        protected int getModelTint(TimerState state) {
+            return ARGB.white(0.4F);
         }
 
         @Override

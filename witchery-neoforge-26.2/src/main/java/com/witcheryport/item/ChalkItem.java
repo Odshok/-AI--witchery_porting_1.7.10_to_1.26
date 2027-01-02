@@ -7,7 +7,8 @@ import com.witcheryport.block.GlyphBlock;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.sounds.SoundEvents;
+import com.witcheryport.registry.WitcherySounds;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -23,6 +24,7 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public class ChalkItem extends Item {
     public static final int DURABILITY = 64;
+    private static final SoundEvent DRAW = WitcherySounds.event("random.chalk");
 
     private final Supplier<Block> glyph;
 
@@ -38,7 +40,7 @@ public class ChalkItem extends Item {
         boolean drawn = drawGlyph(level, clicked, context.getClickedFace(), glyph.get());
         if (drawn) {
             if (!level.isClientSide()) {
-                level.playSound(null, clicked, SoundEvents.SAND_PLACE, SoundSource.BLOCKS, 1.0F, 1.0F);
+                level.playSound(null, clicked, DRAW, SoundSource.BLOCKS, 1.0F, 1.0F);
                 if (context.getPlayer() != null) {
                     context.getItemInHand().hurtAndBreak(1, context.getPlayer(), EquipmentSlot.MAINHAND);
                 }

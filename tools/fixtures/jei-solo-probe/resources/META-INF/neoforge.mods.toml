@@ -1,0 +1,7 @@
+modLoader="javafml"
+loaderVersion="[11,)"
+license="All rights reserved"
+[[mods]]
+modId="witchery_solo_probe"
+version="1"
+displayName="Witchery singleplayer acceptance probe"

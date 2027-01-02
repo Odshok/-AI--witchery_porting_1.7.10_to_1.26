@@ -4,6 +4,7 @@ import com.witcheryport.registry.WitcheryComponents;
 import com.witcheryport.registry.WitcheryComponents.BoundEntity;
 
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
@@ -30,7 +31,8 @@ public class TaglockKitItem extends ScryingItem {
         if (stack.has(WitcheryComponents.BOUND_ENTITY.get())) {
             return InteractionResult.PASS;
         }
-        if (!player.level().isClientSide()) {
+        if (player.level() instanceof ServerLevel level) {
+            if (!Taglocks.allowCollection(level, player, target)) return InteractionResult.FAIL;
             bind(stack, player, hand, target);
         }
         return InteractionResult.SUCCESS;

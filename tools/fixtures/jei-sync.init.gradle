@@ -1,0 +1,24 @@
+gradle.beforeProject { project ->
+    project.pluginManager.withPlugin('net.neoforged.moddev') {
+        def world = project.providers.gradleProperty('syncWorld').getOrElse('primary')
+        def test = project.providers.gradleProperty('syncCheck').getOrElse('plain')
+        if (test in ['sync', 'baseline']) {
+            project.sourceSets.main.java.srcDir('../tools/fixtures/jei-sync')
+        } else {
+            project.sourceSets.main.java.srcDir('../tools/fixtures/jei-profile')
+        }
+        project.neoForge.runs.configureEach {
+            if (name == 'server') {
+                gameDirectory = project.file("build/step14.1.3/server-${world}")
+            }
+            if (name == 'client') {
+                gameDirectory = project.file("build/step14.1.3/client-${test}")
+                environment.put('ALSOFT_DRIVERS', 'null')
+                systemProperty 'witchery.syncCheck', test
+                if (test == 'plain') systemProperty 'witchery.profileCheck', 'return'
+                programArguments.addAll '--quickPlayMultiplayer', '127.0.0.1:25581',
+                        '--username', test == 'plain' ? 'OvenProfile' : 'JeiSync', '--width', '960', '--height', '720'
+            }
+        }
+    }
+}

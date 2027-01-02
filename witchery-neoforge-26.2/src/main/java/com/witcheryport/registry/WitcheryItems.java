@@ -270,6 +270,22 @@ public final class WitcheryItems {
             }
             if (ingredient.equals("pentacle")) {
                 ALL.put(name, ITEMS.registerItem(name, PlaceOnAltarItem::new));
+            } else if (ingredient.equals("bookoven")) {
+                ALL.put(name, ITEMS.registerItem(name, p -> new com.witcheryport.book.GuideBookItem(p, com.witcheryport.book.GuideBook.OVEN)));
+            } else if (ingredient.equals("bookdistilling")) {
+                ALL.put(name, ITEMS.registerItem(name, p -> new com.witcheryport.book.GuideBookItem(p, com.witcheryport.book.GuideBook.DISTILLING)));
+            } else if (ingredient.equals("bookinfusions")) {
+                ALL.put(name, ITEMS.registerItem(name, p -> new com.witcheryport.book.GuideBookItem(p, com.witcheryport.book.GuideBook.KETTLE)));
+            } else if (ingredient.equals("bookbiomes")) {
+                ALL.put(name, ITEMS.registerItem(name, p -> new com.witcheryport.book.GuideBookItem(p, com.witcheryport.book.GuideBook.BIOMES)));
+            } else if (ingredient.equals("bookwands")) {
+                ALL.put(name, ITEMS.registerItem(name, p -> new com.witcheryport.book.GuideBookItem(p, com.witcheryport.book.GuideBook.SYMBOLS)));
+            } else if (ingredient.equals("bookcirclemagic")) {
+                ALL.put(name, ITEMS.registerItem(name, p -> new com.witcheryport.book.GuideBookItem(p, com.witcheryport.book.GuideBook.RITES)));
+            } else if (ingredient.equals("bookburning")) {
+                ALL.put(name, ITEMS.registerItem(name, p -> new com.witcheryport.book.GuideBookItem(p, com.witcheryport.book.GuideBook.BURNING)));
+            } else if (ingredient.equals("bookherbology")) {
+                ALL.put(name, ITEMS.registerItem(name, p -> new com.witcheryport.book.GuideBookItem(p, com.witcheryport.book.GuideBook.HERBS)));
             } else if (ingredient.equals("waystonebound")) {
                 ALL.put(name, ITEMS.registerItem(name, com.witcheryport.item.ScryingItem::new));
             } else if (ingredient.equals("waystonecreaturebound")) {

@@ -21,7 +21,9 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.HorseRenderer;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
@@ -263,7 +265,7 @@ public final class DeathRenderers {
 
     public static class SpiritModel extends EntityModel<SpiritState> {
         public SpiritModel(ModelPart root) {
-            super(root);
+            super(root, RenderTypes::entityTranslucentCullItemTarget);
         }
     }
 
@@ -346,14 +348,8 @@ public final class DeathRenderers {
         }
 
         @Override
-        protected boolean isBodyVisible(SpiritState state) {
-            return false;
-        }
-
-        @Override
         protected int getModelTint(SpiritState state) {
-            int rgb = state.color > 0 ? state.color & 0xFFFFFF : 0xFFFFFF;
-            return 0x99000000 | rgb;
+            return ARGB.color(0.6F, state.color > 0 ? state.color : 0xFFFFFF);
         }
     }
 }

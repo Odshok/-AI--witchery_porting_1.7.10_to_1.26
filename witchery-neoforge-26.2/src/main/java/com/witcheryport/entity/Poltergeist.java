@@ -1,5 +1,9 @@
 package com.witcheryport.entity;
 
+import com.witcheryport.registry.WitcherySounds;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.damagesource.DamageSource;
+
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -23,6 +27,16 @@ import net.minecraft.world.phys.AABB;
  * containers near its summoner.
  */
 public class Poltergeist extends SummonedUndead {
+    @Override
+    protected SoundEvent getHurtSound(DamageSource source) {
+        return WitcherySounds.SPECTRE_DEATH;
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return WitcherySounds.SPECTRE_DEATH;
+    }
+
     private int attackTimer;
 
     public Poltergeist(EntityType<? extends Monster> type, Level level) {

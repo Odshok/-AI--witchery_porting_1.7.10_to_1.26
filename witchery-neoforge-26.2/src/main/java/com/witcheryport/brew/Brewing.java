@@ -85,6 +85,11 @@ public final class Brewing {
         return table().get(baseKey(key));
     }
 
+    /** Effective actions in registration order, including the late effects and ritual actions. */
+    public static List<BrewAction> allActions() {
+        return List.copyOf(table().values());
+    }
+
     public static List<BrewAction> actions(List<String> items) {
         List<BrewAction> list = new ArrayList<>();
         for (String key : items) {

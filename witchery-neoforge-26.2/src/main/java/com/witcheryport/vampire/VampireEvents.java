@@ -1,5 +1,7 @@
 package com.witcheryport.vampire;
 
+import com.witcheryport.registry.WitcherySounds;
+import net.minecraft.sounds.SoundEvent;
 import java.util.Locale;
 
 import com.witcheryport.Witchery;
@@ -62,6 +64,8 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  */
 @EventBusSubscriber(modid = Witchery.MODID)
 public final class VampireEvents {
+    private static final SoundEvent HYPNOSIS = WitcherySounds.event("random.hypnosis");
+    private static final SoundEvent SWARM_APPEAR = WitcherySounds.event("random.poof");
     private static final int DRINK_AMOUNT = 10;
     private static final int BOOSTED_DRINK_AMOUNT = 15;
     private static final int NIGHT_QUEST_CYCLES = 300;
@@ -108,7 +112,8 @@ public final class VampireEvents {
         if (Vampirism.isBat(player) && (vampireLevel < 7 || !Vampirism.spendBlood(player, 1, true))) {
             leaveBat(player);
         }
-        if (vampireLevel == 3 && !level.isBrightOutside() && (Vampirism.canLevelUp(player) || player.isCreative())) {
+        if (com.witcheryport.Config.ALLOW_VAMPIRE_QUESTS.get()
+                && vampireLevel == 3 && !level.isBrightOutside() && (Vampirism.canLevelUp(player) || player.isCreative())) {
             if (Vampirism.quest(player) >= NIGHT_QUEST_CYCLES || Vampirism.quest(player) >= 10 && player.isCreative()) {
                 if (Vampirism.canLevelUp(player)) {
                     Vampirism.levelUp(player);
@@ -324,14 +329,15 @@ public final class VampireEvents {
         }
         if (fed) {
             level.sendParticles(new DustParticleOptions(0xAA0000, 1.0F), target.getX(), target.getY() + target.getBbHeight() * 0.8, target.getZ(), 10, 0.2, 0.2, 0.2, 0.0);
-            level.playSound(null, target.blockPosition(), SoundEvents.GENERIC_DRINK.value(), SoundSource.PLAYERS, 0.6F, 0.8F);
+            level.playSound(null, target.blockPosition(), WitcherySounds.DRINK, SoundSource.PLAYERS, 0.6F, 0.8F);
         }
     }
 
     /** Level 2: five villagers drunk to between 250 and 280 blood. Level 8: the same, but only villagers shut in an iron cage. */
     private static void villagerQuest(ServerPlayer player, LivingEntity villager) {
         int vampireLevel = Vampirism.level(player);
-        if (vampireLevel == 2 || vampireLevel == 8 && Vampirism.canLevelUp(player) && villagerIsInCage(villager)) {
+        if (com.witcheryport.Config.ALLOW_VAMPIRE_QUESTS.get()
+                && (vampireLevel == 2 || vampireLevel == 8 && Vampirism.canLevelUp(player) && villagerIsInCage(villager))) {
             int blood = Vampirism.villagerBlood(villager);
             if (blood >= 250 && blood <= 280) {
                 if (Vampirism.quest(player) >= VILLAGER_QUEST_DRINKS) {
@@ -406,7 +412,7 @@ public final class VampireEvents {
         target.addEffect(new MobEffectInstance(paralysed, seconds * 20, vampireLevel >= 8 ? 5 : 4));
         target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, seconds * 20, 6));
         target.addEffect(new MobEffectInstance(MobEffects.JUMP_BOOST, seconds * 20, 128, true, false));
-        level.playSound(null, player.blockPosition(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 0.5F, 1.0F);
+        level.playSound(null, player.blockPosition(), HYPNOSIS, SoundSource.PLAYERS, 0.5F, 1.0F);
     }
 
     // ---------------------------------------------------------------- the power key
@@ -510,6 +516,7 @@ public final class VampireEvents {
                         done = true;
                     }
                 }
+                if (done) level.playSound(null, player.blockPosition(), SWARM_APPEAR, SoundSource.PLAYERS, 0.5F, 1.0F);
             }
             case Vampirism.ULTIMATE_FARM -> {
                 var spawn = player.getRespawnConfig();

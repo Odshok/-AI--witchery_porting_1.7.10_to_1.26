@@ -8,6 +8,7 @@ import com.witcheryport.Config;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.EntityTypes;
@@ -24,6 +25,19 @@ import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
 @EventBusSubscriber(modid = Witchery.MODID)
 public final class WitcheryEntityEvents {
     private WitcheryEntityEvents() {
+    }
+
+    @SubscribeEvent
+    static void hobgoblinSpawnWeight(LevelEvent.PotentialSpawns event) {
+        if (!(event.getLevel() instanceof ServerLevel) || event.getMobCategory() != MobCategory.CREATURE) return;
+        int weight = Config.HOBGOBLIN_SPAWN_WEIGHT.get();
+        if (weight == Config.HOBGOBLIN_SPAWN_WEIGHT.getDefault()) return;
+        for (var entry : java.util.List.copyOf(event.getSpawnerDataList())) {
+            if (entry.value().type() == WitcheryEntities.GOBLIN.get()) {
+                event.removeSpawnerData(entry);
+                event.addSpawnerData(new Weighted<>(entry.value(), weight));
+            }
+        }
     }
 
     @SubscribeEvent
@@ -55,7 +69,12 @@ public final class WitcheryEntityEvents {
                 net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 Spirit::checkSpiritSpawnRules, RegisterSpawnPlacementsEvent.Operation.OR);
         event.register(WitcheryEntities.COVEN_WITCH.get(), net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND, net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                net.minecraft.world.entity.Mob::checkMobSpawnRules, RegisterSpawnPlacementsEvent.Operation.OR);
+                (type, level, reason, pos, random) -> {
+                    if (!net.minecraft.world.entity.Mob.checkMobSpawnRules(type, level, reason, pos, random)) return false;
+                    int weight = Config.COVEN_WITCH_SPAWN_WEIGHT.get();
+                    return weight == 1 || reason != EntitySpawnReason.NATURAL && reason != EntitySpawnReason.CHUNK_GENERATION
+                            || random.nextInt(weight) == 0;
+                }, RegisterSpawnPlacementsEvent.Operation.OR);
         event.register(WitcheryEntities.OWL.get(), net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND, net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING,
                 Owl::checkOwlSpawnRules, RegisterSpawnPlacementsEvent.Operation.OR);
         event.register(WitcheryEntities.GOBLIN.get(), net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND, net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,

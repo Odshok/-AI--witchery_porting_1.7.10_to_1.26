@@ -75,6 +75,34 @@ public class Config {
     public static final ModConfigSpec.BooleanValue ALLOW_STATUE_GODDESS_RECIPE = BUILDER
             .comment("Enable crafting the Statue of the Goddess. Restart the world to apply.")
             .worldRestart().define("allowStatueGoddessRecipe", false);
+    public static final ModConfigSpec.BooleanValue DOUBLE_FUME_FILTER_CHANCE = BUILDER
+            .comment("Filtered side funnels add 80 instead of 30 percentage points to the oven's fume chance.")
+            .define("doubleFumeFilterChance", false);
+    public static final ModConfigSpec.BooleanValue ALLOW_VOID_BRAMBLE_RECIPE = BUILDER
+            .comment("Enable crafting void bramble. Restart the world to apply.")
+            .worldRestart().define("allowVoidBrambleRecipe", true);
+    public static final ModConfigSpec.BooleanValue ALLOW_BIOME_MODIFICATION_RITUALS = BUILDER
+            .comment("Allow the climate change rite to change biomes.")
+            .define("allowBiomeModificationRituals", true);
+    public static final ModConfigSpec.IntValue RITE_OF_ECLIPSE_COOLDOWN_SECONDS = BUILDER
+            .comment("Seconds between eclipses in a dimension with multiple players. Zero disables the cooldown.")
+            .defineInRange("riteOfEclipseCooldownInSecs", 0, 0, 3600);
+    public static final ModConfigSpec.BooleanValue RESTRICT_TAGLOCK_COLLECTION_ON_NON_PVP_SERVERS = BUILDER
+            .define("restrictTaglockCollectionOnNonPVPServers", false);
+    public static final ModConfigSpec.BooleanValue RESTRICT_TAGLOCK_COLLECTION_FOR_OPS = BUILDER
+            .define("restrictTaglockCollectionForOPs", false);
+    public static final ModConfigSpec.BooleanValue ALLOW_VAMPIRE_QUESTS = BUILDER
+            .comment("Allow progression through vampire level quests.")
+            .define("allowVampireQuests", true);
+    public static final ModConfigSpec.BooleanValue ALLOW_VAMPIRE_RITUAL = BUILDER
+            .comment("Allow summoning Elle with a goblet of chicken blood at the birth rite.")
+            .define("allowVampireRitual", true);
+    public static final ModConfigSpec.IntValue COVEN_WITCH_SPAWN_WEIGHT = BUILDER
+            .comment("One in this many valid coven witch spawn attempts can succeed.")
+            .defineInRange("covenWitchSpawnWeight", 1, 1, 1000);
+    public static final ModConfigSpec.IntValue HOBGOBLIN_SPAWN_WEIGHT = BUILDER
+            .comment("Relative weight of hobgoblins in natural spawn lists.")
+            .defineInRange("hobgoblinSpawnWeight", 3, 1, 1000);
     public static final ModConfigSpec.BooleanValue DECURSE_DIRECTED_ENABLED = BUILDER
             .define("decurseDirectedEnabled", false);
     public static final ModConfigSpec.BooleanValue DECURSE_TELEPORT_PULL_ENABLED = BUILDER

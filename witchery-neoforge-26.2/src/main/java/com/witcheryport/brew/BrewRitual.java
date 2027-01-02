@@ -65,6 +65,10 @@ public final class BrewRitual {
             this.recipes = recipes;
         }
 
+        public List<Recipe> recipes() {
+            return recipes;
+        }
+
         /** The recipe the brew's other ingredients make, or null. */
         public @Nullable Recipe recipeFor(List<String> items) {
             for (Recipe recipe : recipes) {
@@ -172,6 +176,13 @@ public final class BrewRitual {
     }
 
     // ---------------------------------------------------------------- working the ritual
+
+    public static int powerCost(int required, int smallRing, int mediumRing) {
+        double scale = 1.4;
+        scale -= smallRing == 1 ? 0.2 : smallRing == 3 ? 0.37 : 0.0;
+        scale -= mediumRing == 1 ? 0.2 : mediumRing == 3 ? 0.37 : 0.0;
+        return (int) Math.floor(required * scale);
+    }
 
     /** Legacy isDistanceAllowed: a coven of six reaches anywhere; otherwise the reach grows with the coven. */
     public static boolean isDistanceAllowed(BlockPos from, BlockPos to, int covenSize) {

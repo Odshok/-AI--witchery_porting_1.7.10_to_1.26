@@ -20,16 +20,51 @@ public final class BranchSymbols {
 
     private static final Map<String, Glyph> EFFECTS = register();
 
-    public record Glyph(Effect effect, int strength) {
+    public record Glyph(Effect effect, int strength, int id) {
+        public boolean visibleInBook() { return id != 4 && id != 16; }
+    }
+
+    public record Gesture(String strokes, Glyph glyph) {}
+
+    /** Read-only catalogue of actual accepted inputs, independent of hash iteration order. */
+    public static java.util.List<Gesture> gestures() {
+        return EFFECTS.entrySet().stream().map(e -> new Gesture(e.getKey(), e.getValue()))
+                .sorted(java.util.Comparator.comparingInt((Gesture g) -> g.glyph().id())
+                        .thenComparingInt(g -> g.glyph().strength()).thenComparingInt(g -> g.strokes().length()).thenComparing(Gesture::strokes)).toList();
+    }
+
+    public enum Access { READY, INFUSION, INFERNAL, KNOWLEDGE, COOLDOWN, CHARGES }
+    public record Quote(int strength, int cost, int nominalCost, boolean learned, long cooldownSeconds, Access access, boolean hasRequiredBrew) {}
+
+    /** Snapshot of requirements, not a cast; an actual target may still reject an otherwise ready attempt. */
+    public static Quote quote(ServerPlayer player, Glyph glyph) {
+        var effect = glyph.effect();
+        int strength = effectiveStrength(player, glyph);
+        int nominal = effect.cost(player, glyph.strength());
+        int cost = player.isCreative() ? 0 : effect.cost(player, strength);
+        String knowledge = effect.knowledge();
+        boolean learned = knowledge == null || SpellKnowledge.knows(player, knowledge);
+        long cooldown = knowledge == null || !learned ? 0 : Math.max(0, (SpellKnowledge.remaining(player, knowledge) + 19) / 20);
+        Access access = player.isCreative() ? Access.READY
+                : Infusions.id(player) == Infusions.NONE ? Access.INFUSION
+                : effect.infernalOnly() && Infusions.id(player) != Infusions.INFERNAL ? Access.INFERNAL
+                : !learned ? Access.KNOWLEDGE : cooldown > 0 ? Access.COOLDOWN
+                : Infusions.charges(player) < cost ? Access.CHARGES : Access.READY;
+        return new Quote(strength, cost, nominal, learned, cooldown, access, !(effect instanceof LeonardUrnSpell urn) || urn.hasBrew(player));
+    }
+
+    private static int effectiveStrength(ServerPlayer player, Glyph glyph) {
+        var worship = player.getEffect(WitcheryEffects.ALL.get("worship"));
+        return worship != null && glyph.strength() <= worship.getAmplifier() + 2 ? glyph.strength() : 1;
     }
 
     private static Map<String, Glyph> register() {
         Map<String, Glyph> effects = new HashMap<>();
         BranchSpellEffects.register(effects);
-        effects.put("RULLD", new Glyph(new LeonardUrnSpell(0), 1));
-        effects.put("LDRRU", new Glyph(new LeonardUrnSpell(1), 1));
-        effects.put("DRUUL", new Glyph(new LeonardUrnSpell(2), 1));
-        effects.put("ULDDR", new Glyph(new LeonardUrnSpell(3), 1));
+        effects.put("RULLD", new Glyph(new LeonardUrnSpell(0), 1, 43));
+        effects.put("LDRRU", new Glyph(new LeonardUrnSpell(1), 1, 44));
+        effects.put("DRUUL", new Glyph(new LeonardUrnSpell(2), 1, 45));
+        effects.put("ULDDR", new Glyph(new LeonardUrnSpell(3), 1, 46));
         return Map.copyOf(effects);
     }
 
@@ -88,8 +123,7 @@ public final class BranchSymbols {
         }
 
         Effect effect = glyph.effect();
-        var worship = player.getEffect(WitcheryEffects.ALL.get("worship"));
-        int strength = worship != null && glyph.strength() <= worship.getAmplifier() + 2 ? glyph.strength() : 1;
+        int strength = effectiveStrength(player, glyph);
         int cost = 0;
         if (!player.isCreative()) {
             int infusion = Infusions.id(player);

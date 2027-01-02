@@ -42,6 +42,9 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 public final class RiteState {
     public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, Witchery.MODID);
 
+    public static final Supplier<AttachmentType<Long>> LAST_ECLIPSE = ATTACHMENTS.register("last_eclipse",
+            () -> AttachmentType.builder(() -> -1L).build());
+
     /** Seconds of manifestation the player was granted by the manifest rite. */
     public static final Supplier<AttachmentType<Integer>> MANIFEST = ATTACHMENTS.register("manifest",
             () -> AttachmentType.<Integer>builder(() -> 0).serialize(Codec.INT.fieldOf("ticks")).build());

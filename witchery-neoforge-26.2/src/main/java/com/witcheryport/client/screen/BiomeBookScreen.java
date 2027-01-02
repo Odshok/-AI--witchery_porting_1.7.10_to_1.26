@@ -10,6 +10,7 @@ import com.witcheryport.network.BiomePagePayload;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.BookViewScreen;
 import net.minecraft.client.gui.screens.inventory.PageButton;
@@ -41,7 +42,8 @@ public class BiomeBookScreen extends Screen {
 
     private final InteractionHand hand;
     private BiomeBookPages.Pages pages = new BiomeBookPages.Pages(List.of(), new int[0]);
-    private int page;
+    private BiomeBookPages.Cursor cursor;
+    private ItemStack openedStack;
     private ResourceKey<Biome> opened;
     private PageButton forwardButton;
     private PageButton backButton;
@@ -61,35 +63,36 @@ public class BiomeBookScreen extends Screen {
 
     @Override
     protected void init() {
-        if (this.minecraft != null && this.minecraft.level != null && this.opened == null) {
+        if (this.minecraft != null && this.minecraft.level != null && this.cursor == null) {
             this.pages = BiomeBookPages.build(this.minecraft.level.registryAccess().lookupOrThrow(Registries.BIOME));
-            this.opened = BiomeBookItem.selected(book());
-            this.page = this.pages.indexOf(this.opened);
+            this.openedStack = book();
+            this.opened = BiomeBookItem.selected(openedStack);
+            this.cursor = new BiomeBookPages.Cursor(this.pages, this.opened);
         }
         int left = left();
         this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> this.onClose())
                 .pos((this.width - 200) / 2, TOP + IMAGE_SIZE + 2).width(200).build());
-        this.forwardButton = this.addRenderableWidget(new PageButton(left + 116, TOP + 157, true, button -> turn(this.page + 1), true));
-        this.backButton = this.addRenderableWidget(new PageButton(left + 43, TOP + 157, false, button -> turn(this.page - 1), true));
+        this.forwardButton = this.addRenderableWidget(new PageButton(left + 116, TOP + 157, true, button -> turn(this.cursor.page() + 1), true));
+        this.backButton = this.addRenderableWidget(new PageButton(left + 43, TOP + 157, false, button -> turn(this.cursor.page() - 1), true));
         // legacy: added from the last section up, 12 pixels apart from y 10
         for (int i = BiomeBookPages.SECTIONS.size() - 1; i >= 0; i--) {
             int start = this.pages.sectionStarts().length > i ? this.pages.sectionStarts()[i] : 0;
             Component name = Component.translatable("witchery.book.biomes." + BiomeBookPages.SECTIONS.get(i).name() + ".name");
-            this.addRenderableWidget(new Bookmark(left + 160, 12 * i + 10, name, button -> turn(start)));
+            var tab = this.addRenderableWidget(new Bookmark(left + 160, 12 * i + 10, name, button -> turn(start)));
+            tab.active = this.pages.sectionStarts().length > i && !this.pages.emptySection(i);
+            tab.setTooltip(Tooltip.create(tab.active ? name : Component.translatable("witchery.biomebook.empty_section", name)));
         }
         updateButtons();
     }
 
     private void turn(int newPage) {
-        if (newPage >= 0 && newPage < this.pages.size()) {
-            this.page = newPage;
-        }
+        if (cursor != null) cursor.turn(newPage);
         updateButtons();
     }
 
     private void updateButtons() {
-        this.forwardButton.visible = this.page < this.pages.size() - 1;
-        this.backButton.visible = this.page > 0;
+        this.forwardButton.visible = cursor != null && cursor.page() < this.pages.size() - 1;
+        this.backButton.visible = cursor != null && cursor.page() > 0;
     }
 
     @Override
@@ -99,11 +102,11 @@ public class BiomeBookScreen extends Screen {
         }
         return switch (event.key()) {
             case 266 -> {
-                turn(this.page - 1);
+                turn(this.cursor.page() - 1);
                 yield true;
             }
             case 267 -> {
-                turn(this.page + 1);
+                turn(this.cursor.page() + 1);
                 yield true;
             }
             default -> false;
@@ -112,13 +115,11 @@ public class BiomeBookScreen extends Screen {
 
     @Override
     public void removed() {
-        if (this.page < this.pages.size()) {
-            ResourceKey<Biome> biome = this.pages.get(this.page);
-            ItemStack book = book();
-            if (!biome.equals(this.opened) && book.getItem() instanceof BiomeBookItem) {
-                BiomeBookItem.select(book, biome);
-                ClientPacketDistributor.sendToServer(new BiomePagePayload(this.hand, biome));
-            }
+        ResourceKey<Biome> selected = cursor == null ? null : cursor.changedTo();
+        ItemStack held = book();
+        if (selected != null && held == openedStack && held.getItem() instanceof BiomeBookItem) {
+            BiomeBookItem.select(held, selected);
+            ClientPacketDistributor.sendToServer(new BiomePagePayload(this.hand, selected));
         }
         super.removed();
     }
@@ -132,17 +133,22 @@ public class BiomeBookScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
-        if (this.pages.size() == 0 || this.minecraft == null || this.minecraft.level == null) {
+        if (cursor == null || this.minecraft == null || this.minecraft.level == null) {
             return;
         }
         int left = left();
-        Component indicator = Component.translatable("book.pageIndicator", this.page + 1, this.pages.size());
+        if (pages.size() == 0) {
+            lines(graphics, Component.translatable("witchery.biomebook.no_pages"), left, TOP + TEXT_TOP);
+            return;
+        }
+        Component indicator = Component.translatable("book.pageIndicator", this.cursor.page() + 1, this.pages.size());
         graphics.text(this.font, indicator, left - this.font.width(indicator) + IMAGE_SIZE - 44, TOP + 16, COLOR_TEXT, false);
 
-        ResourceKey<Biome> key = this.pages.get(this.page);
+        ResourceKey<Biome> key = this.pages.get(cursor.page());
         int y = TOP + TEXT_TOP;
         y += lines(graphics, BiomeBookItem.biomeName(key), left, y);
-        y += this.font.lineHeight;
+        if (cursor.missing()) y += lines(graphics, Component.translatable("witchery.biomebook.missing"), left, y);
+        else y += this.font.lineHeight;
         var biome = this.minecraft.level.registryAccess().lookupOrThrow(Registries.BIOME).getValue(key);
         if (biome == null) {
             return;
@@ -182,7 +188,10 @@ public class BiomeBookScreen extends Screen {
         protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
             graphics.blit(RenderPipelines.GUI_TEXTURED, BOOKMARKS, getX(), getY(), 26.0F, 220.0F + (isHoveredOrFocused() ? HEIGHT : 0),
                     WIDTH, HEIGHT, 256, 256);
-            graphics.text(net.minecraft.client.Minecraft.getInstance().font, getMessage(), getX() + 2, getY() + 2, COLOR_TEXT, false);
+            var font = net.minecraft.client.Minecraft.getInstance().font;
+            String label = getMessage().getString();
+            if (font.width(label) > WIDTH - 4) label = font.plainSubstrByWidth(label, WIDTH - 10) + "…";
+            graphics.text(font, label, getX() + 2, getY() + 2, active ? COLOR_TEXT : 0xFF777777, false);
         }
 
         @Override

@@ -28,6 +28,7 @@ public class WitchCat extends Cat {
 
     public WitchCat(EntityType<? extends Cat> type, Level level) {
         super(type, level);
+        setBlackCoat();
     }
 
     @Override
@@ -39,8 +40,13 @@ public class WitchCat extends Cat {
     @Override
     public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason reason, @Nullable SpawnGroupData groupData) {
         SpawnGroupData data = super.finalizeSpawn(level, difficulty, reason, groupData);
-        level.registryAccess().lookupOrThrow(Registries.CAT_VARIANT).get(CatVariants.ALL_BLACK).ifPresent(variant -> applyImplicitComponent(DataComponents.CAT_VARIANT, variant));
+        setBlackCoat();
         return data;
+    }
+
+    private void setBlackCoat() {
+        registryAccess().lookupOrThrow(Registries.CAT_VARIANT).get(CatVariants.ALL_BLACK)
+                .ifPresent(variant -> applyImplicitComponent(DataComponents.CAT_VARIANT, variant));
     }
 
     public boolean isFamiliar() {

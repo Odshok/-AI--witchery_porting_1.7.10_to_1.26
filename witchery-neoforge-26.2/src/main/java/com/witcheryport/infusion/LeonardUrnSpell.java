@@ -30,6 +30,8 @@ record LeonardUrnSpell(int slot) implements BranchSymbols.Effect {
         return ItemStack.EMPTY;
     }
 
+    boolean hasBrew(ServerPlayer player) { return !findBrew(player).isEmpty(); }
+
     @Override
     public int cost(ServerPlayer player) {
         ItemStack brew = findBrew(player);

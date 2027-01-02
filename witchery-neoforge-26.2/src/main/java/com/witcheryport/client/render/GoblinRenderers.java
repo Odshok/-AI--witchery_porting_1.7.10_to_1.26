@@ -30,8 +30,8 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
 /**
  * The goblins (small trader, brawler Gulg, archer Mog) and the vampire, drawn with the legacy biped boxes: the same
- * texture offsets and pivots, the same arm and leg swing. TODO: the worn clothes of the vampire, the glint
- * over the goblin gods, the aimed-bow pose of Mog, the mining swing of working goblins.
+ * texture offsets and pivots, the same arm and leg swing. TODO: the worn clothes of the vampire,
+ * the aimed-bow pose of Mog, the mining swing of working goblins.
  */
 public final class GoblinRenderers {
     public static final ModelLayerLocation GOBLIN = layer("goblin");
@@ -266,10 +266,18 @@ public final class GoblinRenderers {
 
     public static class FixedRenderer<T extends net.minecraft.world.entity.Mob> extends MobRenderer<T, BipedState, BipedModel> {
         private final Identifier texture;
+        private final ItemModelResolver items;
+        private final boolean goblinGod;
 
         public FixedRenderer(EntityRendererProvider.Context context, ModelLayerLocation layer, String texture, float shadow) {
             super(context, new BipedModel(context.bakeLayer(layer)), shadow);
             this.texture = texture(texture);
+            this.items = context.getItemModelResolver();
+            this.goblinGod = layer.equals(MOG) || layer.equals(GULG);
+            if (goblinGod) {
+                addLayer(new ItemInHandLayer<>(this));
+                addLayer(new MagicalGlintLayer<>(this, MagicalGlint.Style.CYAN));
+            }
         }
 
         @Override
@@ -286,6 +294,9 @@ public final class GoblinRenderers {
         public void extractRenderState(T entity, BipedState state, float partialTicks) {
             super.extractRenderState(entity, state, partialTicks);
             state.attackTime = entity.getAttackAnim(partialTicks);
+            if (goblinGod) {
+                ArmedEntityRenderState.extractArmedEntityRenderState(entity, state, items, partialTicks);
+            }
         }
     }
 }

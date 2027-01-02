@@ -1,0 +1,24 @@
+gradle.beforeProject { project ->
+    project.pluginManager.withPlugin('net.neoforged.moddev') {
+        def withJei = project.providers.gradleProperty('withJei').getOrElse('false') == 'true'
+        def profile = withJei ? 'jei' : 'plain'
+        def cachePath = ".gradle/step14.5/${profile}"
+        // Gradle selects its stale-output cleanup cache before evaluating this init script.
+        if (gradle.startParameter.projectCacheDir?.canonicalFile != project.file(cachePath).canonicalFile) {
+            throw new GradleException("The kettle fixture requires --project-cache-dir ${cachePath}")
+        }
+        // Keep the classes and launch arguments of a prepared client valid across other Gradle runs.
+        project.layout.buildDirectory.set(project.layout.projectDirectory.dir("build/step14.5/gradle-${profile}"))
+        if (withJei) project.sourceSets.main.java.srcDir('../tools/fixtures/jei-kettle')
+        project.sourceSets.main.java.srcDir('../tools/fixtures/kettle-plain')
+        project.neoForge.runs.configureEach {
+            if (name == 'server') gameDirectory = project.file('build/step14.5/server')
+            if (name == 'client') {
+                gameDirectory = project.file("build/step14.5/client-${profile}")
+                environment.put('ALSOFT_DRIVERS', 'null')
+                programArguments.addAll '--quickPlayMultiplayer', '127.0.0.1:25581',
+                        '--username', withJei ? 'JeiKettle' : 'PlainKettle', '--width', '960', '--height', '720'
+            }
+        }
+    }
+}

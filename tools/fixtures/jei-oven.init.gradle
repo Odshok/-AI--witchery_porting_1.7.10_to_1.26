@@ -1,0 +1,18 @@
+gradle.beforeProject { project ->
+    project.pluginManager.withPlugin('net.neoforged.moddev') {
+        def mode = project.providers.gradleProperty('ovenCheck').getOrElse('false')
+        def withJei = project.providers.gradleProperty('withJei').getOrElse('false') == 'true'
+        def profile = withJei ? 'jei' : 'plain'
+        project.sourceSets.main.java.srcDir(withJei ? '../tools/fixtures/jei-oven' : '../tools/fixtures/jei-profile')
+        project.neoForge.runs.configureEach {
+            if (name == 'server') gameDirectory = project.file("build/step14.2/server-${mode}")
+            if (name == 'client') {
+                gameDirectory = project.file("build/step14.2/client-${profile}")
+                systemProperty 'witchery.profileCheck', 'return'
+                environment.put('ALSOFT_DRIVERS', 'null')
+                programArguments.addAll '--quickPlayMultiplayer', '127.0.0.1:25581',
+                        '--username', withJei ? 'JeiOven' : 'OvenProfile', '--width', '960', '--height', '720'
+            }
+        }
+    }
+}

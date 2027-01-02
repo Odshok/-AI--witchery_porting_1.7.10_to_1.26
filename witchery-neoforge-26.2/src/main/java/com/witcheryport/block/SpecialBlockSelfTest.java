@@ -245,7 +245,8 @@ public final class SpecialBlockSelfTest {
         }
         check(failures, "sheared bramble does not spread (" + (sheared - 1) + ")", sheared == 1);
         level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
-        bramble.getBlock().playerDestroy(level, player, pos, bramble, null, ItemStack.EMPTY);
+        ((BrambleBlock) bramble.getBlock()).playerDestroy(level, player, pos, bramble, null, ItemStack.EMPTY,
+                net.minecraft.util.RandomSource.create(11));
         int grown = 0;
         for (BlockPos p : BlockPos.betweenClosed(pos.offset(-1, 0, -1), pos.offset(1, 1, 1))) {
             grown += level.getBlockState(p).is(bramble.getBlock()) ? 1 : 0;

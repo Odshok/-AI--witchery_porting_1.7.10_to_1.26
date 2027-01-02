@@ -8,6 +8,7 @@
 		"sounds": ["witchery:mob/baba/baba_living1"]
 	},
 	"mob.banshee.banshee_scream": {
+		"subtitle": "subtitles.witchery.banshee_scream",
 		"category": "hostile",
 		"sounds": ["witchery:mob/banshee/banshee_scream"]
 	},
@@ -125,6 +126,7 @@
 		"sounds": ["witchery:random/drink"]
 	},
 	"random.hypnosis": {
+		"subtitle": "subtitles.witchery.hypnosis",
 		"category": "player",
 		"sounds": ["witchery:random/hypnosis"]
 	},
@@ -145,14 +147,17 @@
 		"sounds": ["witchery:random/mantrap"]
 	},
 	"random.heartbeat": {
+		"subtitle": "subtitles.witchery.heartbeat",
 		"category": "block",
 		"sounds": ["witchery:random/heartbeat1"]
 	},
 	"random.chalk": {
+		"subtitle": "subtitles.witchery.chalk",
 		"category": "block",
 		"sounds": ["witchery:random/chalk"]
 	},
 	"random.blop": {
+		"subtitle": "subtitles.witchery.cauldron_bubble",
 		"category": "block",
 		"sounds": ["witchery:random/blop"]
 	},
@@ -161,6 +166,7 @@
 		"sounds": ["witchery:random/loved"]
 	},
 	"random.theycome": {
+		"subtitle": "subtitles.witchery.hunters_approach",
 		"category": "player",
 		"sounds": ["witchery:random/theycome"]
 	},
@@ -169,6 +175,7 @@
 		"sounds": ["witchery:random/wind_up"]
 	},
 	"random.splash": {
+		"subtitle": "subtitles.witchery.mirror_splash",
 		"category": "neutral",
 		"sounds": ["witchery:random/splash"]
 	},
@@ -276,6 +283,7 @@
 		"sounds": ["witchery:mob/reflection/speech"]
 	},
 	"random.wood_creak": {
+		"subtitle": "subtitles.witchery.bark_creak",
 		"category": "player",
 		"sounds": ["witchery:random/wood_creak1",
 		"witchery:random/wood_creak2",

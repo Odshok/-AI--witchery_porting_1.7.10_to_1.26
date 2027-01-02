@@ -37,7 +37,7 @@ public final class SpellKnowledge {
         }
     }
 
-    static boolean knows(ServerPlayer player, String spell) {
+    public static boolean knows(ServerPlayer player, String spell) {
         return player.getData(KNOWN).containsKey(spell);
     }
 

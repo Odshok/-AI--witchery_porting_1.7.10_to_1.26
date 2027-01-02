@@ -151,6 +151,9 @@ public class ThrownBrew extends ThrowableItemProjectile {
             case "ingredient_brewrevealing" -> {
                 for (LivingEntity living : level.getEntitiesOfClass(LivingEntity.class, new AABB(pos).inflate(8))) {
                     living.removeEffect(MobEffects.INVISIBILITY);
+                    if (living instanceof Spectre spectre) {
+                        spectre.setObscured(false);
+                    }
                     living.addEffect(new MobEffectInstance(MobEffects.GLOWING, 600, 0));
                 }
             }

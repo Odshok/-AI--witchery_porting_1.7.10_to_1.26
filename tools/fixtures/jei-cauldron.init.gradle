@@ -1,0 +1,22 @@
+gradle.beforeProject { project ->
+    project.pluginManager.withPlugin('net.neoforged.moddev') {
+        def profile = project.providers.gradleProperty('cauldronProfile').getOrElse('server')
+        def withJei = project.providers.gradleProperty('withJei').getOrElse('false') == 'true'
+        def cachePath = ".gradle/step14.6/${profile}"
+        if (gradle.startParameter.projectCacheDir?.canonicalFile != project.file(cachePath).canonicalFile) {
+            throw new GradleException("The cauldron fixture requires --project-cache-dir ${cachePath}")
+        }
+        project.layout.buildDirectory.set(project.layout.projectDirectory.dir("build/step14.6/gradle-${profile}"))
+        if (withJei) project.sourceSets.main.java.srcDir('../tools/fixtures/jei-cauldron')
+        if (profile == 'plain') project.sourceSets.main.java.srcDir('../tools/fixtures/cauldron-plain')
+        project.neoForge.runs.configureEach {
+            if (name == 'server') gameDirectory = project.file('build/step14.6/server')
+            if (name == 'client') {
+                gameDirectory = project.file("build/step14.6/client-${profile}")
+                environment.put('ALSOFT_DRIVERS', 'null')
+                programArguments.addAll '--quickPlayMultiplayer', '127.0.0.1:25661',
+                        '--username', withJei ? 'JeiCauldron' : 'PlainCauldron', '--width', '960', '--height', '720'
+            }
+        }
+    }
+}

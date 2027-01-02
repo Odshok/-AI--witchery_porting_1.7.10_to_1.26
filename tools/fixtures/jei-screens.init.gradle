@@ -1,0 +1,22 @@
+gradle.beforeProject { project ->
+    project.pluginManager.withPlugin('net.neoforged.moddev') {
+        def profile = project.providers.gradleProperty('screensProfile').getOrElse('server')
+        def withJei = project.providers.gradleProperty('withJei').getOrElse('false') == 'true'
+        def cachePath = ".gradle/step14.7.1/${profile}"
+        if (gradle.startParameter.projectCacheDir?.canonicalFile != project.file(cachePath).canonicalFile) {
+            throw new GradleException("The machine screen fixture requires --project-cache-dir ${cachePath}")
+        }
+        project.layout.buildDirectory.set(project.layout.projectDirectory.dir("build/step14.7.1/gradle-${profile}"))
+        project.sourceSets.main.java.srcDir('../tools/fixtures/jei-screens/common')
+        project.sourceSets.main.java.srcDir("../tools/fixtures/jei-screens/${profile == 'server' ? 'server' : 'client'}")
+        project.neoForge.runs.configureEach {
+            if (name == 'server') gameDirectory = project.file('build/step14.7.1/server')
+            if (name == 'client') {
+                gameDirectory = project.file("build/step14.7.1/client-${profile}")
+                environment.put('ALSOFT_DRIVERS', 'null')
+                programArguments.addAll '--quickPlayMultiplayer', '127.0.0.1:25771',
+                        '--username', withJei ? 'JeiScreens' : 'PlainScreens', '--width', '960', '--height', '720'
+            }
+        }
+    }
+}

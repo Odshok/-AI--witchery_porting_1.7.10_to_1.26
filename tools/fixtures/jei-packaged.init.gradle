@@ -1,0 +1,35 @@
+gradle.beforeProject { project ->
+    project.pluginManager.withPlugin('net.neoforged.moddev') {
+        def profile = project.providers.gradleProperty('packagedProfile').getOrElse('server')
+        project.layout.buildDirectory.set(project.layout.projectDirectory.dir("build/step14.8/packed-gradle-${profile}"))
+        def soloProbe = project.providers.gradleProperty('packagedSoloProbe').getOrElse('false') == 'true'
+        if (soloProbe) {
+            def probe = project.sourceSets.create('soloProbe')
+            probe.java.srcDir('../tools/fixtures/jei-solo-probe/java')
+            probe.resources.srcDir('../tools/fixtures/jei-solo-probe/resources')
+            probe.compileClasspath += project.sourceSets.main.compileClasspath
+            project.neoForge.mods.create('witchery_solo_probe') { sourceSet(probe) }
+        }
+        project.neoForge.runs.configureEach {
+            loadedMods.set(Collections.emptySet())
+            gameDirectory = project.file("build/step14.8/packed-${profile}")
+            if (name == 'client') {
+                if (soloProbe) {
+                    loadedMods.add(project.neoForge.mods.getByName('witchery_solo_probe'))
+                    taskBefore(project.tasks.named('soloProbeClasses'))
+                }
+                if (project.hasProperty('packagedPairProbe')) systemProperty 'witchery.pairedProbe', 'true'
+                environment.put('ALSOFT_DRIVERS', 'null')
+                def user = project.providers.gradleProperty('packagedUser').getOrElse("Packaged${profile}".take(16))
+                if (user.length() > 16) throw new GradleException('Minecraft player names are limited to 16 characters')
+                programArguments.addAll '--username', user, '--width', '960', '--height', '720'
+                if (project.hasProperty('packagedTarget')) {
+                    programArguments.addAll '--quickPlayMultiplayer', project.property('packagedTarget')
+                }
+                if (project.hasProperty('packagedWorld')) {
+                    programArguments.addAll '--quickPlaySingleplayer', project.property('packagedWorld')
+                }
+            }
+        }
+    }
+}

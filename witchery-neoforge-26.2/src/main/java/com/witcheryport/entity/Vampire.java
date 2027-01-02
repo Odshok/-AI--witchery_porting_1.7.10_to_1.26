@@ -209,7 +209,7 @@ public class Vampire extends PathfinderMob {
                     heal(4);
                     level.sendParticles(new DustParticleOptions(0xAA0000, 1.0F),
                             villager.getX(), villager.getY(0.8), villager.getZ(), 16, 0.3, 0.2, 0.3, 0);
-                    level.playSound(null, blockPosition(), SoundEvents.GENERIC_DRINK.value(), SoundSource.HOSTILE, 0.8F, 1.0F);
+        level.playSound(null, blockPosition(), com.witcheryport.registry.WitcherySounds.DRINK, SoundSource.HOSTILE, 0.8F, 1.0F);
                 }
             }
             return true;

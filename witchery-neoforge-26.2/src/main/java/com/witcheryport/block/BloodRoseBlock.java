@@ -82,6 +82,7 @@ public class BloodRoseBlock extends VegetationBlock implements EntityBlock {
             user.sendOverlayMessage(Component.translatable("tile.witcheryLeechChest.playernotloggedin", rose.getPlayerName()));
             return null;
         }
+        if (!com.witcheryport.item.Taglocks.allowCollection(level, user, victim)) return null;
         rose.setPlayer(null);
         BlockState state = level.getBlockState(pos);
         if (state.hasProperty(FULL)) {

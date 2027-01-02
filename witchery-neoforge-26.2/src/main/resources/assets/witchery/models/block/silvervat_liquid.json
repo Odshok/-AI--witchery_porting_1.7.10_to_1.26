@@ -1,6 +1,6 @@
 {
   "render_type": "minecraft:translucent",
-  "textures": { "liquid": "witchery:block/brew_still" },
+  "textures": { "liquid": "witchery:block/brew_still", "particle": "#liquid" },
   "elements": [
     {
       "from": [2, 4.8, 2],

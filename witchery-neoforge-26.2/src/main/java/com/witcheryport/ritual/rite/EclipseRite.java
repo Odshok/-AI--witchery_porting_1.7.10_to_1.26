@@ -2,8 +2,10 @@ package com.witcheryport.ritual.rite;
 
 import java.util.List;
 
+import com.witcheryport.Config;
 import com.witcheryport.ritual.ActiveRitual;
 import com.witcheryport.ritual.Rite;
+import com.witcheryport.ritual.RiteState;
 import com.witcheryport.ritual.RitualStep;
 
 import net.minecraft.core.BlockPos;
@@ -30,8 +32,16 @@ public class EclipseRite implements Rite {
                     ritual.sendMessage(level, "witchery.rite.noclock");
                     return Result.ABORTED_REFUND;
                 }
+                long previous = level.getData(RiteState.LAST_ECLIPSE.get());
+                long gameTime = level.getGameTime();
+                long cooldownTicks = Config.RITE_OF_ECLIPSE_COOLDOWN_SECONDS.get() * 20L;
+                if (level.players().size() > 1 && previous >= 0 && gameTime - previous < cooldownTicks) {
+                    ritual.sendMessage(level, "witchery.rite.eclipse.cooldown");
+                    return Result.ABORTED_REFUND;
+                }
                 long now = level.clockManager().getTotalTicks(clock);
                 level.clockManager().setTotalTicks(clock, now - now % TICKS_PER_DAY + MIDNIGHT);
+                level.setData(RiteState.LAST_ECLIPSE.get(), gameTime);
                 return Result.COMPLETED;
             }
         });

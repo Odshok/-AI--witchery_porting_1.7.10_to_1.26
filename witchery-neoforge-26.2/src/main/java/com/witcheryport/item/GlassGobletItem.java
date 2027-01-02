@@ -71,7 +71,8 @@ public class GlassGobletItem extends Item {
             Vec3 eye = player.getEyePosition();
             BlockHitResult hit = level.clip(new ClipContext(eye, eye.add(player.getLookAngle().scale(2.0)), ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player));
             if (hit.getType() == HitResult.Type.BLOCK && level.getBlockState(hit.getBlockPos()).is(Blocks.SKELETON_SKULL)) {
-                if (bloodOwner(stack).equals(CHICKEN) && level.dimension() == Level.OVERWORLD && isRitual(level, hit.getBlockPos()) && level.canSeeSky(hit.getBlockPos())
+                if (com.witcheryport.Config.ALLOW_VAMPIRE_RITUAL.get()
+                        && bloodOwner(stack).equals(CHICKEN) && level.dimension() == Level.OVERWORLD && isRitual(level, hit.getBlockPos()) && level.canSeeSky(hit.getBlockPos())
                         && !level.isBrightOutside() && !elleNear(serverLevel, hit.getBlockPos(), 32)) {
                     summonElle(serverLevel, serverPlayer, hit.getBlockPos());
                     stack.remove(WitcheryComponents.BLOOD_OWNER.get());

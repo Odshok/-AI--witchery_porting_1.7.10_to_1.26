@@ -1,0 +1,21 @@
+gradle.beforeProject { project ->
+    project.pluginManager.withPlugin('net.neoforged.moddev') {
+        def world = project.providers.gradleProperty('reloadWorld').getOrElse('primary')
+        def directory = project.providers.gradleProperty('reloadDirectory').getOrElse('build/step14.8')
+        def saplingsOnly = project.providers.gradleProperty('reloadSaplingsOnly').getOrElse('false') == 'true'
+        project.layout.buildDirectory.set(project.file("${directory}/gradle-${world}"))
+        if (world == 'client') {
+            project.sourceSets.main.java.srcDir('../tools/fixtures/jei-reload')
+        }
+        project.neoForge.runs.configureEach {
+            if (name == 'server') gameDirectory = project.file("${directory}/server-${world}")
+            if (name == 'client') {
+                gameDirectory = project.file("${directory}/client")
+                environment.put('ALSOFT_DRIVERS', 'null')
+                systemProperty 'witchery.reloadSaplingsOnly', saplingsOnly.toString()
+                programArguments.addAll '--quickPlayMultiplayer', saplingsOnly ? '127.0.0.1:25883' : '127.0.0.1:25881',
+                        '--username', 'JeiReload', '--width', '960', '--height', '720'
+            }
+        }
+    }
+}

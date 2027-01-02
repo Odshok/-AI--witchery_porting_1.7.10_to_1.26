@@ -1,6 +1,7 @@
 package com.witcheryport.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import com.witcheryport.item.MysticBranchItem;
 import com.witcheryport.Witchery;
 import com.witcheryport.infusion.InfernalPowers;
 import com.witcheryport.infusion.Infusions;
@@ -13,6 +14,7 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
@@ -40,6 +42,8 @@ public final class WitcheryHud {
 
     private static final int BAR_WIDTH = 80;
     private static final int BAR_HEIGHT = 6;
+    private static final int GLYPH_SIZE = 16;
+    private static final Identifier BRANCH_GLYPHS = Identifier.fromNamespaceAndPath(Witchery.MODID, "textures/gui/grid.png");
 
     private WitcheryHud() {
     }
@@ -99,7 +103,9 @@ public final class WitcheryHud {
         if (player == null) {
             return;
         }
-        int x = minecraft.getWindow().getGuiScaledWidth() / 2 + 100;
+        int width = minecraft.getWindow().getGuiScaledWidth();
+        int x = ClientConfig.GUI_ON_LEFT.get() ? Math.max(8, width / 2 - 100 - BAR_WIDTH)
+                : Math.max(8, Math.min(width / 2 + 100, width - BAR_WIDTH - 80));
         int y = minecraft.getWindow().getGuiScaledHeight() - 54;
         var infusion = Infusions.get(player);
         if (infusion.id() != Infusions.NONE && infusion.max() > 0) {
@@ -130,6 +136,23 @@ public final class WitcheryHud {
             y -= 10;
             graphics.text(minecraft.font, Component.translatable("witchery.hud.power", Component.translatable("witchery.vampire.power." + Vampirism.power(player).name().toLowerCase(java.util.Locale.ROOT))),
                     x, y, 0xFFFFFFFF, true);
+        }
+        if (player.isUsingItem() && player.getUseItem().getItem() instanceof MysticBranchItem) {
+            drawBranchGlyphs(graphics, minecraft, MysticBranchItem.drawnStrokes(player));
+        }
+    }
+
+    private static void drawBranchGlyphs(GuiGraphicsExtractor graphics, Minecraft minecraft, String strokes) {
+        int x = (minecraft.getWindow().getGuiScaledWidth() - strokes.length() * GLYPH_SIZE) / 2;
+        int y = minecraft.getWindow().getGuiScaledHeight() / 2 + GLYPH_SIZE;
+        int setOffset = ClientConfig.BRANCH_GLYPH_SET.get() * 4;
+        for (int i = 0; i < strokes.length(); i++) {
+            int column = "UDRL".indexOf(strokes.charAt(i));
+            if (column >= 0) {
+                graphics.blit(RenderPipelines.GUI_TEXTURED, BRANCH_GLYPHS, x, y,
+                        (column + setOffset) * GLYPH_SIZE, 64, GLYPH_SIZE, GLYPH_SIZE, 256, 256);
+            }
+            x += GLYPH_SIZE;
         }
     }
 

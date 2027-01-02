@@ -1,5 +1,7 @@
 package com.witcheryport.entity;
 
+import com.witcheryport.registry.WitcherySounds;
+
 import java.util.List;
 import java.util.Map;
 
@@ -38,6 +40,10 @@ import net.minecraft.world.level.storage.ValueOutput;
  * An imp: a small, tough, fire-proof demon that trades gifts for soul brews and takes at most 15 damage from a hit.
  */
 public class Imp extends PathfinderMob {
+    private static final SoundEvent AMBIENT = WitcherySounds.event("mob.imp.laugh");
+    private static final SoundEvent HURT = WitcherySounds.event("mob.imp.hit");
+    private static final SoundEvent DEATH = WitcherySounds.event("mob.imp.death");
+
     private static final int GIFT_DELAY = 3 * 60 * 20;
     private static final Map<Item, Integer> GIFTS = Map.ofEntries(
             Map.entry(Items.DIAMOND, 8), Map.entry(Items.DIAMOND_AXE, 24), Map.entry(Items.DIAMOND_HOE, 16),
@@ -143,16 +149,16 @@ public class Imp extends PathfinderMob {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.VEX_AMBIENT;
+        return AMBIENT;
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.VEX_HURT;
+        return HURT;
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.VEX_DEATH;
+        return DEATH;
     }
 }

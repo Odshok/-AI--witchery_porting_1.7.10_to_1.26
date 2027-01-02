@@ -70,6 +70,7 @@ public class WingedMonkey extends TamableAnimal {
 
     private static final SoundEvent HOOT = SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(Witchery.MODID, "mob.monkey.say"));
     private static final SoundEvent HURT = SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(Witchery.MODID, "mob.monkey.hit"));
+    private static final SoundEvent DEATH = com.witcheryport.registry.WitcherySounds.event("mob.monkey.death");
 
     public float flap;
     public float oFlap;
@@ -354,7 +355,7 @@ public class WingedMonkey extends TamableAnimal {
 
     @Override
     protected SoundEvent getDeathSound() {
-        return HURT;
+        return DEATH;
     }
 
     @Override

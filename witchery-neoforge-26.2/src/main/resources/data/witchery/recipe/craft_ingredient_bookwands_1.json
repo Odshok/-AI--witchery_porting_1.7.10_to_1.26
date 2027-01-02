@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [" c ", "a#b"],
+  "key": {
+    "#": "minecraft:book",
+    "a": "#c:dyes/black",
+    "b": "minecraft:feather",
+    "c": "witchery:ingredient_entbranch"
+  },
+  "result": { "id": "witchery:ingredient_bookwands", "count": 1 }
+}

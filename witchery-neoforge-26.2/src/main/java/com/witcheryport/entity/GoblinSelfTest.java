@@ -185,6 +185,10 @@ public final class GoblinSelfTest {
         check(failures, "a witch cat is a cat and not fire immune until it is a familiar", !cat.fireImmune());
         cat.setFamiliar(true);
         check(failures, "a familiar witch cat is fire immune", cat.fireImmune());
+        var savedCat = spawn(level, WitcheryEntities.LEGACY_CAT.get(), spot.add(102, 0, 20), made);
+        check(failures, "the legacy cat ID creates the black witch cat",
+                savedCat.getVariant().is(net.minecraft.world.entity.animal.feline.CatVariants.ALL_BLACK)
+                        && savedCat.getType() == WitcheryEntities.LEGACY_CAT.get());
         java.util.Set<Integer> wanted = java.util.Set.of(1, 5, 6, 7, 13, 96, 19, 21, 22, 39, 43, 45, 65, 67, 68, 70, 71, 72, 73, 74, 75, 76, 77, 80, 81, 83, 88, 89, 90, 95);
         long newRites = com.witcheryport.ritual.RiteRegistry.all().stream().filter(r -> wanted.contains(r.id())).count();
         check(failures, "all " + wanted.size() + " ritual ids added in the ritual batch are registered (" + newRites + ")", newRites == wanted.size());

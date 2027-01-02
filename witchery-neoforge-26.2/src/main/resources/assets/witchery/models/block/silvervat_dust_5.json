@@ -1,6 +1,6 @@
 {
   "render_type": "minecraft:cutout",
-  "textures": { "all": "witchery:block/silvervat" },
+  "textures": { "all": "witchery:block/silvervat", "particle": "#all" },
   "elements": [
     {
       "from": [5.4, 4, 7.9],

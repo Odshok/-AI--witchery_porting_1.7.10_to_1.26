@@ -1,11 +1,15 @@
 package com.witcheryport.client.render;
 
+import java.util.Set;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.witcheryport.Witchery;
 import com.witcheryport.entity.Owl;
 import com.witcheryport.entity.SpectralFamiliar;
 import com.witcheryport.registry.WitcheryEntities;
 
+import net.minecraft.client.model.AdultAndBabyModelPair;
+import net.minecraft.client.model.BabyModelTransform;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
@@ -21,19 +25,22 @@ import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
 /**
  * Models and renderers of the familiars: the owl (the legacy boxes, flapping when it flies) and the spectral familiar
- * (a pig, in the pose the legacy gave it when it sits). TODO: the owl's feather colour tint, and the spectral
- * familiar was drawn translucent (violet while it searched).
+ * (a pig, in the pose the legacy gave it when it sits).
  */
 public final class FamiliarRenderers {
     public static final ModelLayerLocation OWL = layer("owl");
+    private static final ModelLayerLocation OWL_BABY = layer("owl_baby");
     public static final ModelLayerLocation FAMILIAR = layer("familiar");
 
     private FamiliarRenderers() {
@@ -45,6 +52,8 @@ public final class FamiliarRenderers {
 
     public static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(OWL, OwlModel::createLayer);
+        event.registerLayerDefinition(OWL_BABY, () -> OwlModel.createLayer()
+                .apply(new BabyModelTransform(true, 11, 0, Set.of("head"))));
         event.registerLayerDefinition(FAMILIAR, FamiliarModel::createLayer);
     }
 
@@ -121,13 +130,16 @@ public final class FamiliarRenderers {
 
     public static final class OwlState extends PoseState {
         final ItemStackRenderState cargo = new ItemStackRenderState();
+        int featherTint;
     }
 
     public static class OwlRenderer extends MobRenderer<Owl, OwlState, OwlModel> {
         private final ItemModelResolver items;
+        private final AdultAndBabyModelPair<OwlModel> models;
 
         public OwlRenderer(EntityRendererProvider.Context context) {
             super(context, new OwlModel(context.bakeLayer(OWL)), 0.3F);
+            models = new AdultAndBabyModelPair<>(model, new OwlModel(context.bakeLayer(OWL_BABY)));
             items = context.getItemModelResolver();
             addLayer(new RenderLayer<>(this) {
                 @Override
@@ -154,8 +166,20 @@ public final class FamiliarRenderers {
         }
 
         @Override
+        public void submit(OwlState state, PoseStack pose, SubmitNodeCollector nodes, CameraRenderState camera) {
+            model = models.getModel(state.isBaby);
+            super.submit(state, pose, nodes, camera);
+        }
+
+        @Override
+        protected int getModelTint(OwlState state) {
+            return state.featherTint;
+        }
+
+        @Override
         public void extractRenderState(Owl entity, OwlState state, float partialTicks) {
             super.extractRenderState(entity, state, partialTicks);
+            state.featherTint = FamiliarAnimalTint.owl(entity.familiarColor());
             items.updateForLiving(state.cargo, entity.getMainHandItem(), ItemDisplayContext.GROUND, entity);
             state.sitting = entity.isInSittingPose();
             state.flying = entity.isFlying();
@@ -165,7 +189,12 @@ public final class FamiliarRenderers {
 
     // --- spectral familiar (a pig) ---
 
-    public static class FamiliarModel extends EntityModel<PoseState> {
+    public static final class FamiliarState extends PoseState {
+        boolean searching;
+        boolean tame;
+    }
+
+    public static class FamiliarModel extends EntityModel<FamiliarState> {
         private final ModelPart head;
         private final ModelPart body;
         private final ModelPart rightHindLeg;
@@ -174,7 +203,7 @@ public final class FamiliarRenderers {
         private final ModelPart leftFrontLeg;
 
         public FamiliarModel(ModelPart root) {
-            super(root);
+            super(root, RenderTypes::entityTranslucentCullItemTarget);
             head = root.getChild("head");
             body = root.getChild("body");
             rightHindLeg = root.getChild("right_hind_leg");
@@ -195,11 +224,11 @@ public final class FamiliarRenderers {
             root.addOrReplaceChild("left_hind_leg", leg, PartPose.offset(3.0F, 18.0F, 7.0F));
             root.addOrReplaceChild("right_front_leg", leg, PartPose.offset(-3.0F, 18.0F, -5.0F));
             root.addOrReplaceChild("left_front_leg", leg, PartPose.offset(3.0F, 18.0F, -5.0F));
-            return LayerDefinition.create(mesh, 64, 32);
+            return LayerDefinition.create(mesh, 64, 64);
         }
 
         @Override
-        public void setupAnim(PoseState state) {
+        public void setupAnim(FamiliarState state) {
             super.setupAnim(state);
             head.xRot = state.xRot * Mth.DEG_TO_RAD;
             head.yRot = state.yRot * Mth.DEG_TO_RAD;
@@ -229,25 +258,39 @@ public final class FamiliarRenderers {
         }
     }
 
-    public static class FamiliarRenderer extends MobRenderer<SpectralFamiliar, PoseState, FamiliarModel> {
+    public static class FamiliarRenderer extends MobRenderer<SpectralFamiliar, FamiliarState, FamiliarModel> {
         public FamiliarRenderer(EntityRendererProvider.Context context) {
-            super(context, new FamiliarModel(context.bakeLayer(FAMILIAR)), 0.4F);
+            super(context, new FamiliarModel(context.bakeLayer(FAMILIAR)), 0);
         }
 
         @Override
-        public Identifier getTextureLocation(PoseState state) {
+        public Identifier getTextureLocation(FamiliarState state) {
             return Identifier.withDefaultNamespace("textures/entity/pig/pig_temperate.png");
         }
 
         @Override
-        public PoseState createRenderState() {
-            return new PoseState();
+        public FamiliarState createRenderState() {
+            return new FamiliarState();
         }
 
         @Override
-        public void extractRenderState(SpectralFamiliar entity, PoseState state, float partialTicks) {
+        protected int getModelTint(FamiliarState state) {
+            return ARGB.color(0.51F, state.searching ? 0xB34DFF : 0x8080FF);
+        }
+
+        @Override
+        protected void scale(FamiliarState state, PoseStack pose) {
+            if (state.tame) {
+                pose.scale(0.8F, 0.8F, 0.8F);
+            }
+        }
+
+        @Override
+        public void extractRenderState(SpectralFamiliar entity, FamiliarState state, float partialTicks) {
             super.extractRenderState(entity, state, partialTicks);
             state.sitting = entity.isInSittingPose();
+            state.searching = entity.isSearching();
+            state.tame = entity.isTame();
         }
     }
 }

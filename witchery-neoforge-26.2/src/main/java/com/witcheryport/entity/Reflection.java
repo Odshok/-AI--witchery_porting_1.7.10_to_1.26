@@ -1,5 +1,8 @@
 package com.witcheryport.entity;
 
+import com.witcheryport.registry.WitcherySounds;
+import net.minecraft.sounds.SoundEvent;
+
 import java.util.UUID;
 
 import org.jspecify.annotations.Nullable;
@@ -49,6 +52,25 @@ import net.minecraft.world.level.storage.ValueOutput;
  * owners, the vampire flag and the spells it casts (a pull stands in for Attraho).
  */
 public class Reflection extends Monster implements RangedAttackMob {
+    private static final SoundEvent AMBIENT = WitcherySounds.event("mob.reflection.say");
+    private static final SoundEvent HURT = WitcherySounds.event("mob.reflection.hit");
+    private static final SoundEvent DEATH = WitcherySounds.event("mob.reflection.death");
+
+    @Override
+    protected SoundEvent getAmbientSound() {
+        return AMBIENT;
+    }
+
+    @Override
+    protected SoundEvent getHurtSound(DamageSource source) {
+        return HURT;
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return DEATH;
+    }
+
     private final RangedAttackGoal rangedGoal = new RangedAttackGoal(this, 1.0, 20, 60, 15.0F);
     private final MeleeAttackGoal meleeGoal = new MeleeAttackGoal(this, 1.2, false);
     private @Nullable UUID owner;

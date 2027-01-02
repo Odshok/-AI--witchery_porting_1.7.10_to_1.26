@@ -157,6 +157,11 @@ public final class BrazierRecipes {
             return "witchery.brazier." + name + ".name";
         }
 
+        /** The poltergeist mix is deliberately undisclosed, but remains a working recipe. */
+        public boolean inBook() {
+            return this != POLTERGEIST;
+        }
+
         public List<Item> items() {
             return items.stream().map(Supplier::get).toList();
         }

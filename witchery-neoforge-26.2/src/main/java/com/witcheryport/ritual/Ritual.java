@@ -30,6 +30,10 @@ public class Ritual {
         this.circles = circles;
     }
 
+    public List<Circle> circles() { return List.copyOf(circles); }
+    public EnumSet<Trait> traits() { return traits.clone(); }
+    public Sacrifice sacrifice() { return sacrifice; }
+
     public int id() {
         return id;
     }

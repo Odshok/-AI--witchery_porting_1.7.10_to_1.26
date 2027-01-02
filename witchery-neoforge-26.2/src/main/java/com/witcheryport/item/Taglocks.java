@@ -4,15 +4,19 @@ import java.util.UUID;
 
 import org.jspecify.annotations.Nullable;
 
+import com.witcheryport.Config;
 import com.witcheryport.registry.WitcheryComponents;
 import com.witcheryport.registry.WitcheryComponents.BoundEntity;
 
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.players.NameAndId;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -21,6 +25,17 @@ import net.minecraft.world.item.ItemStack;
  */
 public final class Taglocks {
     private Taglocks() {
+    }
+
+    public static boolean allowCollection(ServerLevel level, Player collector, LivingEntity target) {
+        if (!(target instanceof ServerPlayer player) || collector.getUUID().equals(player.getUUID())) return true;
+        if (Config.RESTRICT_TAGLOCK_COLLECTION_ON_NON_PVP_SERVERS.get() && !level.isPvpAllowed()
+                || Config.RESTRICT_TAGLOCK_COLLECTION_FOR_OPS.get()
+                        && level.getServer().getPlayerList().isOp(new NameAndId(player.getGameProfile()))) {
+            collector.sendOverlayMessage(Component.translatable("witchery.taglock.restricted"));
+            return false;
+        }
+        return true;
     }
 
     private static DataComponentType<BoundEntity> component(int index) {

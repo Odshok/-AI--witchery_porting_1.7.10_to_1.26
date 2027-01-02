@@ -1,5 +1,7 @@
 package com.witcheryport.dimension;
 
+import com.witcheryport.registry.WitcherySounds;
+import net.minecraft.sounds.SoundEvent;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -28,7 +30,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.TicketType;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
@@ -52,6 +53,7 @@ import org.jspecify.annotations.Nullable;
 
 @EventBusSubscriber(modid = Witchery.MODID)
 public final class MirrorWorld {
+    private static final SoundEvent SPLASH = WitcherySounds.event("random.splash");
     public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
             DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, Witchery.MODID);
     private static final Supplier<AttachmentType<Traveller>> TRAVELLER = ATTACHMENTS.register("mirror_traveller",
@@ -339,14 +341,14 @@ public final class MirrorWorld {
         var start = entity.position();
         if (!entity.teleportTo(level, to.x, to.y, to.z, Set.of(), yaw, entity.getXRot(), true)) return false;
         entity.fallDistance = 0;
-        splash(from, start);
+        if (from != level || !BlockPos.containing(start).equals(BlockPos.containing(to))) splash(from, start);
         splash(level, to);
         return true;
     }
 
     private static void splash(ServerLevel level, Vec3 at) {
         level.sendParticles(ParticleTypes.SPLASH, at.x, at.y + 0.8, at.z, 16, 0.35, 0.6, 0.35, 0.15);
-        level.playSound(null, BlockPos.containing(at), SoundEvents.GENERIC_SPLASH, SoundSource.BLOCKS, 0.8F, 1);
+        level.playSound(null, at.x, at.y, at.z, SPLASH, SoundSource.BLOCKS, 0.8F, 1.0F);
     }
 
     private static boolean moveNear(ServerLevel level, BlockPos anchor, Entity entity) {

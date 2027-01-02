@@ -98,12 +98,17 @@ public class BrambleBlock extends Block {
 
     @Override
     public void playerDestroy(Level level, Player player, BlockPos pos, BlockState state, @Nullable BlockEntity blockEntity, ItemStack tool) {
+        playerDestroy(level, player, pos, state, blockEntity, tool, level.getRandom());
+    }
+
+    void playerDestroy(Level level, Player player, BlockPos pos, BlockState state, @Nullable BlockEntity blockEntity,
+            ItemStack tool, RandomSource random) {
         super.playerDestroy(level, player, pos, state, blockEntity, tool);
         if (!level.isClientSide() && state.getValue(WILD) && !tool.is(Items.SHEARS)) {
             for (int dx = -1; dx <= 1; dx++) {
                 for (int dz = -1; dz <= 1; dz++) {
                     if (dx != 0 || dz != 0) {
-                        spreadTo(level, pos.offset(dx, 0, dz), state);
+                        spreadTo(level, pos.offset(dx, 0, dz), state, random);
                     }
                 }
             }
@@ -111,8 +116,7 @@ public class BrambleBlock extends Block {
     }
 
     /** Legacy spreadToIfEmpty: tries the block below, level and above; each try grows half the time. */
-    private static void spreadTo(Level level, BlockPos column, BlockState bramble) {
-        RandomSource random = level.getRandom();
+    private static void spreadTo(Level level, BlockPos column, BlockState bramble, RandomSource random) {
         for (int dy = -1; dy <= 1; dy++) {
             BlockPos pos = column.above(dy);
             BlockState there = level.getBlockState(pos);

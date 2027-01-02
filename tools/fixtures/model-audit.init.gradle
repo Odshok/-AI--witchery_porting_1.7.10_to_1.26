@@ -1,0 +1,13 @@
+gradle.beforeProject { project ->
+    project.pluginManager.withPlugin('net.neoforged.moddev') {
+        project.sourceSets.main.java.srcDir(project.file('../tools/fixtures/model-audit'))
+        project.neoForge.runs.configureEach {
+            if (name == 'client') {
+                environment.put('ALSOFT_DRIVERS', 'null')
+                gameDirectory = project.file('build/step13.21-client')
+                programArguments.addAll '--quickPlayMultiplayer', '127.0.0.1:25581',
+                        '--username', 'ModelAudit', '--width', '1280', '--height', '960'
+            }
+        }
+    }
+}
